@@ -56,7 +56,7 @@ Las reglas de la sustentación (rúbrica, secciones 4 y 5):
 **El hilo de la historia** (las cinco frases que los cuatro deben saber de memoria):
 
 1. **La pregunta.** El Ministerio debe decidir dónde invertir en 2024, en cupos o en tutorías, y la eficiencia del sistema cae desde 2020.
-2. **Los datos.** Usamos los 30 indicadores y corregimos `r c_("Errores")` registros mal anotados antes de contar.
+2. **Los datos.** Usamos los 30 indicadores y sacamos del cálculo `r c_("Errores")` registros mal anotados antes de contar.
 3. **El resumen.** Seis números con nombre guardan `r c_("PctK")` de cada 100 partes: dos dicen dónde invertir y cuatro dicen en qué.
 4. **Lo que se gana.** Con seis números no se escapa ninguno de los `r c_("GrupoDes")` municipios donde más se abandona; con dos se escapaban `r c_("EscapanDesDos")`.
 5. **La respuesta.** Cupos para `r c_("FondoInfra")` municipios y tutorías para `r c_("FondoTut")`; primero los `r c_("ZonaDos")` que necesitan los dos.
@@ -87,21 +87,21 @@ guion$Texto <- c(
          "Para los atípicos usamos la distancia de Mahalanobis, que mide qué tan lejos está un registro de todos los demás a la vez. Marcó ", c_("Marcados"),
          ", cuando se esperaban unos 140, porque los datos no son normales; así que la usamos para revisar caso por caso. La regla: aprobación más reprobación más deserción tiene que dar 100 %. ",
          "La rompen ", c_("Errores"), ", entre ellos ", c_("ErroresTopDiez"), " de los 10 más lejanos: niveles sin alumnos anotados como cero por ciento de aprobación, o Papunaua, con todo en cero. ",
-         "Esos los corregimos, y ", c_("ErroresVeinticuatro"), " municipios de 2024 se revisan a mano. Los ", c_("Estudiados"), " restantes, como Puerto Colombia, con 32 % de deserción, son reales y se quedan."),
+         "Esos son errores: el dato real no se puede reconstruir, así que salen del cálculo y pasan a validación; ", c_("ErroresVeinticuatro"), " municipios de 2024 se revisan a mano. Los ", c_("Estudiados"), " restantes, como Puerto Colombia, con 32 % de deserción, son reales y se quedan."),
   paste0("Con los datos limpios, resumimos. Primero, la escala. La población varía en ", c_("SdPoblacion"), " niños y las tasas en centésimas. ",
          "Si no estandarizamos, la primera componente guarda ", c_("PCUnoSinEstandarizar"), " de cada 100 partes y es la población sola: el resumen ordenaría a los municipios por tamaño, no por cómo les va. ",
          "Estandarizando, cada indicador empieza con el mismo peso y la primera componente guarda ", c_("PCUno"), ". Para el cliente, unos pocos puntos de deserción cuentan tanto como muchos puntos de cobertura."),
   paste0("¿Vale la pena resumir? Sí. De ", c_("ParesTotal"), " parejas de indicadores, ", c_("Pares"), " se repiten con una correlación de 0,70 o más: la cobertura neta con la bruta, ",
          c_("RNetaBruta"), "; la aprobación con la reprobación, ", c_("RAprRep"), ". Pero miren lo que no se repite: la cobertura y la deserción tienen una correlación de ",
          c_("RCobDes"), ", y la deserción y la repitencia, ", c_("RDesRep"), ". Son historias distintas: saber cómo está la cobertura de un municipio no dice nada de si sus estudiantes abandonan. ",
-         "Por eso vamos a necesitar más de un número."),
+         "La otra opción era revisar los 30 uno por uno, y leeríamos muchas veces lo mismo. Por eso resumimos, pero con más de un número."),
   paste0("¿Cuántos números? Las dos primeras componentes guardan la mitad, ", c_("PlanoDespues"), " de cada 100 partes. Pero pierden justo lo que mira el fondo de tutorías: de la deserción guardan ",
          c_("RecogeDes"), " de cada 100 partes, y de la repitencia, ", c_("RecogeRep"), ". Con seis componentes guardamos ", c_("PctK"), " de cada 100, y ", c_("RecogeDesK"), " y ",
          c_("RecogeRepK"), " de la deserción y la repitencia. Cada una de las seis vale más que un indicador solo. La séptima es el tamaño del municipio, y ese dato lo usamos directo para contar niños. ",
          "Nos quedamos con seis."),
   paste0("Cada número tiene nombre, y el nombre sale de sus pesos. Los dos primeros dicen dónde invertir: Acceso, que sube con las 11 de matrícula y cobertura, y Eficiencia interna, ",
          "que sube con la aprobación y baja con la reprobación. Los otros cuatro dicen en qué: si el que no avanza abandona o repite, si el que reprueba repite el grado, ",
-         "si los cupos faltan en primaria o en media, y si el problema está en los últimos grados. Los nombres los pusimos nosotros: dicen qué indicadores se mueven juntos, no por qué."),
+         "si los cupos faltan en primaria o en media, y si el problema está en los últimos grados. La otra opción era un nombre general, como calidad educativa, que no le dice al cliente dónde ni en qué invertir. Los nombres los pusimos nosotros: dicen qué indicadores se mueven juntos, no por qué."),
   paste0("¿Qué pierde el cliente con pocos números? Lo medimos en 2024. Cada municipio se lee en cuatro cifras armadas con las seis componentes: acceso para cupos, ",
          "y tres líneas de tutoría: aprender, permanecer y no repetir. Tomemos los ", c_("GrupoDes"), " municipios donde más de 6,5 % de los estudiantes abandona. ",
          "Con un solo número, ", c_("EscapanDesUno"), " quedan fuera de la lista de tutorías. Con dos números, ", c_("EscapanDesDos"), ". Con seis componentes, ninguno. ",
@@ -115,7 +115,7 @@ guion$Texto <- c(
   paste0("La recomendación: cupos para ", c_("FondoInfra"), " municipios y tutorías para ", c_("FondoTut"), ", y empezar por los ", c_("ZonaDos"), " que necesitan los dos. ",
          "En qué: ", c_("TipoAlta"), " municipios necesitan cupos en secundaria y media; en tutorías, ", c_("TipoPermanecer"), " deben retener a los que abandonan, ",
          c_("TipoNoRepetir"), " evitar que se repita el grado y ", c_("TipoAprender"), " mejorar la aprobación. ", c_("PersInfra"), " de los municipios de cupos llevan tres años o más en esa zona. ",
-         "Lo que no sabemos: si la caída de la eficiencia desde 2020 es real o un cambio de registro, cuánto presupuesto hay y si más cobertura mejora la eficiencia. Muchas gracias."))
+         "La otra opción era un solo fondo con un índice único, que mezcla a los que no entran con los que no avanzan. Lo que no sabemos: si la caída de la eficiencia desde 2020 es real o un cambio de registro, cuánto presupuesto hay y si más cobertura mejora la eficiencia. Muchas gracias."))
 guion$Palabras <- lengths(strsplit(guion$Texto, "\\s+"))
 guion$`Segundos estimados` <- round(guion$Palabras / 2.6)          # unas 155 palabras por minuto
 guion$Paso <- c("«David sigue con los datos.» (sigue él mismo)", "«Antes de contar, limpiamos.»",
@@ -212,7 +212,7 @@ cruzadas <- data.frame(
   `Respuesta con cifra` = c(
     paste0("Entran los 30 indicadores; del original salen ", c_("ColumnasExcluidas"), " columnas (códigos, entidad, 2 vacías en la mitad, 2 idénticas). La geografía no entra como columnas."),
     paste0("La limpieza quitó ", c_("Quitados"), " registros con faltantes (", c_("PctQuitados"), " %, casi todos de 2011-2015). Nosotros sacamos ", c_("Errores"), " errores de registro; el modelo queda con ", c_("Base"), "."),
-    "Papunaua 2021-2024: todo en cero, error, se corrige. Puerto Colombia 2023: deserción de 31,9 % en secundaria, caso real, se estudia y se queda.",
+    "Papunaua 2021-2024: todo en cero, error, sale del cálculo y va a validación. Puerto Colombia 2023: deserción de 31,9 % en secundaria, caso real, se estudia y se queda.",
     paste0("Sí. Sin estandarizar guarda ", c_("PCUnoSinEstandarizar"), " de cada 100 y es la población; estandarizando, ", c_("PCUno"), "."),
     paste0("Seis: guardan ", c_("PctK"), " de cada 100 partes; las dos primeras solo ", c_("PlanoDespues"), "."),
     paste0("Abandonar frente a repetir: la deserción pesa hasta ", c_("PesoDesTresMax"), " y la repitencia hasta ", c_("PesoRepTresMin"), "."),

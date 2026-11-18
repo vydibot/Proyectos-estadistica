@@ -516,7 +516,7 @@ De los 10 registros más lejanos, `r cv("ErroresTopDiez")` son errores. Los caso
 
 **Qué le dice al cliente.** Los registros que están más lejos de todos son, casi todos, datos mal anotados. Si se dejaran, el resumen leería «0 % de aprobación» donde no hay estudiantes y empujaría a esos municipios al fondo de tutorías por un error. Los casos reales lejanos son municipios que de verdad son así: Puerto Colombia es un candidato a tutorías, y Bogotá solo está lejos por su tamaño, que casi no pesa en el mapa.
 
-**Qué decidimos.** Los `r cv("Errores")` errores se corrigen: salen del cálculo y pasan a una lista de validación con una acción para el cliente. En 2024 son `r cv("ErroresVeinticuatro")` municipios: `r cv("VacioVeinticuatro")` sin estudiantes en secundaria o media, que son candidatos directos a infraestructura si se confirma que no hay oferta, y Papunaua, sin datos. Los `r cv("Estudiados")` casos reales se estudian y se quedan: `r cv("EstudiadosDentro")` de cada 100 quedan dentro de la nube del mapa, porque su distancia viene de direcciones que el mapa no dibuja. El modelo queda con `r cv("Base")` registros de `r cv("MunicipiosBase")` municipios; al corregir, el plano pasa de `r cv("PlanoAntes")` a `r cv("PlanoDespues")` de cada 100, y PC1 y PC2 siguen midiendo lo mismo (congruencia `r cv("CongruenciaCorreccion")`).
+**Qué decidimos.** Los `r cv("Errores")` errores se corrigen quitándolos del cálculo, porque el dato real no se puede reconstruir, y pasan a una lista de validación con una acción para el cliente. En 2024 son `r cv("ErroresVeinticuatro")` municipios: `r cv("VacioVeinticuatro")` sin estudiantes en secundaria o media, que son candidatos directos a infraestructura si se confirma que no hay oferta, y Papunaua, sin datos. Los `r cv("Estudiados")` casos reales se estudian y se quedan: `r cv("EstudiadosDentro")` de cada 100 quedan dentro de la nube del mapa, porque su distancia viene de direcciones que el mapa no dibuja. El modelo queda con `r cv("Base")` registros de `r cv("MunicipiosBase")` municipios; al corregir, el plano pasa de `r cv("PlanoAntes")` a `r cv("PlanoDespues")` de cada 100, y PC1 y PC2 siguen midiendo lo mismo (congruencia `r cv("CongruenciaCorreccion")`).
 
 ```{r ver-ficha-2, echo = FALSE}
 ficha(2)
@@ -1815,7 +1815,7 @@ decisiones <- data.frame(
            " columnas: 4 de códigos y entidad administrativa, 2 de infraestructura vacías en la mitad y 2 de transición idénticas entre sí. Año, departamento y municipio no entran como columnas (ninguna de las cuatro variantes de one-hot): sirven para leer el mapa."),
     paste0("No hay faltantes: la limpieza del corte 1 ya quitó ", cv("Quitados"), " registros (", cv("PctQuitados"), " %, ", cv("QuitadosPrimeros"),
            " de ellos de 2011-2015). De los ", cv("Marcados"), " registros lejanos por Mahalanobis, ", cv("Errores"),
-           " son errores de registro: se corrigen (salen del cálculo y pasan a validación). Los otros ", cv("Estudiados"), " son casos reales: se estudian y se quedan."),
+           " son errores de registro: el dato real no se puede reconstruir, así que se corrigen sacándolos del cálculo y pasan a validación. Los otros ", cv("Estudiados"), " son casos reales: se estudian y se quedan."),
     "Sí: cada indicador se mide en variaciones típicas.",
     "Sí: los 30 indicadores cuentan pocas historias, y esas pocas historias se pueden resumir.",
     paste0("Seis componentes: guardan ", cv("PctK"), " de cada 100 partes y cada una vale más que un indicador solo."),

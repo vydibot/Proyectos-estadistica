@@ -1751,8 +1751,9 @@ acceso.</td>
 <td align="left">¿Qué hacemos con faltantes y atípicos?</td>
 <td align="left">No hay faltantes: la limpieza del corte 1 ya quitó
 1.902 registros (12,1 %, 1.865 de ellos de 2011-2015). De los 1.190
-registros lejanos por Mahalanobis, 32 son errores de registro: se
-corrigen (salen del cálculo y pasan a validación). Los otros 1.158 son
+registros lejanos por Mahalanobis, 32 son errores de registro: el dato
+real no se puede reconstruir, así que se corrigen sacándolos del cálculo
+y pasan a validación. Los otros 1.158 son
 casos reales: se estudian y se quedan.</td>
 <td align="left">Conservar los 13.802 registros sin decidir nada (corte
 2), o borrar los 1.190 marcados sin revisarlos.</td>
@@ -3072,8 +3073,9 @@ a esos municipios al fondo de tutorías por un error. Los casos reales
 lejanos son municipios que de verdad son así: Puerto Colombia es un
 candidato a tutorías, y Bogotá solo está lejos por su tamaño, que casi
 no pesa en el mapa.</p>
-<p><strong>Qué decidimos.</strong> Los 32 errores se corrigen: salen del
-cálculo y pasan a una lista de validación con una acción para el
+<p><strong>Qué decidimos.</strong> Los 32 errores se corrigen
+quitándolos del cálculo, porque el dato real no se puede reconstruir, y
+pasan a una lista de validación con una acción para el
 cliente. En 2024 son 6 municipios: 5 sin estudiantes en secundaria o
 media, que son candidatos directos a infraestructura si se confirma que
 no hay oferta, y Papunaua, sin datos. Los 1.158 casos reales se estudian
@@ -3098,8 +3100,9 @@ con 13.770 registros de 1.118 municipios; al corregir, el plano pasa de
 <td align="left">Qué decidimos</td>
 <td align="left">No hay faltantes: la limpieza del corte 1 ya quitó
 1.902 registros (12,1 %, 1.865 de ellos de 2011-2015). De los 1.190
-registros lejanos por Mahalanobis, 32 son errores de registro: se
-corrigen (salen del cálculo y pasan a validación). Los otros 1.158 son
+registros lejanos por Mahalanobis, 32 son errores de registro: el dato
+real no se puede reconstruir, así que se corrigen sacándolos del cálculo
+y pasan a validación. Los otros 1.158 son
 casos reales: se estudian y se quedan.</td>
 </tr>
 <tr class="even">
@@ -9831,7 +9834,9 @@ misma zona sin las variables de repitencia</td>
 <span id="cb18-234"><a href="#cb18-234" tabindex="-1"></a>           <span class="st">&quot; columnas: 4 de códigos y entidad administrativa, 2 de infraestructura vacías en la mitad y 2 de transición idénticas entre sí. Año, departamento y municipio no entran como columnas (ninguna de las cuatro variantes de one-hot): sirven para leer el mapa.&quot;</span>),</span>
 <span id="cb18-235"><a href="#cb18-235" tabindex="-1"></a>    <span class="fu">paste0</span>(<span class="st">&quot;No hay faltantes: la limpieza del corte 1 ya quitó &quot;</span>, <span class="fu">cv</span>(<span class="st">&quot;Quitados&quot;</span>), <span class="st">&quot; registros (&quot;</span>, <span class="fu">cv</span>(<span class="st">&quot;PctQuitados&quot;</span>), <span class="st">&quot; %, &quot;</span>, <span class="fu">cv</span>(<span class="st">&quot;QuitadosPrimeros&quot;</span>),</span>
 <span id="cb18-236"><a href="#cb18-236" tabindex="-1"></a>           <span class="st">&quot; de ellos de 2011-2015). De los &quot;</span>, <span class="fu">cv</span>(<span class="st">&quot;Marcados&quot;</span>), <span class="st">&quot; registros lejanos por Mahalanobis, &quot;</span>, <span class="fu">cv</span>(<span class="st">&quot;Errores&quot;</span>),</span>
-<span id="cb18-237"><a href="#cb18-237" tabindex="-1"></a>           <span class="st">&quot; son errores de registro: se corrigen (salen del cálculo y pasan a validación). Los otros &quot;</span>, <span class="fu">cv</span>(<span class="st">&quot;Estudiados&quot;</span>), <span class="st">&quot; son casos reales: se estudian y se quedan.&quot;</span>),</span>
+<span id="cb18-237"><a href="#cb18-237" tabindex="-1"></a>           <span class="st">&quot; son errores de registro: el dato
+real no se puede reconstruir, así que se corrigen sacándolos del cálculo
+y pasan a validación. Los otros &quot;</span>, <span class="fu">cv</span>(<span class="st">&quot;Estudiados&quot;</span>), <span class="st">&quot; son casos reales: se estudian y se quedan.&quot;</span>),</span>
 <span id="cb18-238"><a href="#cb18-238" tabindex="-1"></a>    <span class="st">&quot;Sí: cada indicador se mide en variaciones típicas.&quot;</span>,</span>
 <span id="cb18-239"><a href="#cb18-239" tabindex="-1"></a>    <span class="st">&quot;Sí: los 30 indicadores cuentan pocas historias, y esas pocas historias se pueden resumir.&quot;</span>,</span>
 <span id="cb18-240"><a href="#cb18-240" tabindex="-1"></a>    <span class="fu">paste0</span>(<span class="st">&quot;Seis componentes: guardan &quot;</span>, <span class="fu">cv</span>(<span class="st">&quot;PctK&quot;</span>), <span class="st">&quot; de cada 100 partes y cada una vale más que un indicador solo.&quot;</span>),</span>
