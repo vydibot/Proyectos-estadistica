@@ -1,0 +1,317 @@
+---
+title: "Informe completo de la sustentación del corte 2"
+subtitle: "Qué se evaluó, qué se corrigió, las nueve decisiones con todo su detalle, las láminas, el guion y cómo se verificó"
+author: "Equipo 06 Barrera · Estadística Multidimensional (26158) · grupo 020-81"
+date: "Generado por scripts/render_sustentacion_corte2.R"
+output:
+  html_document:
+    toc: true
+    toc_depth: 2
+    toc_float: true
+    theme: flatly
+    self_contained: true
+    mathjax: null
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(echo = FALSE, warning = FALSE, message = FALSE, fig.align = "center", out.width = "88%")
+tryCatch(Sys.setlocale("LC_ALL", "C.UTF-8"), error = function(e) NULL)
+find_project_root <- function(start = getwd()) {
+  path <- normalizePath(start, mustWork = TRUE)
+  repeat {
+    if (file.exists(file.path(path, "data", "raw", "educacion_limpio.csv")) && dir.exists(file.path(path, "reports"))) return(path)
+    parent <- dirname(path)
+    if (parent == path) stop("No se encontró la raíz del proyecto.")
+    path <- parent
+  }
+}
+project_root <- find_project_root()
+dir_tab <- file.path(project_root, "outputs", "sustentacion-corte-2", "tables")
+dir_fig <- file.path(project_root, "outputs", "sustentacion-corte-2", "figures")
+leer <- function(nombre) {
+  ruta <- file.path(dir_tab, nombre)
+  if (!file.exists(ruta)) stop("Falta ", nombre, ". Ejecute Rscript scripts/render_sustentacion_corte2.R")
+  read.csv(ruta, check.names = FALSE, stringsAsFactors = FALSE, encoding = "UTF-8")
+}
+cifras <- leer("cifras.csv")
+c_ <- function(clave) { v <- cifras$valor[cifras$clave == clave]; if (length(v) != 1) stop("Falta la cifra ", clave); v }
+tabla <- function(df, digits = 2, ...) knitr::kable(df, row.names = FALSE, digits = digits, format.args = list(decimal.mark = ",", big.mark = "."), ...)
+figura <- function(nombre) knitr::include_graphics(file.path(dir_fig, paste0(nombre, ".png")))
+decisiones <- leer("tabla_decisiones.csv")
+ficha <- function(i) knitr::kable(data.frame(c("Qué decidimos", "Qué otra opción había", "Qué cifra lo sostiene", "Qué le cambia al cliente"),
+                                             unlist(decisiones[i, 3:6])), col.names = c(paste0("Decisión ", i), decisiones$Decisión[i]), row.names = FALSE)
+verif <- leer("verificaciones_informe.csv")
+entrega_ok <- file.exists(file.path(dir_tab, "verificacion_entrega.csv"))
+verif_entrega <- if (entrega_ok) leer("verificacion_entrega.csv") else data.frame(Chequeo = "Sin datos", Resultado = "—", Detalle = "Ejecute el script de render")
+archivos <- if (file.exists(file.path(dir_tab, "archivos_entrega.csv"))) leer("archivos_entrega.csv") else NULL
+guion <- leer("guion_tiempos.csv")
+fmt_t <- function(s) sprintf("%d:%02d", s %/% 60, s %% 60)
+nombre <- c(David = c_("IntegranteDavid"), Luisa = c_("IntegranteLuisa"), Jairo = c_("IntegranteJairo"), Gabriela = c_("IntegranteGabriela"))
+```
+
+# 1. Resumen
+
+El equipo 06 Barrera sustenta el **sábado 21 de noviembre de 2026** (cuarto turno del primer día) y entrega en Moodle el **viernes 20 a las 6:00 p. m.** Este informe documenta todo lo que se hizo para esa sustentación: qué se encontró al evaluar lo que se llevaba, qué se corrigió, cada una de las nueve decisiones con todas sus tablas, las diez láminas con su guion y las verificaciones.
+
+**Lo que se sube a Moodle** (carpeta `reports/sustentacion-corte-2/entrega-moodle/`):
+
+| Archivo | Qué es |
+|---|---|
+| `informe-decisiones-corte-2.Rmd` | El análisis, con la tabla de las nueve decisiones al principio |
+| `informe-decisiones-corte-2.html` | El mismo análisis tejido: abre solo y trae las gráficas |
+| `presentacion-decisiones-corte-2.pdf` | Las 10 láminas con las que se sustenta (Beamer) |
+
+**Material de apoyo del equipo** (no se sube): `guion-presentacion.html` (guion por integrante, preguntas y glosario), este informe y `presentacion/sustentacion-corte-2/presentacion-decisiones-corte-2.tex` con sus figuras.
+
+**Las cifras centrales:**
+
+* **Datos.** `r c_("Registros")` registros municipio-año de `r c_("MunicipiosTotal")` municipios (2011-2024), 30 indicadores y sin faltantes. La limpieza del corte 1 había quitado `r c_("Quitados")` registros (`r c_("PctQuitados")` %), casi todos de 2011-2015.
+* **Atípicos.** Mahalanobis marca `r c_("Marcados")` registros (`r c_("PctMarcados")` % frente a 1 % esperado). `r c_("Errores")` rompen la regla aprobación + reprobación + deserción = 100 % y se corrigen; `r c_("Estudiados")` son casos reales y se quedan. El modelo queda con `r c_("Base")` registros.
+* **Resumen.** Seis componentes guardan `r c_("PctK")` de cada 100 partes y `r c_("EduK")` de cada indicador educativo, en promedio. Las dos primeras (Acceso, `r c_("PCUno")`, y Eficiencia interna, `r c_("PCDos")`) dicen dónde invertir; las otras cuatro, en qué. Dos solas guardaban `r c_("PlanoDespues")` y apenas `r c_("RecogeDes")` de cada 100 partes de la deserción.
+* **Lo que se gana con seis (2024).** De los `r c_("GrupoDes")` municipios con deserción mayor que 6,5 %, quedan fuera de tutorías `r c_("EscapanDesUno")` con un número, `r c_("EscapanDesDos")` con dos y `r c_("EscapanDesSeis")` con seis componentes.
+* **Mapa.** Un continuo; las flechas de acceso y de eficiencia forman `r c_("AnguloFlechas")`°. En 2024: `r c_("ZonaInfra")` municipios solo en cupos, `r c_("ZonaTut")` solo en tutorías, `r c_("ZonaDos")` en los dos y `r c_("ZonaNinguno")` en ninguno.
+* **Decisión.** Cupos para `r c_("FondoInfra")` municipios (`r c_("TipoAlta")` en secundaria y media) y tutorías para `r c_("FondoTut")` (`r c_("TipoPermanecer")` para retener, `r c_("TipoNoRepetir")` para no repetir y `r c_("TipoAprender")` para aprender); primero los `r c_("ZonaDos")` que necesitan los dos.
+
+**Versión 2.** El resumen pasó de 2 a 6 componentes (de `r c_("PlanoDespues")` a `r c_("PctK")` de cada 100 partes), porque dos no veían la deserción ni la repitencia. La pregunta «¿cupos o tutorías?» se responde con cuatro lecturas por municipio: acceso para cupos, y aprender, permanecer y no repetir para tutorías. Las láminas ahora cuentan una historia para el gerente (titular, gráfico y dos o tres frases). El .Rmd de Moodle conserva su estructura: la tabla de decisiones al principio y, en cada decisión, «qué se ve · qué le dice al cliente · qué decidimos» con su ficha.
+
+**Estado de las verificaciones:** `r sum(verif$Resultado == "Cumple")` de `r nrow(verif)` verificaciones del análisis y `r sum(verif_entrega$Resultado == "Cumple")` de `r nrow(verif_entrega)` chequeos de la entrega se cumplen (secciones 7 y 8).
+
+# 2. Cómo responde a la rúbrica
+
+```{r rubrica}
+rubrica <- data.frame(
+  Criterio = c("1. Decisiones con los datos (1, 2 y 4)", "2. Atípicos con Mahalanobis (2)", "3. El resumen (3, 5, 6 y 7)", "4. El mapa y la decisión (8 y 9)", "5. Presentación"),
+  Máximo = c(1.5, 0.7, 1.2, 1.1, 0.5),
+  `Qué pide para el 100 %` = c(
+    "Tabla de nueve filas con cifra y otra opción, explicada sin leerla; cuántos casos salieron y por qué",
+    "Mostrar los casos más lejanos y decir de cada uno si es un error corregido o un caso real estudiado",
+    "Cuánto guarda PC1, cuántas por la necesidad del cliente, nombre de cada una con sus pesos y por qué estandarizar",
+    "Leer el biplot, decir si hay grupos o un continuo, y un corte contado en casos que termine en la decisión",
+    "8 minutos, hablan todos, del negocio y no de R, sin leer la pantalla"),
+  `Dónde se cumple` = c(
+    paste0("Tabla al inicio del .Rmd; láminas 2, 3 y 5. Salieron ", c_("Quitados"), " registros (faltantes, limpieza del corte 1) y ", c_("Errores"), " errores (regla del 100 %)"),
+    paste0("Lámina 3: los 11 municipios más lejanos con su decisión; informe, sección 2: los 10 más lejanos, los reales y la lista de validación"),
+    paste0("Láminas 4, 6, 7 y 8: PC1 ", c_("PCUno"), "; seis componentes (", c_("PctK"), ") porque miden las cuatro lecturas del cliente; seis nombres con sus pesos; población ", c_("SdPoblacion"), " niños"),
+    paste0("Láminas 9 y 10: flechas a ", c_("AnguloFlechas"), "°, continuo, zonas ", c_("ZonaInfra"), "/", c_("ZonaTut"), "/", c_("ZonaDos"), "/", c_("ZonaNinguno"), " y dos convocatorias"),
+    paste0("Guion de ", fmt_t(sum(guion$Segundos)), " repartido entre los cuatro; vocabulario del cliente; ensayos con la ronda cruzada")),
+  `Riesgo y cómo se cubre` = c(
+    "Leer la tabla: cada integrante ensaya con la fórmula «decidimos · porque · la otra opción · al cliente le cambia»",
+    "Que pregunten por un caso concreto: el guion trae Papunaua, Albania, Puerto Colombia y Bogotá",
+    "Que pregunten por qué seis y no dos o siete: respuesta lista con la deserción (de 21 a 0 que se escapan) y la séptima, que es solo la población",
+    "Que no se entienda la diferencia entre el biplot (dos componentes) y el mapa de decisión (seis): una frase en la lámina 9 y la respuesta en el banco",
+    "Pasarse del tiempo: cronómetro con marcas en 2:20, 4:25 y 6:00"),
+  check.names = FALSE)
+tabla(rubrica, caption = "La rúbrica (5.1) y dónde se cumple cada criterio")
+```
+
+Descuentos que se previenen: el script revisa que las láminas no digan «autovalor», «vector propio», «capacidad», «latente», «causa» ni «demuestra» (sección 8), y el guion trae la lista de palabras que restan y cómo reemplazarlas.
+
+# 3. La evaluación de lo que se llevaba
+
+Antes de preparar la sustentación se revisó todo el repositorio: los informes de corte, los talleres de componentes principales, el taller del 31 de octubre y las presentaciones. Estos son los hallazgos y lo que se hizo con cada uno.
+
+```{r evaluacion}
+tabla(leer("anexo_correcciones.csv"), caption = "Hallazgos de la evaluación y correcciones")
+tabla(leer("anexo_equivalencias_pca.csv"), caption = "Las versiones del PCA que existían y la que se sustenta")
+```
+
+Los tres hallazgos que más cambian el resultado son técnicos:
+
+* **Los ceros que no son ceros.** En `r c_("ErroresVacio")` registros de 2021-2024 (áreas de Amazonas, Guainía y Vaupés), la secundaria o la media no tiene estudiantes y sus tasas aparecen como 0 % de aprobación, reprobación y deserción. Para el PCA eso es «nadie aprueba». Corregirlos sube el plano de `r c_("PlanoAntes")` a `r c_("PlanoDespues")` de cada 100.
+* **Dos componentes no ven a los que abandonan.** El plano de PC1 y PC2 guarda `r c_("RecogeDes")` de cada 100 partes de la deserción y `r c_("RecogeRep")` de la repitencia. Con dos números se escapaban `r c_("EscapanDesDos")` de los `r c_("GrupoDes")` municipios con deserción mayor que 6,5 %. Con seis componentes (`r c_("PctK")` de cada 100) no se escapa ninguno y el fondo de tutorías se lee en tres líneas: aprender, permanecer y no repetir.
+* **El corte sobre el eje de PC2.** PC1 y PC2 guardan casi lo mismo (`r c_("PCUno")` y `r c_("PCDos")`), así que sus ejes quedan girados respecto de las flechas: la cobertura pesa en contra en PC2 (de `r c_("PesoAccDosMin")` a `r c_("PesoAccDosMax")`). Cortar sobre ese eje mandaba a tutorías municipios con cobertura de `r c_("CobTutEjes")` %. Con las lecturas de las seis componentes, la zona de tutorías tiene cobertura de `r c_("CobTut")` %.
+
+# 4. Las nueve decisiones en detalle
+
+```{r tabla-decisiones}
+tabla(decisiones, caption = "La tabla de decisiones (la misma que abre el .Rmd de Moodle)")
+```
+
+## Decisión 1. ¿Qué variables entran?
+
+```{r d1}
+ficha(1)
+tabla(leer("d1_familias_indicadores.csv"), caption = "Los 30 indicadores por familia")
+tabla(leer("d1_columnas_excluidas.csv"), caption = "Las columnas del original que no entran")
+figura("d1_onehot")
+tabla(leer("d1_onehot_variantes.csv"), digits = 2, caption = "One-hot estandarizado: ninguno, solo departamentos, solo municipios y ambos")
+tabla(leer("d1_onehot_variantes_centradas.csv"), digits = 2, caption = "One-hot solo centrado")
+tabla(leer("d1_r2_por_categoria.csv"), digits = 1, caption = "Qué parte de cada lectura explica cada categoría (R² ajustado, %)")
+```
+
+**Justificación del one-hot.** Ninguna de las cuatro variantes mejora el resumen. Estandarizadas, las columnas 0/1 «compran» la misma información que un indicador y la diluyen: con municipios, PC1 pasa de `r c_("PCUno")` a `r c_("PCUnoMunicipios")` de cada 100 y harían falta `r c_("ParaOchentaMunicipios")` componentes para 80. El plano de los 30 indicadores se conserva en todas (R² de `r c_("RDosAmbos")` a `r c_("RDosDepartamentos")` %), así que no aparece ninguna dimensión nueva. «Ambos» es redundante: sobran `r c_("DependenciasAmbos")` columnas. La geografía sirve para leer: el municipio explica `r c_("EtaMunAcceso")` de cada 100 partes del acceso y el departamento `r c_("EtaDepAcceso")`.
+
+## Decisión 2. ¿Qué hacemos con faltantes y atípicos?
+
+```{r d2}
+ficha(2)
+tabla(leer("d2_pasos_limpieza.csv"), caption = "De dónde salen los registros")
+figura("d2_limpieza")
+figura("d2_qq")
+figura("d2_lejanos")
+tabla(leer("d2_diez_mas_lejanos.csv"), digits = 1, caption = "Los 10 registros más lejanos")
+tabla(leer("d2_casos_reales_mas_lejanos.csv"), digits = 1, caption = "Los 5 casos reales más lejanos")
+tabla(leer("d2_cinco_mas_lejanos_2024.csv"), digits = 1, caption = "Los 5 registros más lejanos de 2024")
+tabla(leer("d2_lista_validacion_errores.csv"), digits = 1, caption = paste0("Lista de validación completa: los ", c_("Errores"), " errores, con la acción para el cliente"))
+```
+
+## Decisión 3. ¿Estandarizamos?
+
+```{r d3}
+ficha(3)
+figura("d3_desviaciones")
+tabla(leer("d3_desviaciones.csv"), digits = 4, caption = "Media y desviación de los 30 indicadores")
+tabla(leer("d3_con_y_sin_estandarizar.csv"), digits = 2, caption = "PC1 con y sin estandarizar")
+```
+
+## Decisión 4. ¿Tiene sentido resumir?
+
+```{r d4}
+ficha(4)
+figura("d4_correlaciones")
+figura("d4_repeticion")
+tabla(leer("d4_correlacion_mas_alta_por_variable.csv"), digits = 2, caption = "La correlación más alta de cada indicador con otro")
+```
+
+## Decisión 5. ¿Cuántas componentes?
+
+```{r d5}
+ficha(5)
+figura("d5_componentes")
+tabla(leer("d5_lo_que_guarda_cada_componente.csv"), digits = 3, caption = "Lo que guarda cada una de las 30 componentes")
+```
+
+## Decisión 6. ¿Qué mide cada una?
+
+```{r d6}
+ficha(6)
+tabla(leer("d6_nombres_componentes.csv"), digits = 1, caption = "Las seis componentes, su nombre y los pesos que lo sostienen")
+figura("d6_pesos_seis")
+figura("d6_pesos")
+tabla(leer("d6_pesos_componentes.csv"), digits = 3, caption = "Pesos de las seis componentes y lo que guardan dos y seis de cada indicador")
+```
+
+## Decisión 7. ¿Qué pierde el cliente con un solo número?
+
+```{r d7}
+ficha(7)
+figura("d7_curva")
+tabla(leer("d7_cuantas_componentes_hacen_falta.csv"), digits = 1, caption = "Cuántas componentes hacen falta para medir las cuatro lecturas")
+tabla(leer("d7_peso_de_cada_componente_en_cada_lectura.csv"), digits = 3, caption = "Cuánto pesa cada componente en cada lectura")
+figura("d7_perdida")
+tabla(leer("d7_lo_que_pierde_un_numero_2024.csv"), caption = "Municipios de 2024 que quedan fuera de la línea de su fondo (Uno = PC1; Dos = dos componentes; Seis = seis componentes)")
+```
+
+## Decisión 8. ¿Qué muestra el mapa?
+
+```{r d8}
+ficha(8)
+figura("d8_biplot")
+tabla(leer("d8_angulos_biplot.csv"), digits = 2, caption = "Ángulos del biplot frente a la correlación real")
+tabla(leer("d8_correlacion_de_cada_lectura.csv"), digits = 2, caption = "Correlación de cada lectura del mapa con los indicadores generales")
+figura("d8_densidad")
+tabla(leer("d8_grupos_o_continuo.csv"), digits = 2, caption = "Grupos o continuo")
+figura("d8_mapa_zonas")
+tabla(leer("d8_perfil_zonas_2024.csv"), digits = 1, caption = "Perfil de cada zona en 2024 (seis componentes)")
+tabla(leer("d8_perfil_zonas_2024_con_dos_componentes.csv"), digits = 1, caption = "Perfil de cada zona con dos componentes")
+tabla(leer("d8_perfil_zonas_2024_cortando_ejes.csv"), digits = 1, caption = "Perfil de cada zona si se cortara sobre los ejes PC1 y PC2")
+tabla(leer("d8_sensibilidad_corte_2024.csv"), caption = "Municipios atendidos según el corte")
+figura("d8_regiones")
+tabla(leer("d8_regiones_2024.csv"), digits = 2, caption = "Las regiones en el mapa de 2024")
+```
+
+## Decisión 9. ¿Qué decide el cliente?
+
+```{r d9}
+ficha(9)
+figura("d9_tipos")
+tabla(leer("d9_tipos_de_inversion_2024.csv"), digits = 1, caption = "En qué invertir: municipios, niños y perfil de cada tipo")
+tabla(leer("d9_lineas_de_tutoria_2024.csv"), caption = "Las tres líneas de tutoría en 2024 (un municipio puede estar en varias)")
+tabla(leer("d9_ninos_por_zona_2024.csv"), caption = "Niños de 5 a 16 años por zona")
+tabla(head(leer("d9_departamentos_2024.csv"), 15), digits = 1, caption = "Los 15 departamentos con más municipios en algún fondo")
+figura("d9_evolucion")
+tabla(leer("d9_evolucion_por_anio.csv"), digits = 2, caption = "El resumen año por año")
+figura("d9_persistencia")
+```
+
+### Las listas de 2024
+
+Las tres listas que recibe el cliente, ordenadas de mayor a menor necesidad (acceso más la línea de tutoría más baja). Cada municipio trae el nivel del cupo, su línea de tutoría más baja y sus cuatro lecturas. «Años en …» cuenta en cuántos de 2020-2024 estuvo en esa zona.
+
+```{r d9-listas}
+lista <- leer("d9_municipios_2024_por_zona.csv")
+for (z in c("Los dos fondos", "Infraestructura", "Tutorías")) {   # «Infraestructura» es la zona de cupos
+  print(tabla(lista[lista$Zona == z, setdiff(names(lista), "Zona")], digits = 1,
+              caption = paste0("Zona «", z, "»: ", sum(lista$Zona == z), " municipios")))
+}
+```
+
+# 5. Las diez láminas y su guion
+
+Cada lámina con quién la presenta, su tiempo y el texto que se ensaya. El guion completo, con las preguntas por integrante, está en `guion-presentacion.html`.
+
+```{r laminas, results = "asis"}
+pngs <- sort(list.files(file.path(dir_fig, "laminas"), pattern = "\\.png$", full.names = TRUE))
+for (i in seq_len(nrow(guion))) {
+  cat("\n\n## Lámina ", i, ". ", guion$Contenido[i], "\n\n", sep = "")
+  cat("**Presenta:** ", nombre[[guion$Quién[i]]], " · **Tiempo:** ", fmt_t(guion$Segundos[i]), " · **Cifras:** ", guion$Cifras[i], "\n\n", sep = "")
+  if (length(pngs) >= i) cat("![](", pngs[i], ")\n\n", sep = "")
+  cat("> ", guion$Texto[i], "\n\n", sep = "")
+}
+```
+
+# 6. El reparto del equipo
+
+```{r reparto}
+por <- aggregate(Segundos ~ Quién, data = guion, sum)
+tabla(data.frame(Integrante = nombre[por$Quién], Láminas = tapply(guion$Lámina, guion$Quién, paste, collapse = ", ")[por$Quién],
+                 Tiempo = fmt_t(por$Segundos)), caption = paste0("Total: ", fmt_t(sum(guion$Segundos)), " de 8:00"))
+```
+
+Como la nota individual pesa según si el equipo «funciona como equipo», cada integrante estudia también las láminas de los demás. El guion trae diez preguntas cruzadas y dieciocho preguntas difíciles, todas con su cifra.
+
+# 7. Verificaciones del análisis
+
+Las comprueba el propio .Rmd de Moodle; si alguna falla, no se teje.
+
+```{r verificaciones}
+tabla(verif, caption = paste0(nrow(verif), " verificaciones del análisis"))
+```
+
+# 8. Verificación de la entrega
+
+```{r entrega}
+tabla(verif_entrega, caption = "Chequeos de los archivos que se suben")
+if (!is.null(archivos)) tabla(archivos, caption = "Archivos de Moodle y su huella SHA-256 (sirve para comprobar que lo subido es lo que se sustenta)")
+```
+
+# 9. Lo que no se sabe y los riesgos
+
+* **El salto de 2020.** La repitencia mediana pasa de `r c_("RepDiecinueve")` % en 2019 a `r c_("RepVeinte")` % en 2020 y `r c_("RepVeinticuatro")` % en 2024, y la eficiencia promedio cae. No se sabe si es real (pandemia, cambios de promoción) o un cambio de registro. La lista de 2024 casi no depende de eso (`r c_("CoincideSinRep")` de cada 100 municipios quedan en la misma zona sin la repitencia), pero el tamaño del fondo de tutorías sí, si se mide contra los 14 años (`r c_("PanelTut")` municipios en lugar de `r c_("FondoTut")`).
+* **El presupuesto.** Fija el corte: a 0,5 variaciones típicas entran `r c_("SensMedio")` municipios; a 1,5, `r c_("SensUnoMedio")`.
+* **No hay causa.** El mapa dice que acceso y eficiencia van por separado, no qué pasaría con la eficiencia si se amplía la cobertura.
+* **Datos por validar.** `r c_("ErroresVeinticuatro")` municipios de 2024 en la lista de validación y `r c_("CobCien")` con cobertura neta mayor que 100 % (proyecciones de población).
+* **La deserción.** El mapa guarda `r c_("RecogeDes")` de cada 100 partes de ella; `r c_("DesFueraTut")` municipios con deserción mayor que 6,5 % quedan fuera de la zona de tutorías.
+* **La regla del grupo de interés** (deserción > 6,5 % o cobertura ≤ 60 %) es una regla del cliente para evaluar el resumen, no un criterio calibrado.
+* **El nombre de una integrante** aparece como «Luisa Fernández» en informes anteriores y como «Luisa Fernanda» en el taller del 7 de noviembre. Aquí se usa «`r c_("IntegranteLuisa")`»; si no es correcto, se cambia en el bloque `setup` y en el encabezado del .Rmd de Moodle y se vuelve a ejecutar el script.
+
+# 10. Cómo regenerar todo
+
+Desde la raíz del proyecto:
+
+```bash
+Rscript scripts/render_sustentacion_corte2.R
+```
+
+El script teje el informe de Moodle (que escribe las cifras y las figuras de las láminas), compila el .tex con `pdflatex` dos veces, teje el guion, verifica la entrega, teje este informe y copia los tres archivos de Moodle en `reports/sustentacion-corte-2/entrega-moodle/` con sus huellas. Tarda unos tres minutos. Si no hay `pdflatex`, el .tex se compila en Overleaf subiendo `presentacion-decisiones-corte-2.tex`, `cifras.tex` y la carpeta `figuras/`.
+
+```{r inventario}
+inventario <- function(carpeta) {
+  f <- list.files(file.path(project_root, carpeta), recursive = TRUE)
+  f <- f[!grepl("\\.(aux|log|nav|out|snm|toc|vrb)$", f)]
+  if (length(f) == 0) return(NULL)
+  data.frame(Archivo = file.path(carpeta, f), `Tamaño (KB)` = round(file.size(file.path(project_root, carpeta, f)) / 1024), check.names = FALSE)
+}
+tabla(do.call(rbind, lapply(c("reports/sustentacion-corte-2", "presentacion/sustentacion-corte-2", "outputs/sustentacion-corte-2/tables"), inventario)),
+      caption = "Archivos de la sustentación")
+```

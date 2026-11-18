@@ -1,0 +1,184 @@
+% Sustentación del corte 2 · Estadística Multidimensional (26158) · Equipo 06 Barrera
+% Presentación para el cliente (Dirección de Cobertura y Equidad Territorial, MEN), contada como historia:
+% cada lámina tiene un titular con el mensaje, un gráfico y pocas frases. Las cifras vienen de cifras.tex y las
+% figuras de figuras/, que escribe reports/sustentacion-corte-2/informe-decisiones-corte-2.Rmd.
+% Compilar con pdflatex (dos pasadas) o con: Rscript scripts/render_sustentacion_corte2.R
+\documentclass[aspectratio=169,10pt]{beamer}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[spanish,es-noshorthands]{babel}
+\usepackage{graphicx}
+\usepackage{tikz}
+\input{cifras.tex}
+
+% ---- Colores del proyecto -------------------------------------------------------
+\definecolor{azul}{HTML}{2A78D6}
+\definecolor{naranja}{HTML}{EB6834}
+\definecolor{aqua}{HTML}{14916A}
+\definecolor{gris}{HTML}{7A7973}
+\definecolor{tinta}{HTML}{1D1D1B}
+\definecolor{fondo}{HTML}{F1F0EB}
+\definecolor{rojo}{HTML}{B3261E}
+\definecolor{morado}{HTML}{7B2CBF}
+
+% ---- Diseño --------------------------------------------------------------------
+\setbeamertemplate{navigation symbols}{}
+\setbeamersize{text margin left=0.6cm, text margin right=0.6cm}
+\setbeamercolor{normal text}{fg=tinta}
+\setbeamercolor{structure}{fg=azul}
+\setbeamerfont{frametitle}{size=\large, series=\bfseries}
+\setbeamerfont{framesubtitle}{size=\scriptsize, series=\bfseries}
+\setbeamertemplate{frametitle}{%
+  \vspace*{0.22cm}%
+  {\usebeamerfont{framesubtitle}\color{azul}\MakeUppercase{\insertframesubtitle}\par}%
+  \vspace{0.06cm}%
+  {\usebeamerfont{frametitle}\color{tinta}\insertframetitle\par}%
+  \vspace{-0.1cm}}
+\setbeamertemplate{footline}{%
+  \leavevmode\hbox to \paperwidth{\hspace{0.6cm}{\color{gris}\tiny Equipo 06 · Barrera \quad Sustentación del corte 2 · Estadística Multidimensional (26158)}%
+  \hfill{\color{gris}\tiny\insertframenumber/\inserttotalframenumber}\hspace{0.6cm}}\vspace{0.22cm}}
+
+% Cifra protagonista y frases de la historia
+\newcommand{\dato}[2]{{\LARGE\bfseries\color{azul}#1}\par\vspace{1pt}{\footnotesize\color{gris}#2}\par\vspace{8pt}}
+\newcommand{\frase}[1]{{\small #1\par}\vspace{6pt}}
+\newcommand{\fuente}{{\tiny\color{gris}Datos: Ministerio de Educación Nacional, 2011--2024 (educacion\_limpio.csv). Cálculos del equipo.}}
+% Lámina con gráfico a la izquierda y la historia a la derecha
+\newcommand{\historia}[2]{%
+  \begin{columns}[T,onlytextwidth]
+    \column{0.59\textwidth}\vspace{0pt}\includegraphics[width=\linewidth,height=5.95cm,keepaspectratio]{figuras/#1}\par\fuente
+    \column{0.38\textwidth}\vspace{2pt}#2
+  \end{columns}}
+% Tarjeta de una componente (lámina 7)
+\newcommand{\tarjeta}[5]{%
+  \begin{tikzpicture}
+    \node[fill=fondo, rounded corners=3pt, text width=4.45cm, minimum height=2.55cm, inner sep=5pt, align=left, anchor=north west] at (0,0)
+      {{\scriptsize\bfseries\color{gris}#1}\\[1pt]
+       {\normalsize\bfseries\color{#5}#2}\hfill{\small\bfseries\color{#5}#3}\\[3pt]
+       {\scriptsize #4}};
+  \end{tikzpicture}}
+\newcommand{\pregunta}[2]{%
+  \begin{tikzpicture}\node[draw=azul, line width=0.6pt, rounded corners=2pt, text width=7.9cm, inner sep=4pt, align=left]
+    {{\footnotesize\bfseries\color{azul}#1.} {\footnotesize #2}};\end{tikzpicture}\par\vspace{3pt}}
+
+\begin{document}
+
+% ===== 1. La pregunta: el cliente y su decisión ===================================
+\begin{frame}{¿Dónde invertir en 2024: en cupos o en tutorías?}
+\framesubtitle{Capítulo 1 · La pregunta · El cliente y su decisión}
+\begin{columns}[T,onlytextwidth]
+  \column{0.53\textwidth}\vspace{0pt}
+    \frase{\textbf{\color{azul}El cliente.} La Dirección de Cobertura y Equidad Territorial del Ministerio de Educación Nacional.}
+    \frase{\textbf{\color{azul}Su decisión.} Repartir en 2024 dos fondos entre \cfMunicipiosVeinticuatro{} municipios: \textbf{cupos}, donde los niños no logran
+      entrar, y \textbf{tutorías}, donde entran pero no avanzan o se van. Hoy lo decide con 30 indicadores por municipio: \cfCifrasVeinticuatro{} cifras.}
+    \pregunta{P1}{¿Puede resumir sus 30 indicadores en pocos números sin dejar por fuera a los municipios que más necesitan ayuda?}
+    \pregunta{P2}{¿Hay en sus indicadores dos dimensiones distintas, acceso y permanencia, que justifiquen dos fondos separados?}
+  \column{0.44\textwidth}\vspace{0pt}
+    {\scriptsize\bfseries\color{naranja}La urgencia: desde 2020 la eficiencia cae}\par\vspace{2pt}
+    \includegraphics[width=\linewidth]{figuras/d0.pdf}\par
+    {\scriptsize La repitencia mediana pasó de \cfRepDiecinueve\,\% en 2019 a \cfRepVeinticuatro\,\% en 2024.}
+\end{columns}
+\vfill
+{\tiny\color{gris}\cfIntegranteDavid{} · \cfIntegranteLuisa{} · \cfIntegranteJairo{} · \cfIntegranteGabriela{} \hfill Sábado 21 de noviembre de 2026}
+\end{frame}
+
+% ===== 2. Los datos: qué variables entran ========================================
+\begin{frame}{Usamos los 30 indicadores; la geografía sirve para leer el mapa, no para medir}
+\framesubtitle{Capítulo 2 · Los datos · Decisión 1 de 9}
+\historia{d1.pdf}{%
+  \dato{30 indicadores}{entran todos; del archivo original salen \cfColumnasExcluidas{} columnas: códigos, entidad administrativa, 2 vacías en la mitad y 2 idénticas}
+  \frase{Probamos la geografía como columnas. Con los municipios, la primera componente cae de \cfPCUno{} a \cfPCUnoMunicipios{} de cada 100 y el mapa no cambia
+    (se conserva en \cfRDosMunicipios\,\%): solo diluye.}
+  \frase{Donde sí sirve es para leer: el municipio explica \cfEtaMunAcceso{} de cada 100 partes del acceso.}}
+\end{frame}
+
+% ===== 3. Los datos: faltantes y atípicos ========================================
+\begin{frame}{Antes de contar, limpiamos: \cfErrores{} de los registros más lejanos eran errores}
+\framesubtitle{Capítulo 2 · Los datos · Decisión 2 de 9}
+\historia{d2.pdf}{%
+  \dato{\cfMarcados}{registros lejanos de todos a la vez (Mahalanobis), cuando se esperaban unos 140}
+  \frase{La regla: aprobación + reprobación + deserción debe dar 100\,\%. La rompen \cfErrores{}, entre ellos \cfErroresTopDiez{} de los 10 más lejanos:
+    niveles sin alumnos anotados con 0\,\%. Los corregimos; \cfErroresVeinticuatro{} municipios de 2024 se revisan a mano.}
+  \frase{Los \cfEstudiados{} restantes son reales y se quedan. Faltantes no hay: la limpieza ya quitó \cfQuitados{} registros, casi todos de 2011--2015.}}
+\end{frame}
+
+% ===== 4. El resumen: estandarizar ===============================================
+\begin{frame}{Sin la misma escala, el resumen solo mediría el tamaño del municipio}
+\framesubtitle{Capítulo 3 · El resumen · Decisión 3 de 9}
+\historia{d3.pdf}{%
+  \dato{\cfPCUnoSinEstandarizar{} de cada 100}{guarda la primera componente sin estandarizar: es la población sola}
+  \frase{La población varía en \cfSdPoblacion{} niños; las tasas, en centésimas. Si no se estandariza, gana la unidad de medida.}
+  \frase{Estandarizando, cada indicador empieza con el mismo peso: la primera componente guarda \cfPCUno{} y ningún indicador manda.}}
+\end{frame}
+
+% ===== 5. El resumen: ¿tiene sentido resumir? ======================================
+\begin{frame}{Los 30 indicadores cuentan pocas historias, y cupos y tutorías son historias distintas}
+\framesubtitle{Capítulo 3 · El resumen · Decisión 4 de 9}
+\historia{d4.pdf}{%
+  \dato{\cfPares{} de \cfParesTotal}{parejas de indicadores se repiten ($|r| \geq 0{,}70$): vale la pena resumir}
+  \frase{La cobertura neta y la bruta: \cfRNetaBruta. Pero la cobertura y la deserción: \cfRCobDes; la deserción y la repitencia: \cfRDesRep.}
+  \frase{Saber cómo está la cobertura de un municipio no dice nada de su deserción: hará falta más de un número.}}
+\end{frame}
+
+% ===== 6. El resumen: cuántas componentes =========================================
+\begin{frame}{Seis números guardan \cfPctK{} de cada 100 partes de la información}
+\framesubtitle{Capítulo 3 · El resumen · Decisión 5 de 9}
+\historia{d5.pdf}{%
+  \dato{6 componentes}{todas valen más que un indicador solo; guardan \cfEduK{} de cada 100 partes de cada indicador educativo}
+  \frase{Dos guardaban la mitad (\cfPlanoDespues) y perdían justo lo que mira el fondo de tutorías: \cfRecogeDes{} de cada 100 partes de la deserción
+    y \cfRecogeRep{} de la repitencia. Con seis: \cfRecogeDesK{} y \cfRecogeRepK.}
+  \frase{La séptima es el tamaño del municipio: la usamos directa, para contar niños.}}
+\end{frame}
+
+% ===== 7. El resumen: qué mide cada una ===========================================
+\begin{frame}{Cada número tiene nombre: dos dicen dónde invertir y cuatro dicen en qué}
+\framesubtitle{Capítulo 3 · El resumen · Decisión 6 de 9}
+\vspace{2pt}
+\noindent\tarjeta{PC1 · DÓNDE}{Acceso}{\cfCompUnoPct}{Sube con las 11 de matrícula y cobertura (+\cfPesoAccMin{} a +\cfPesoAccMax).\\[2pt]\textbf{¿Dónde faltan cupos?}}{azul}\hfill
+\tarjeta{PC2 · DÓNDE}{Eficiencia interna}{\cfCompDosPct}{Aprobación hasta +\cfPesoAprDosMax{} frente a reprobación hasta \cfPesoRepDosMin.\\[2pt]\textbf{¿Dónde no aprueban?}}{azul}\hfill
+\tarjeta{PC3 · EN QUÉ}{Abandonar o repetir}{\cfCompTresPct}{Deserción hasta +\cfPesoDesTresMax{} frente a repitencia hasta \cfPesoRepTresMin.\\[2pt]\textbf{¿Retener o reforzar?}}{naranja}
+\par\vspace{6pt}
+\noindent\tarjeta{PC4 · EN QUÉ}{Reprobar o repetir}{\cfCompCuatroPct}{Reprobación hasta +\cfPesoReprobCuatro{} frente a repitencia \cfPesoRepitCuatro.\\[2pt]\textbf{¿El que reprueba repite o sigue?}}{naranja}\hfill
+\tarjeta{PC5 · EN QUÉ}{Primaria o media}{\cfCompCincoPct}{Cobertura en primaria +\cfPesoPrimCinco{} frente a cobertura en media \cfPesoMediaCinco.\\[2pt]\textbf{¿En qué nivel faltan cupos?}}{naranja}\hfill
+\tarjeta{PC6 · EN QUÉ}{La educación media}{\cfCompSeisPct}{Aprobación en media +\cfPesoAprSeis{} frente a deserción en media \cfPesoDesSeis.\\[2pt]\textbf{¿El problema está en los últimos grados?}}{naranja}
+\par\vspace{5pt}
+{\scriptsize\color{gris}El número de cada tarjeta es lo que guarda la componente, de cada 100 partes. Los nombres son nuestros: dicen qué indicadores se mueven juntos, no por qué.}
+\end{frame}
+
+% ===== 8. El resumen: lo que pierde un solo número ================================
+\begin{frame}{Con seis componentes no se queda por fuera ningún municipio donde se abandona}
+\framesubtitle{Capítulo 3 · El resumen · Decisión 7 de 9}
+\historia{d7.pdf}{%
+  \dato{\cfEscapanDesSeis{} de \cfGrupoDes}{municipios con deserción mayor que 6,5\,\% quedan fuera de tutorías con seis componentes (con dos: \cfEscapanDesDos; con uno: \cfEscapanDesUno)}
+  \frase{Cada municipio se lee en cuatro cifras: \textbf{acceso} para cupos y tres líneas de tutoría: \textbf{aprender}, \textbf{permanecer} y \textbf{no repetir}.}
+  \frase{Con un solo número también se escapan \cfEscapanCobUno{} de los \cfGrupoCob{} municipios sin cupos.}}
+\end{frame}
+
+% ===== 9. Dónde invertir: el mapa ================================================
+\begin{frame}{No hay grupos de municipios: el Ministerio pone el corte y quedan cuatro zonas}
+\framesubtitle{Capítulo 4 · Dónde invertir · Decisión 8 de 9}
+\begin{columns}[T,onlytextwidth]
+  \column{0.48\textwidth}\vspace{0pt}
+    {\scriptsize\bfseries\color{azul}Qué va con qué}\par
+    \includegraphics[width=\linewidth,height=4.9cm,keepaspectratio]{figuras/d8a.pdf}\par
+    {\scriptsize Las 11 flechas de acceso van juntas y forman \cfAnguloFlechas° con las de eficiencia: dos fondos distintos. La deserción y la repitencia
+      son flechas cortas: el mapa de dos números no las ve.}
+  \column{0.48\textwidth}\vspace{0pt}
+    {\scriptsize\bfseries\color{azul}Dónde invertir en 2024}\par
+    \includegraphics[width=\linewidth,height=4.9cm,keepaspectratio]{figuras/d8b.pdf}\par
+    {\scriptsize Una sola mancha, sin grupos. Con un corte a una variación típica bajo el promedio: \cfZonaInfra{} solo cupos, \cfZonaTut{} solo tutorías,
+      \cfZonaDos{} los dos y \cfZonaNinguno{} ninguno. A 1,5 entran \cfSensUnoMedio{} municipios.}
+\end{columns}
+\end{frame}
+
+% ===== 10. Dónde invertir: la decisión ===========================================
+\begin{frame}{Cupos para \cfFondoInfra{} municipios y tutorías para \cfFondoTut; primero los \cfZonaDos{} que necesitan los dos}
+\framesubtitle{Capítulo 4 · Dónde invertir · Decisión 9 de 9}
+\historia{d9.pdf}{%
+  \dato{\cfNinosInfraMill{} y \cfNinosTutMill{} millones}{de niños de 5 a 16 años viven en los municipios de cupos y de tutorías}
+  \frase{Empezar por los \cfZonaDos{} que necesitan los dos fondos y por los que se repiten: \cfPersInfra{} de los \cfFondoInfra{} de cupos llevan 3 o más años en esa zona.}
+  \frase{\textbf{\color{rojo}Lo que no sabemos:} si la caída de la eficiencia desde 2020 es real o un cambio de registro, cuánto presupuesto hay
+    y si más cobertura mejora la eficiencia.}}
+\end{frame}
+
+\end{document}

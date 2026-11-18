@@ -43,6 +43,27 @@ piden las notas), los mismos en las dos.
 | Componentes principales I | `reports/taller-pca/componentes-principales-i/componentes-principales-i.Rmd` |
 | Componentes principales II | `reports/taller-pca/componentes-principales-ii/componentes-principales-ii.Rmd` |
 
+## Sustentación del corte 2 (sábado 21 de noviembre de 2026)
+
+Material para sustentar «Las decisiones que tomamos con los datos». Usa las 30 variables de `educacion_limpio.csv` y deja por fuera el análisis factorial, que va el 5 de diciembre. El resumen conserva seis componentes (79,3 de cada 100 partes). Con ellas, cada municipio de 2024 se lee en cuatro cifras: acceso, para el fondo de cupos, y aprender, permanecer y no repetir, para el de tutorías. Las láminas cuentan la historia para el gerente; el .Rmd conserva la tabla de decisiones y la ficha de cada decisión.
+
+| Archivo | Contenido |
+|---|---|
+| `reports/sustentacion-corte-2/informe-decisiones-corte-2.Rmd` (y `.html`) | **Entrega de Moodle.** Empieza con la tabla de las nueve decisiones (qué decidimos · qué otra opción había · qué cifra lo sostiene · qué le cambia al cliente). Cada decisión se lee como «qué se ve · qué le dice al cliente · qué decidimos». También escribe las cifras y las figuras de las láminas. |
+| `presentacion/sustentacion-corte-2/presentacion-decisiones-corte-2.tex` (y `.pdf`) | **Las 10 láminas en Beamer:** una del cliente y una por decisión. Leen `cifras.tex` y `figuras/`. |
+| `reports/sustentacion-corte-2/guion-presentacion.Rmd` (y `.html`) | Guion completo repartido entre los cuatro integrantes, con tiempos, preguntas cruzadas, banco de preguntas y glosario. |
+| `reports/sustentacion-corte-2/informe-completo-sustentacion-corte-2.Rmd` (y `.html`) | Informe detallado: evaluación de lo que se llevaba, correcciones, las nueve decisiones con todas sus tablas, las listas de municipios de 2024, las láminas con su guion y las verificaciones. |
+| `reports/sustentacion-corte-2/entrega-moodle/` | Los tres archivos que se suben (.Rmd, .html y PDF) con sus huellas SHA-256. |
+| `outputs/sustentacion-corte-2/` | Tablas (`tables/`, incluida `cifras.csv`) y figuras (`figures/`). |
+
+Para regenerar todo (unos dos minutos; necesita `pdflatex`):
+
+```bash
+Rscript scripts/render_sustentacion_corte2.R
+```
+
+El script teje el informe y compila las láminas. Luego verifica cuatro cosas: que hay 10 láminas, que las láminas no usan palabras que restan nota, que el `.html` abre sin conexión y que la tabla de decisiones tiene nueve filas. Al final teje el guion y el informe completo, y copia los archivos de Moodle.
+
 ## Datos
 
 | Archivo | Descripción |
@@ -77,7 +98,9 @@ outputs/
   taller-pca/                     tables/ y figures/ de cada taller de PCA y analisis-33-variables/
   taller-factorial/, informe-final/   tables/ y figures/
 scripts/                          Instalación, validación, renderizado, análisis con 33 columnas y presentaciones
-presentacion/                     Presentaciones para el cliente (.pptx); ignorada por git
+presentacion/                     Presentaciones para el cliente (.pptx); ignorada por git,
+                                  salvo sustentacion-corte-2/ (láminas Beamer de la sustentación)
+reports/sustentacion-corte-2/     Sustentación del corte 2: informe de Moodle, guion, informe completo y entrega-moodle/
 ```
 
 ## Requisitos

@@ -1,0 +1,1880 @@
+---
+title: "Las decisiones que tomamos con los datos"
+subtitle: "Sustentación del corte 2 · Estadística Multidimensional (26158) · grupo 020-81 · Equipo 06 Barrera"
+author: "David Santiago Lugo Piñeros · Luisa Fernanda Velasco López · Jairo Arturo Barrera Mosquera · Gabriela Martínez Silva"
+date: "Entrega: viernes 20 de noviembre de 2026 · Sustentación: sábado 21 de noviembre de 2026"
+output:
+  html_document:
+    toc: true
+    toc_depth: 2
+    toc_float: true
+    theme: flatly
+    highlight: tango
+    code_folding: hide
+    self_contained: true
+    mathjax: null
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(echo = TRUE, warning = FALSE, message = FALSE, fig.align = "center",
+                      fig.width = 9, fig.height = 5.4, dpi = 110, out.width = "92%")
+tryCatch(Sys.setlocale("LC_ALL", "C.UTF-8"), error = function(e) NULL)
+
+# La raíz del proyecto se busca por sus carpetas (sirve con cualquier nombre de .Rproj)
+find_project_root <- function(start = getwd()) {
+  path <- normalizePath(start, mustWork = TRUE)
+  repeat {
+    if (file.exists(file.path(path, "data", "raw", "educacion_limpio.csv")) &&
+        file.exists(file.path(path, "data", "raw", "educacion.csv")) &&
+        dir.exists(file.path(path, "reports"))) return(path)
+    parent <- dirname(path)
+    if (parent == path) stop("No se encontró la raíz del proyecto (carpeta con data/raw/ y reports/).")
+    path <- parent
+  }
+}
+project_root <- find_project_root()
+knitr::opts_knit$set(root.dir = project_root)
+
+paquetes <- c("dplyr", "tidyr", "ggplot2", "knitr")
+faltan <- paquetes[!vapply(paquetes, requireNamespace, logical(1), quietly = TRUE)]
+if (length(faltan) > 0) stop("Faltan paquetes: ", paste(faltan, collapse = ", "), ". Ejecute scripts/install_dependencies.R")
+suppressPackageStartupMessages({ library(dplyr); library(tidyr); library(ggplot2); library(knitr) })
+usa_repel <- requireNamespace("ggrepel", quietly = TRUE)
+source(file.path(project_root, "scripts", "helpers_datos.R"))   # cargar_educacion(), columnas_indicadores(), eta2_ajustado()
+
+# Integrantes (si hay que corregir un nombre, se corrige aquí y en el encabezado)
+integrantes <- c(David = "David Santiago Lugo Piñeros", Luisa = "Luisa Fernanda Velasco López",
+                 Jairo = "Jairo Arturo Barrera Mosquera", Gabriela = "Gabriela Martínez Silva")
+
+# Carpetas de salida: tablas y figuras del informe, y figuras y cifras de las láminas
+dir_tab  <- file.path(project_root, "outputs", "sustentacion-corte-2", "tables")
+dir_fig  <- file.path(project_root, "outputs", "sustentacion-corte-2", "figures")
+dir_pres <- file.path(project_root, "presentacion", "sustentacion-corte-2")
+dir_lam  <- file.path(dir_pres, "figuras")
+for (carpeta in c(dir_tab, dir_fig, dir_lam)) dir.create(carpeta, recursive = TRUE, showWarnings = FALSE)
+
+# Formato en español: coma decimal y punto de miles
+f1 <- function(x, d = 1) formatC(x, format = "f", digits = d, decimal.mark = ",", big.mark = ".")
+fi <- function(x) formatC(round(x), format = "d", big.mark = ".", decimal.mark = ",")
+capitalizar <- function(s) paste0(toupper(substr(s, 1, 1)), substring(s, 2))
+tabla <- function(df, ...) knitr::kable(df, format.args = list(decimal.mark = ",", big.mark = "."), row.names = FALSE, ...)
+# Ficha de cada decisión: las cuatro columnas de la tabla de decisiones
+ficha <- function(i) knitr::kable(
+  data.frame(c("Qué decidimos", "Qué otra opción había", "Qué cifra lo sostiene", "Qué le cambia al cliente"), unlist(decisiones[i, 3:6])),
+  col.names = c(paste0("Decisión ", i), decisiones$Decisión[i]), row.names = FALSE)
+
+# Verificaciones: si una falla, el informe no se teje
+verificaciones <- data.frame(Verificación = character(0), Resultado = character(0))
+verificar <- function(condicion, descripcion) {
+  ok <- isTRUE(condicion)
+  verificaciones <<- rbind(verificaciones, data.frame(Verificación = descripcion, Resultado = if (ok) "Cumple" else "FALLA"))
+  if (!ok) stop("Falló la verificación: ", descripcion, call. = FALSE)
+  invisible(ok)
+}
+
+guardar_tabla <- function(df, nombre) write.csv(df, file.path(dir_tab, nombre), row.names = FALSE, fileEncoding = "UTF-8")
+guardar_fig <- function(g, nombre, w = 9, h = 5.4) ggsave(file.path(dir_fig, paste0(nombre, ".png")), g, width = w, height = h, dpi = 110, bg = "white")
+# Figuras de las láminas: PDF vectorial al tamaño final (columna izquierda de una lámina 16:9)
+guardar_lamina <- function(g, nombre, w = 8.4, h = 6.0) ggsave(file.path(dir_lam, paste0(nombre, ".pdf")), g, width = w, height = h,
+                                                              units = "cm", device = cairo_pdf, bg = "white")
+
+# Paleta del proyecto y familias de indicadores
+pal <- c(azul = "#2a78d6", naranja = "#eb6834", aqua = "#1baf7a", gris = "#898781", tinta = "#1d1d1b",
+         rejilla = "#e1e0d9", rojo = "#b3261e", morado = "#7b2cbf", ambar = "#e9a03b", suave = "#bcd3ef")
+familia_de <- function(v) case_when(v == "POBLACIÓN_5_16" ~ "Población", grepl("^TASA|^COBERTURA", v) ~ "Acceso",
+                                    grepl("^DESERCIÓN", v) ~ "Deserción", grepl("^APROBACIÓN", v) ~ "Aprobación",
+                                    grepl("^REPROBACIÓN", v) ~ "Reprobación", grepl("^REPITENCIA", v) ~ "Repitencia")
+orden_fam <- c("Acceso", "Aprobación", "Reprobación", "Deserción", "Repitencia", "Población")
+col_fam <- c(Acceso = pal[["azul"]], Aprobación = pal[["aqua"]], Reprobación = pal[["ambar"]], Deserción = pal[["rojo"]],
+             Repitencia = pal[["morado"]], Población = pal[["gris"]])
+col_zona <- c(Infraestructura = pal[["azul"]], Tutorías = pal[["naranja"]], `Los dos fondos` = pal[["rojo"]], Ninguno = "#cfcec8")
+etiqueta_var <- function(v) {
+  generales <- c(POBLACIÓN_5_16 = "Población 5-16", TASA_MATRICULACIÓN_5_16 = "Tasa de matriculación", COBERTURA_NETA = "Cobertura neta",
+                 COBERTURA_BRUTA = "Cobertura bruta", DESERCIÓN = "Deserción", APROBACIÓN = "Aprobación",
+                 REPROBACIÓN = "Reprobación", REPITENCIA = "Repitencia")
+  out <- unname(generales[v])
+  sin <- is.na(out)
+  out[sin] <- capitalizar(tolower(gsub("_", " ", v[sin])))
+  out
+}
+region_de <- function(depto) case_when(
+  depto %in% c("Atlántico", "Bolívar", "Cesar", "Córdoba", "La Guajira", "Magdalena", "Sucre",
+               "Archipiélago de San Andrés, Providencia y Santa Catalina") ~ "Caribe",
+  depto %in% c("Chocó", "Cauca", "Nariño", "Valle del Cauca") ~ "Pacífica",
+  depto %in% c("Arauca", "Casanare", "Meta", "Vichada") ~ "Orinoquía",
+  depto %in% c("Amazonas", "Caquetá", "Guainía", "Guaviare", "Putumayo", "Vaupés") ~ "Amazonía",
+  TRUE ~ "Andina")
+
+tema <- theme_minimal(base_size = 11) +
+  theme(panel.grid.minor = element_blank(), plot.title = element_text(face = "bold"), plot.title.position = "plot",
+        plot.subtitle = element_text(color = "#52514e"), legend.position = "top")
+tema_lamina <- theme_minimal(base_size = 7.5) +
+  theme(panel.grid.minor = element_blank(), panel.grid.major = element_line(color = pal[["rejilla"]], linewidth = 0.25),
+        plot.title = element_blank(), plot.subtitle = element_blank(), legend.position = "top",
+        legend.key.size = unit(0.28, "cm"), legend.text = element_text(size = 6.5), legend.margin = margin(0, 0, 0, 0),
+        axis.title = element_text(size = 7), axis.text = element_text(size = 6.5), plot.margin = margin(2, 4, 2, 2))
+set.seed(20261120)
+```
+
+```{r motor, include = FALSE, ref.label = c("datos", "limpieza", "mahalanobis", "modelo", "estandarizar", "correlaciones", "componentes", "nombres", "flechas", "necesidades", "onehot", "anio2024", "evolucion", "figuras", "cifras", "cierre")}
+```
+# Cómo leer este informe
+
+Este informe acompaña la sustentación del corte 2. Cuenta las nueve decisiones que tomamos con los datos, en el mismo orden de las láminas, para el cliente del caso: la **Dirección de Cobertura y Equidad Territorial del Ministerio de Educación Nacional**. Cada decisión se lee igual:
+
+* **Qué se ve:** la tabla o la gráfica, con su cifra.
+* **Qué le dice al cliente:** lo que esa cifra significa para la Dirección.
+* **Qué decidimos:** la decisión. Cierra con su ficha: qué decidimos, qué otra opción había, qué cifra lo sostiene y qué le cambia al cliente.
+
+El código está plegado; el botón **Code** de cada bloque lo muestra. Todo el cálculo corre al principio, en el bloque `motor`, para que la tabla de decisiones de abajo tenga sus cifras, y cada bloque de código aparece junto a la decisión que sostiene. Este mismo archivo escribe las figuras y las cifras de las láminas (`presentacion/sustentacion-corte-2/`): las láminas y este informe dicen lo mismo.
+
+# La tabla de decisiones
+
+```{r ver-decisiones, echo = FALSE}
+tabla(decisiones, caption = "Las nueve decisiones de la sustentación: qué decidimos, qué otra opción había, qué cifra lo sostiene y qué le cambia al cliente")
+```
+
+# El cliente y su decisión
+
+**Cliente.** La Dirección de Cobertura y Equidad Territorial del Ministerio de Educación Nacional.
+
+**Decisión.** En 2024 debe repartir dos fondos extraordinarios entre los municipios: uno de **infraestructura y cupos**, para donde los niños y jóvenes no logran entrar al sistema (acceso), y uno de **tutorías y acompañamiento**, para donde entran pero no avanzan o se van (permanencia y rendimiento).
+
+**Con qué decide hoy.** Con 30 indicadores por municipio. En 2024 son `r cv("MunicipiosVeinticuatro")` municipios: `r cv("CifrasVeinticuatro")` cifras para comparar.
+
+**Las dos preguntas** son las del taller del 31 de octubre, ahora con los 30 indicadores:
+
+* **P1.** ¿Puede resumir sus 30 indicadores en uno o dos números sin dejar por fuera a los municipios que más necesitan ayuda?
+* **P2.** ¿Hay en sus indicadores dos dimensiones distintas, acceso y permanencia, que justifiquen tener dos fondos separados en vez de uno?
+
+Las decisiones 1 y 2 preparan los datos. La 3, la 5 y la 7 responden P1; la 4, la 6 y la 8 responden P2; la 9 junta las dos respuestas en la decisión del cliente.
+
+**Los datos.** `educacion_limpio.csv` tiene `r cv("Registros")` registros municipio-año de `r cv("MunicipiosTotal")` municipios y `r cv("Departamentos")` departamentos, de 2011 a 2024, con 33 columnas: 30 indicadores y 3 categorías (año, departamento y municipio). Un mismo municipio aparece hasta 14 veces, una por año. Por eso los 14 años se usan para estimar el resumen y ver la evolución, y la decisión se cuenta en municipios de 2024: un municipio, un caso.
+
+# Decisión 1. ¿Qué variables entran?
+
+```{r datos, eval = FALSE}
+# Los datos: educacion_limpio.csv (13.802 registros municipio-año y 33 columnas)
+d0 <- cargar_educacion(project_root)            # AÑO queda como categoría ordenada
+ind <- columnas_indicadores(d0)                  # los 30 indicadores numéricos
+X0 <- as.matrix(d0[ind])
+n0 <- nrow(d0)
+anios <- levels(d0$AÑO)
+fam <- setNames(familia_de(ind), ind)
+n_mun_total <- length(unique(d0$ID_MUNICIPIO))
+n_dep <- length(unique(d0$DEPARTAMENTO))
+n24_total <- sum(d0$AÑO == "2024")
+
+verificar(n0 == 13802 && ncol(d0) - 1 == 33, "educacion_limpio.csv tiene 13.802 registros y 33 columnas")
+verificar(length(ind) == 30, "Hay 30 indicadores numéricos; AÑO, DEPARTAMENTO y MUNICIPIO son categorías")
+verificar(!anyNA(X0) && all(is.finite(X0)), "Los 30 indicadores no tienen faltantes ni valores infinitos")
+verificar(anyDuplicated(d0[c("AÑO", "ID_MUNICIPIO")]) == 0, "Hay un solo registro por municipio y año")
+verificar(length(anios) == 14, "El panel cubre 14 años (2011-2024)")
+
+tabla_familias <- data.frame(
+  Familia = orden_fam,
+  Indicadores = as.vector(table(factor(fam, levels = orden_fam))),
+  Cuáles = sapply(orden_fam, function(f) paste(etiqueta_var(ind[fam == f]), collapse = ", ")),
+  check.names = FALSE)
+guardar_tabla(tabla_familias, "d1_familias_indicadores.csv")
+```
+
+```{r ver-d1-variables, echo = FALSE}
+tabla(tabla_familias, caption = "Los 30 indicadores que entran, por familia")
+tabla(excluidas, caption = paste0("Las ", nrow(excluidas), " columnas del archivo original (", p_crudo, " columnas) que no entran"))
+```
+
+Las tres categorías (año, departamento y municipio) no son magnitudes. Para saber si sirven dentro del resumen, el PCA se repitió con ellas en *one-hot*, una columna de 0 y 1 por categoría, en las cuatro variantes posibles: ninguna, solo departamentos, solo municipios y ambos. El año no entra en one-hot: su papel es la evolución (decisión 9).
+
+```{r onehot, eval = FALSE}
+# One-hot: ninguno, solo departamentos, solo municipios o ambos (cada categoría = una columna de 0 y 1)
+# La matriz de correlación se arma por bloques con conteos (sin construir las 1.181 columnas)
+Zb <- scale(Xb); N <- nrow(Zb)
+f_dep <- factor(base$DEPARTAMENTO); f_mun <- factor(base$ID_MUNICIPIO)
+info_factor <- function(f, escalar) {
+  nk <- as.vector(table(f)); p <- nk / N
+  s <- if (escalar) sqrt(p * (1 - p) * N / (N - 1)) else rep(1, length(nk))   # desviación de cada columna 0/1
+  list(f = f, nk = nk, p = p, s = s, S = rowsum(Zb, f))                        # S: suma de cada indicador por categoría
+}
+matriz_onehot <- function(factores, escalar = TRUE) {
+  info <- lapply(factores, info_factor, escalar = escalar)
+  tam <- vapply(info, function(x) length(x$nk), integer(1)); fin <- 30 + cumsum(tam); ini <- fin - tam + 1
+  M <- matrix(0, 30 + sum(tam), 30 + sum(tam))
+  M[1:30, 1:30] <- crossprod(Zb) / (N - 1)
+  for (a in seq_along(info)) {
+    ia <- ini[a]:fin[a]; xa <- info[[a]]
+    M[ia, 1:30] <- xa$S / (xa$s * (N - 1)); M[1:30, ia] <- t(M[ia, 1:30])
+    for (b in seq_along(info)) {
+      ib <- ini[b]:fin[b]; xb <- info[[b]]
+      nab <- if (a == b) diag(xa$nk) else unclass(table(xa$f, xb$f))
+      M[ia, ib] <- (nab - outer(xa$nk, xb$nk) / N) / ((N - 1) * outer(xa$s, xb$s))
+    }
+  }
+  list(M = M, info = info)
+}
+puntajes_onehot <- function(V, info) {
+  s <- Zb %*% V[1:30, , drop = FALSE]; pos <- 30
+  for (x in info) {
+    k <- length(x$nk); w <- V[pos + seq_len(k), , drop = FALSE] / x$s
+    s <- s + w[as.integer(x$f), , drop = FALSE] - matrix(colSums(w * x$p), nrow(s), ncol(V), byrow = TRUE)
+    pos <- pos + k
+  }
+  s
+}
+variantes <- list(Ninguno = list(), `Solo departamentos` = list(f_dep), `Solo municipios` = list(f_mun), Ambos = list(f_dep, f_mun))
+eval_variante <- function(factores, escalar) {
+  m <- if (length(factores) == 0) list(M = crossprod(Zb) / (N - 1), info = list()) else matriz_onehot(factores, escalar)
+  e <- eigen(m$M, symmetric = TRUE); lv <- pmax(e$values, 0); tot <- sum(diag(m$M))
+  sv <- puntajes_onehot(e$vectors[, 1:2], m$info)
+  data.frame(Columnas = ncol(m$M), Dependencias = sum(e$values < 1e-10 * max(e$values)),
+             PC1 = 100 * lv[1] / tot, Plano = 100 * sum(lv[1:2]) / tot, Para80 = which(cumsum(lv) / tot >= 0.8)[1],
+             Indicadores = 100 * 30 / tot,
+             R2_PC1 = 100 * summary(lm(P[, 1] ~ sv))$r.squared, R2_PC2 = 100 * summary(lm(P[, 2] ~ sv))$r.squared)
+}
+onehot_tab <- data.frame(Variante = names(variantes), do.call(rbind, lapply(variantes, eval_variante, escalar = TRUE)), row.names = NULL)
+onehot_nat <- data.frame(Variante = names(variantes)[-1], do.call(rbind, lapply(variantes[-1], eval_variante, escalar = FALSE)), row.names = NULL)
+verificar(all(onehot_tab$Columnas == c(30, 30 + nlevels(f_dep), 30 + nlevels(f_mun), 30 + nlevels(f_dep) + nlevels(f_mun))),
+          "Las variantes one-hot tienen 30, 63, 30 + municipios y 30 + 33 + municipios columnas")
+verificar(abs(onehot_tab$PC1[1] - pct[1]) < 1e-6 && abs(onehot_tab$R2_PC1[1] - 100) < 1e-6, "La variante «ninguno» reproduce el modelo")
+verificar(all(abs(onehot_tab$Indicadores - 100 * 30 / onehot_tab$Columnas) < 1e-6), "Con todo estandarizado, la parte de los indicadores es 30 / columnas")
+verificar(onehot_tab$Dependencias[4] == nlevels(f_dep) + 1, "Con «ambos» sobran 34 columnas: cada municipio está en un solo departamento")
+oh <- function(v, col) onehot_tab[[col]][onehot_tab$Variante == v]
+
+# La geografía para leer: qué parte de cada lectura explica el municipio, el departamento y el año (R² ajustado)
+eta_tab <- data.frame(Lectura = c("Acceso (6 componentes)", "Eficiencia (6 componentes)", "PC1", "PC2"),
+                      Municipio = 100 * sapply(list(Ak, Ek, P[, 1], P[, 2]), eta2_ajustado, g = base$ID_MUNICIPIO),
+                      Departamento = 100 * sapply(list(Ak, Ek, P[, 1], P[, 2]), eta2_ajustado, g = base$DEPARTAMENTO),
+                      Año = 100 * sapply(list(Ak, Ek, P[, 1], P[, 2]), eta2_ajustado, g = base$AÑO))
+guardar_tabla(onehot_tab, "d1_onehot_variantes.csv")
+guardar_tabla(onehot_nat, "d1_onehot_variantes_centradas.csv")
+guardar_tabla(eta_tab, "d1_r2_por_categoria.csv")
+```
+
+```{r ver-d1-onehot, echo = FALSE}
+tabla(onehot_tab %>% transmute(Variante, Columnas, `Columnas que sobran` = Dependencias, `PC1 (de cada 100)` = PC1, `PC1 + PC2 (de cada 100)` = Plano,
+                               `Componentes para llegar a 80` = Para80, `De toda la información, la de los indicadores (%)` = Indicadores,
+                               `PC1 de los 30 que se conserva (R², %)` = R2_PC1, `PC2 de los 30 que se conserva (R², %)` = R2_PC2),
+      digits = 1, caption = paste0("El PCA de los 30 indicadores con y sin one-hot (", cv("Base"), " registros, columnas estandarizadas)"))
+tabla(onehot_nat %>% transmute(Variante, Columnas, `PC1 (de cada 100)` = PC1, `PC1 + PC2 (de cada 100)` = Plano,
+                               `De toda la información, la de los indicadores (%)` = Indicadores, `PC1 de los 30 que se conserva (R², %)` = R2_PC1),
+      digits = 1, caption = "Las mismas variantes con las columnas 0/1 solo centradas, sin estandarizar")
+g_onehot
+tabla(eta_tab, digits = 1, caption = "Qué parte de cada lectura del mapa explica cada categoría (R² ajustado, de cada 100)")
+```
+
+**Qué se ve.** Entran los 30 indicadores: 11 de matrícula y cobertura, 4 de aprobación, 4 de reprobación, 5 de deserción, 5 de repitencia y la población de 5 a 16 años. Del archivo original quedaron por fuera `r cv("ColumnasExcluidas")` columnas: dos códigos que repiten el nombre, la entidad territorial y su código, dos de infraestructura vacías en más de la mitad de los registros (ningún dato en `r cv("AniosSinInfra")`) y dos de transición idénticas entre sí. Con one-hot de municipios (`r cv("ColMunicipios")` columnas), PC1 pasa de `r cv("PCUno")` a `r cv("PCUnoMunicipios")` de cada 100 y hacen falta `r cv("ParaOchentaMunicipios")` componentes para llegar a 80; con departamentos, PC1 baja a `r cv("PCUnoDepartamentos")`. Pero el mapa no cambia: el plano de cada variante conserva entre `r cv("RDosAmbos")` y `r cv("RDosDepartamentos")` de cada 100 partes del PC1 de los 30 indicadores. Con «ambos» sobran `r cv("DependenciasAmbos")` columnas, porque cada municipio está en un solo departamento: las columnas de departamento se deducen de las de municipio. Si las columnas 0/1 solo se centran, casi no pesan y el resultado es prácticamente el de los 30 indicadores.
+
+**Qué le dice al cliente.** No tiene que escoger de antemano cuáles de sus 30 indicadores mirar: el resumen los usa todos y muestra cuáles repiten información (decisión 4). La geografía no es un indicador más. Estandarizada, cada municipio pesa lo mismo que la cobertura, y el resumen se llena de columnas que solo dicen «este registro es de tal municipio». Sí sirve para leer el mapa: el municipio explica `r cv("EtaMunAcceso")` de cada 100 partes de la posición en acceso, porque un municipio cambia poco de un año a otro, y el año explica `r cv("EtaAnioEficiencia")` de cada 100 partes de la eficiencia (el salto de 2020, decisión 9).
+
+**Qué decidimos.** Entran los 30 indicadores, sin ninguna de las cuatro variantes de one-hot. Las categorías se usan para leer: el año para la evolución, la región y el departamento para comparar zonas del mapa, y el municipio para contar casos.
+
+```{r ver-ficha-1, echo = FALSE}
+ficha(1)
+```
+
+# Decisión 2. ¿Qué hacemos con faltantes y atípicos?
+
+## Faltantes
+
+```{r limpieza, eval = FALSE}
+# Se repite en memoria la limpieza del corte 1 sobre el archivo original (no se escribe nada en data/raw)
+crudo <- read.csv(file.path(project_root, "data", "raw", "educacion.csv"), check.names = FALSE, stringsAsFactors = FALSE)
+n_crudo <- nrow(crudo); p_crudo <- ncol(crudo)
+crudo[crudo == "" | crudo == " "] <- NA
+pct_na_crudo <- colMeans(is.na(crudo)) * 100
+
+limpiar_porcentajes <- function(x) {
+  if (is.character(x)) x <- as.numeric(gsub(",", ".", gsub("%", "", x))) / 100
+  x
+}
+limpiar_poblacion <- function(x, anio) {
+  valor <- suppressWarnings(as.numeric(gsub(",", "", x)))
+  case_when(grepl("\\.", x) ~ round(valor * 1000),
+            anio == "2021" & !grepl(",", x) & valor < 100 ~ valor * 1000,
+            TRUE ~ valor)
+}
+
+anios_sin_infra <- crudo %>% group_by(AÑO) %>%
+  summarise(vacio = all(is.na(TAMAÑO_PROMEDIO_DE_GRUPO)) && all(is.na(SEDES_CONECTADAS_A_INTERNET)), .groups = "drop") %>%
+  filter(vacio) %>% pull(AÑO)
+pct_ident_trans <- mean(crudo$APROBACIÓN_TRANSICIÓN == crudo$REPROBACIÓN_TRANSICIÓN, na.rm = TRUE) * 100
+pct_cero_trans <- mean(limpiar_porcentajes(crudo$APROBACIÓN_TRANSICIÓN) == 0, na.rm = TRUE) * 100
+
+excluidas <- data.frame(
+  Columna = c("CÓDIGO_MUNICIPIO", "CÓDIGO_DEPARTAMENTO", "ETC", "CÓDIGO_ETC", "TAMAÑO_PROMEDIO_DE_GRUPO",
+              "SEDES_CONECTADAS_A_INTERNET", "APROBACIÓN_TRANSICIÓN", "REPROBACIÓN_TRANSICIÓN"),
+  Motivo = c(
+    "Código DANE: repite lo que dice el nombre del municipio",
+    "Código DANE: repite lo que dice el nombre del departamento",
+    "Entidad territorial certificada: dice quién administra, no cómo está el municipio",
+    "Código de la entidad territorial certificada",
+    paste0("Vacía en ", f1(pct_na_crudo[["TAMAÑO_PROMEDIO_DE_GRUPO"]]), " % de los registros (sin ningún dato en ",
+           min(anios_sin_infra), "-", max(anios_sin_infra), ")"),
+    paste0("Vacía en ", f1(pct_na_crudo[["SEDES_CONECTADAS_A_INTERNET"]]), " % de los registros (sin ningún dato en ",
+           min(anios_sin_infra), "-", max(anios_sin_infra), ")"),
+    paste0("Idéntica a la reprobación de transición en ", f1(pct_ident_trans), " % de los registros y en cero en ",
+           f1(pct_cero_trans), " %: no es un dato confiable"),
+    "Idéntica a la aprobación de transición (fila anterior)"))
+guardar_tabla(excluidas, "d1_columnas_excluidas.csv")
+
+base_mun <- crudo %>%
+  select(-any_of(excluidas$Columna)) %>%
+  mutate(DEPARTAMENTO = case_when(grepl("^Bogot", DEPARTAMENTO) ~ "Bogotá D.C.",
+                                  grepl("^Archipi", DEPARTAMENTO) ~ "Archipiélago de San Andrés, Providencia y Santa Catalina",
+                                  TRUE ~ DEPARTAMENTO),
+         MUNICIPIO = if_else(MUNICIPIO == "Bogotá, D.C.", "Bogotá D.C.", MUNICIPIO)) %>%
+  filter(DEPARTAMENTO != "NACIONAL") %>%
+  mutate(AÑO = as.character(AÑO)) %>%
+  mutate(POBLACIÓN_5_16 = limpiar_poblacion(POBLACIÓN_5_16, AÑO)) %>%
+  mutate(across(starts_with("TASA") | starts_with("COBERTURA") | starts_with("DESERCIÓN") |
+                  starts_with("APROBACIÓN") | starts_with("REPROBACIÓN") | starts_with("REPITENCIA"), limpiar_porcentajes))
+n_nacional <- n_crudo - nrow(base_mun)
+n_municipal <- nrow(base_mun)
+completo <- complete.cases(base_mun)
+limpio_rep <- base_mun[completo, ]
+n_quitados <- n_municipal - nrow(limpio_rep)
+
+limpio_csv <- read.csv(file.path(project_root, "data", "raw", "educacion_limpio.csv"), check.names = FALSE, stringsAsFactors = FALSE)
+dif_limpieza <- max(abs(as.matrix(limpio_rep[ind]) - as.matrix(limpio_csv[ind])))
+verificar(identical(dim(limpio_rep), dim(limpio_csv)), "La limpieza repetida da las mismas dimensiones que educacion_limpio.csv")
+verificar(dif_limpieza < 1e-9 && all(limpio_rep$MUNICIPIO == limpio_csv$MUNICIPIO) &&
+            all(as.character(limpio_rep$AÑO) == as.character(limpio_csv$AÑO)),
+          "La limpieza repetida reproduce educacion_limpio.csv valor por valor")
+verificar(n_nacional + n_quitados + nrow(limpio_rep) == n_crudo, "Los pasos de la limpieza suman los 15.707 registros del original")
+
+quitados_anio <- data.frame(AÑO = sort(unique(base_mun$AÑO))) %>%
+  mutate(Registros = as.vector(table(base_mun$AÑO)[AÑO]),
+         Quitados = as.vector(table(factor(base_mun$AÑO[!completo], levels = AÑO))),
+         Pct = 100 * Quitados / Registros)
+n_quit_1115 <- sum(quitados_anio$Quitados[quitados_anio$AÑO %in% as.character(2011:2015)])
+falta_var <- colSums(is.na(base_mun[!completo, ]))
+falta_var <- sort(falta_var[falta_var > 0], decreasing = TRUE)
+pasos_limpieza <- data.frame(
+  Paso = c("Registros del archivo original (educacion.csv)", "Totales nacionales (no son municipios)",
+           "Registros municipales", "Con algún dato faltante: los quitó la limpieza del corte 1",
+           "Quedan en educacion_limpio.csv, sin ningún faltante"),
+  Registros = c(n_crudo, n_nacional, n_municipal, n_quitados, nrow(limpio_rep)))
+guardar_tabla(pasos_limpieza, "d2_pasos_limpieza.csv")
+guardar_tabla(quitados_anio, "d2_quitados_por_anio.csv")
+```
+
+```{r ver-d2-faltantes, echo = FALSE}
+tabla(pasos_limpieza, caption = "De dónde salen los registros de educacion_limpio.csv")
+g_limpieza
+tabla(data.frame(Variable = names(falta_var)[1:6], `Registros quitados a los que les falta` = as.vector(falta_var[1:6]), check.names = FALSE),
+      caption = "Las variables que más faltan entre los registros quitados (a un registro le pueden faltar varias)")
+```
+
+**Qué se ve.** `educacion_limpio.csv` no tiene ningún faltante en los 30 indicadores (anexo B). Para llegar a él, la limpieza del corte 1 quitó `r cv("Quitados")` de los `r cv("Municipal")` registros municipales (`r cv("PctQuitados")` %) por tener algún dato vacío. Casi todos (`r cv("QuitadosPrimeros")`) son de 2011-2015, donde se perdió entre `r f1(min(quitados_anio$Pct[1:5]), 0)` % y `r f1(max(quitados_anio$Pct[1:5]), 0)` % de los registros de cada año; de 2021 a 2024 no se quitó ninguno. Repetimos esa limpieza en memoria sobre el archivo original y reproduce `educacion_limpio.csv` valor por valor.
+
+**Qué le dice al cliente.** La decisión de 2024 no pierde ningún municipio por faltantes. Lo que sí cambia es la lectura de la historia: los años 2011-2015 tienen menos municipios que los demás, así que su promedio no es comparable con el de 2016-2024.
+
+**Qué decidimos.** No imputar nada: se trabaja con el archivo limpio, y 2011-2015 se marca como panel incompleto en la evolución.
+
+## Atípicos: los registros que están lejos de todos a la vez
+
+```{r mahalanobis, eval = FALSE}
+# Distancia de Mahalanobis sobre los 30 indicadores estandarizados (igual que el corte 2)
+Z0 <- scale(X0)
+D2 <- mahalanobis(Z0, center = colMeans(Z0), cov = cov(Z0))
+gl <- ncol(X0)
+umbral <- qchisq(0.99, df = gl)
+marcado <- D2 > umbral
+n_marcados <- sum(marcado)
+verificar(n_marcados == 1190, "Mahalanobis reproduce el corte 2: 1.190 registros sobre el umbral chi-cuadrado del 99 %")
+
+# Regla de error: en cada nivel, aprobación + reprobación + deserción debe dar 100 %.
+# El redondeo a dos decimales explica a lo sumo 0,015 puntos; se marca error si la suma se aparta más de 0,1 puntos.
+sufijos <- c(General = "", Primaria = "_PRIMARIA", Secundaria = "_SECUNDARIA", Media = "_MEDIA")
+residuo <- sapply(sufijos, function(s) d0[[paste0("APROBACIÓN", s)]] + d0[[paste0("REPROBACIÓN", s)]] + d0[[paste0("DESERCIÓN", s)]] - 1)
+max_res <- apply(abs(residuo), 1, max)
+tolerancia <- 0.001
+error <- max_res > tolerancia
+n_error <- sum(error)
+tasas <- setdiff(ind, "POBLACIÓN_5_16")
+todo_cero <- rowSums(abs(X0[, tasas])) == 0
+vacio <- abs(residuo + 1) < 1e-9                    # aprobación, reprobación y deserción en 0 en ese nivel
+niveles_vacios <- apply(vacio, 1, function(r) paste(tolower(names(sufijos))[r], collapse = " y "))
+nivel_max <- max.col(abs(residuo), ties.method = "first")
+tipo_error <- case_when(!error ~ NA_character_, todo_cero ~ "Todo en cero",
+                        rowSums(vacio) > 0 ~ "Nivel sin estudiantes anotado con 0 %", TRUE ~ "La suma no da 100 %")
+detalle_error <- case_when(
+  !error ~ NA_character_,
+  todo_cero ~ "Todos los indicadores en 0: el registro no tiene datos",
+  rowSums(vacio) > 0 ~ paste0(capitalizar(niveles_vacios), " sin estudiantes: sus tasas aparecen como 0 %"),
+  TRUE ~ paste0("La suma da ", f1(100 * (1 + residuo[cbind(seq_len(n0), nivel_max)]), 2), " % en ",
+                tolower(names(sufijos))[nivel_max]))
+verificar(all(marcado[error]), "Todos los errores están entre los registros que marca Mahalanobis")
+verificar(max(max_res[!error]) <= 0.0002, "Fuera de los errores, la suma solo se aparta de 100 % por redondeo")
+n_tipo <- table(factor(tipo_error[error], levels = c("Nivel sin estudiantes anotado con 0 %", "Todo en cero", "La suma no da 100 %")))
+estudiado <- marcado & !error
+n_estudiados <- sum(estudiado)
+
+# La distancia se reparte entre las 30 componentes: D² = suma de (puntaje² / lo que guarda la componente)
+pca0 <- prcomp(X0, center = TRUE, scale. = TRUE)
+lam0 <- pca0$sdev^2
+pct0 <- 100 * lam0 / sum(lam0)
+contrib0 <- sweep(pca0$x^2, 2, lam0, "/")
+verificar(max(abs(rowSums(contrib0) - D2) / D2) < 1e-4, "La distancia de Mahalanobis se reparte exactamente entre las 30 componentes")
+verificar(abs(pct0[1] - 25.556) < 0.01 && abs(sum(pct0[1:2]) - 48.493) < 0.01,
+          "El PCA con los 13.802 registros reproduce el corte 2 (PC1 25,56 % y plano 48,49 %)")
+pct_mapa0 <- 100 * rowSums(contrib0[, 1:2]) / D2
+pct_ult0 <- 100 * rowSums(contrib0[, (gl - 9):gl]) / D2
+radio0 <- sqrt(rowSums(sweep(pca0$x[, 1:2]^2, 2, lam0[1:2], "/")))
+pct_est_dentro <- 100 * mean(radio0[estudiado] <= quantile(radio0[!marcado], 0.95))
+med_ult_est <- median(pct_ult0[estudiado]); med_ult_resto <- median(pct_ult0[!marcado])
+med_mapa_est <- median(pct_mapa0[estudiado])
+
+# Por qué está lejos cada registro: el error o, si es real, los dos indicadores más alejados del promedio
+por_que <- function(i) sapply(i, function(k) {
+  if (error[k]) return(detalle_error[k])
+  z <- Z0[k, ]; o <- order(-abs(z))[1:2]
+  valor <- ifelse(ind[o] == "POBLACIÓN_5_16", paste0(fi(X0[k, o]), " niños"), paste0(f1(100 * X0[k, o]), " %"))
+  paste0(etiqueta_var(ind[o]), " ", valor, " (", f1(z[o], 1), " desv.)", collapse = "; ")
+})
+motivo_corto <- function(i) sapply(i, function(k) {
+  if (error[k]) {
+    if (todo_cero[k]) return("todo en 0")
+    if (any(vacio[k, ])) return(paste0(niveles_vacios[k], " sin alumnos"))
+    j <- nivel_max[k]
+    return(paste0("suma ", f1(100 * (1 + residuo[k, j]), 1), " %"))
+  }
+  o <- which.max(abs(Z0[k, ]))
+  if (ind[o] == "POBLACIÓN_5_16") paste0(f1(X0[k, o] / 1e6, 2), " millones de niños")
+  else paste0(tolower(etiqueta_var(ind[o])), " ", f1(100 * X0[k, o], 1), " %")
+})
+registro_txt <- paste0(d0$MUNICIPIO, " (", d0$DEPARTAMENTO, ") ", d0$AÑO)
+decision_txt <- ifelse(error, "Error: se corrige (sale del cálculo y pasa a validación)", "Caso real: se estudia y se queda")
+ficha_lejanos <- function(i) data.frame(
+  Registro = registro_txt[i], Distancia = D2[i], `En el mapa (%)` = pct_mapa0[i], `En las 10 últimas componentes (%)` = pct_ult0[i],
+  `Por qué está lejos` = por_que(i), Decisión = decision_txt[i], check.names = FALSE)
+top10 <- order(-D2)[1:10]
+tabla_top10 <- data.frame(Puesto = 1:10, ficha_lejanos(top10), check.names = FALSE)
+n_err_top10 <- sum(error[top10])
+i24 <- which(d0$AÑO == "2024")
+top24 <- i24[order(-D2[i24])][1:5]
+tabla_top24 <- ficha_lejanos(top24)
+real_top <- which(estudiado)[order(-D2[estudiado])][1:5]
+tabla_reales <- ficha_lejanos(real_top)
+
+# Para la lámina: los más lejanos, uno por municipio
+anios_error_mun <- function(id) {
+  a <- as.integer(as.character(d0$AÑO[error & d0$ID_MUNICIPIO == id]))
+  if (length(a) == 1) as.character(a) else paste0(min(a), "-", max(a))
+}
+lejanos_mun <- data.frame(i = seq_len(n0), id = d0$ID_MUNICIPIO, D2 = D2, error = error) %>%
+  group_by(id) %>% slice_max(D2, n = 1, with_ties = FALSE) %>% ungroup() %>%
+  arrange(desc(D2)) %>% slice_head(n = 11) %>%
+  mutate(Municipio = d0$MUNICIPIO[i], Departamento = d0$DEPARTAMENTO[i],
+         Años = ifelse(error, vapply(id, anios_error_mun, character(1)), as.character(d0$AÑO[i])),
+         Motivo = motivo_corto(i), Decisión = ifelse(error, "Error: se corrige", "Caso real: se estudia"))
+
+# Lista de validación: los errores, con la acción que se le propone al cliente
+validacion <- data.frame(Año = as.character(d0$AÑO), Municipio = d0$MUNICIPIO, Departamento = d0$DEPARTAMENTO,
+                         Niños = d0$POBLACIÓN_5_16, `Cobertura neta (%)` = 100 * d0$COBERTURA_NETA, Distancia = D2,
+                         Tipo = tipo_error, Detalle = detalle_error, check.names = FALSE)[error, ] %>%
+  mutate(Acción = case_when(
+    Tipo == "Todo en cero" ~ "Pedir el dato a la secretaría de educación; mientras tanto, revisar el municipio a mano",
+    Tipo == "Nivel sin estudiantes anotado con 0 %" ~ "Confirmar si hay oferta en ese nivel; si no la hay, es candidato directo a infraestructura",
+    TRUE ~ "Registro de 2011: no entra a la decisión de 2024; corregir en la fuente")) %>%
+  arrange(desc(Año), Municipio)
+val24 <- filter(validacion, Año == "2024")
+n_val24 <- nrow(val24)
+n_val24_vacio <- sum(val24$Tipo == "Nivel sin estudiantes anotado con 0 %")
+guardar_tabla(validacion, "d2_lista_validacion_errores.csv")
+guardar_tabla(tabla_top10, "d2_diez_mas_lejanos.csv")
+guardar_tabla(tabla_top24, "d2_cinco_mas_lejanos_2024.csv")
+guardar_tabla(tabla_reales, "d2_casos_reales_mas_lejanos.csv")
+```
+
+```{r ver-d2-atipicos, echo = FALSE}
+tabla(data.frame(
+  Concepto = c("Registros analizados", "Umbral chi-cuadrado del 99 % (30 grados de libertad)", "Registros sobre el umbral", "Lo que se esperaría con datos normales",
+               "Errores de registro (la suma no da 100 %)", "   · Nivel sin estudiantes anotado con 0 %", "   · Todo en cero", "   · La suma no da 100 %",
+               "Casos reales que se estudian y se quedan", "Errores entre los 10 registros más lejanos"),
+  Valor = c(cv("Registros"), cv("Umbral"), paste0(cv("Marcados"), " (", cv("PctMarcados"), " %)"), paste0(fi(0.01 * n0), " (1 %)"), cv("Errores"),
+            cv("ErroresVacio"), cv("ErroresCero"), cv("ErroresSuma"), cv("Estudiados"), cv("ErroresTopDiez"))),
+  col.names = c("", ""), caption = "La distancia de Mahalanobis y la regla de error")
+g_qq
+g_lejanos
+tabla(tabla_top10, digits = 1, caption = "Los 10 registros más lejanos y qué decidimos con cada uno")
+tabla(tabla_reales, digits = 1, caption = "Los 5 casos reales más lejanos")
+tabla(tabla_top24, digits = 1, caption = "Los 5 registros más lejanos de 2024")
+tabla(val24 %>% select(Municipio, Departamento, Niños, `Cobertura neta (%)`, Tipo, Detalle, Acción), digits = 1,
+      caption = paste0("Lista de validación de 2024: los ", n_val24, " municipios que se revisan a mano antes de asignar"))
+```
+
+**Qué se ve.** La distancia de Mahalanobis mide qué tan lejos está un registro de todos los demás a la vez, teniendo en cuenta que los indicadores se mueven juntos. Con el umbral del 99 % de la chi-cuadrado (`r cv("Umbral")`) quedan marcados `r cv("Marcados")` registros, `r cv("PctMarcados")` de cada 100, cuando se esperaría 1. El gráfico Q-Q muestra por qué: los datos no son normales, la mayoría está más cerca del centro de lo esperado y unos pocos están cientos de veces más lejos. Además, varios indicadores casi se deducen de otros, y la distancia castiga mucho cualquier descuadre entre ellos. Por eso la usamos para ordenar y revisar caso por caso, no como prueba.
+
+Para decidir con cada caso usamos una regla que no depende del ojo. En cada nivel, aprobación + reprobación + deserción debe dar 100 %: cada estudiante aprueba, reprueba o abandona. El redondeo explica a lo sumo 0,015 puntos; marcamos error cuando la suma se aparta más de 0,1 puntos. La incumplen `r cv("Errores")` registros, y los `r cv("Errores")` están entre los marcados:
+
+* `r cv("ErroresVacio")` tienen un nivel sin estudiantes anotado con 0 %: en 7 áreas de Amazonas, Guainía y Vaupés, la secundaria o la media no tiene estudiantes y sus tasas aparecen como 0 % de aprobación, como si nadie aprobara.
+* `r cv("ErroresCero")` tienen todos los indicadores en cero: Papunaua (Vaupés), de 2021 a 2024.
+* `r cv("ErroresSuma")` tienen una suma distinta de 100 %: Albania (102,1 % en secundaria), Soacha, La Apartada y Hatonuevo, todos de 2011.
+
+De los 10 registros más lejanos, `r cv("ErroresTopDiez")` son errores. Los casos reales más lejanos son Puerto Colombia (Guainía), con deserción en secundaria de 31,9 % y repitencia de más de 20 %, y Bogotá, por su tamaño (1,47 millones de niños de 5 a 16 años). Después de quitar los errores repetimos la distancia: marca `r cv("MarcadosDespues")` registros y el más lejano es `r cv("MaxDespues")`, un caso real. El conteo sube porque, sin los errores, la suma de 100 % se cumple casi exacta y la distancia castiga más cualquier combinación rara: otra razón para no leer el umbral como prueba.
+
+**Qué le dice al cliente.** Los registros que están más lejos de todos son, casi todos, datos mal anotados. Si se dejaran, el resumen leería «0 % de aprobación» donde no hay estudiantes y empujaría a esos municipios al fondo de tutorías por un error. Los casos reales lejanos son municipios que de verdad son así: Puerto Colombia es un candidato a tutorías, y Bogotá solo está lejos por su tamaño, que casi no pesa en el mapa.
+
+**Qué decidimos.** Los `r cv("Errores")` errores se corrigen: salen del cálculo y pasan a una lista de validación con una acción para el cliente. En 2024 son `r cv("ErroresVeinticuatro")` municipios: `r cv("VacioVeinticuatro")` sin estudiantes en secundaria o media, que son candidatos directos a infraestructura si se confirma que no hay oferta, y Papunaua, sin datos. Los `r cv("Estudiados")` casos reales se estudian y se quedan: `r cv("EstudiadosDentro")` de cada 100 quedan dentro de la nube del mapa, porque su distancia viene de direcciones que el mapa no dibuja. El modelo queda con `r cv("Base")` registros de `r cv("MunicipiosBase")` municipios; al corregir, el plano pasa de `r cv("PlanoAntes")` a `r cv("PlanoDespues")` de cada 100, y PC1 y PC2 siguen midiendo lo mismo (congruencia `r cv("CongruenciaCorreccion")`).
+
+```{r ver-ficha-2, echo = FALSE}
+ficha(2)
+```
+
+# Decisión 3. ¿Estandarizamos?
+
+```{r modelo, eval = FALSE}
+# El modelo: PCA estandarizado de los 30 indicadores, sin los registros con error
+base <- d0[!error, ]
+Xb <- X0[!error, ]
+n_base <- nrow(base)
+n_mun_base <- length(unique(base$ID_MUNICIPIO))
+mun_solo_error <- setdiff(unique(d0$ID_MUNICIPIO), unique(base$ID_MUNICIPIO))
+verificar(n_base == n0 - n_error, "La base del modelo son los 13.802 registros menos los errores")
+
+pca <- prcomp(Xb, center = TRUE, scale. = TRUE)
+lam <- pca$sdev^2
+pct <- 100 * lam / sum(lam)
+acum <- cumsum(pct)
+# Se conservan k componentes (decisión 5). El signo de cada una es arbitrario: se fija con una variable ancla
+k_sel <- 6
+anclas <- c("COBERTURA_NETA", "APROBACIÓN", "DESERCIÓN", "REPROBACIÓN_SECUNDARIA", "COBERTURA_BRUTA_PRIMARIA", "APROBACIÓN_MEDIA")
+signo <- vapply(seq_len(k_sel), function(j) sign(pca$rotation[anclas[j], j]), numeric(1))
+W <- sweep(pca$rotation[, 1:k_sel], 2, signo, "*"); colnames(W) <- paste0("PC", 1:k_sel)   # pesos
+P <- sweep(pca$x[, 1:k_sel], 2, signo, "*"); colnames(P) <- paste0("PC", 1:k_sel)          # puntajes
+C <- sweep(W, 2, pca$sdev[1:k_sel], "*")                                                   # correlación variable-componente
+recoge_plano <- 100 * rowSums(C[, 1:2]^2)                                                  # parte de cada variable que guarda el plano (2 componentes)
+recoge_k <- 100 * rowSums(C^2)                                                             # parte de cada variable que guardan las k componentes
+
+tucker <- function(a, b) abs(sum(a * b)) / sqrt(sum(a^2) * sum(b^2))
+congr_plano <- function(V1, V2) sum(crossprod(V1, V2)^2) / ncol(V1)
+cong_pc1 <- tucker(pca$rotation[, 1], pca0$rotation[, 1])
+cong_pc2 <- tucker(pca$rotation[, 2], pca0$rotation[, 2])
+cong_plano_corr <- congr_plano(pca$rotation[, 1:2], pca0$rotation[, 1:2])
+verificar(cong_pc1 > 0.95 && cong_pc2 > 0.95, "Corregir los errores no cambia lo que miden PC1 y PC2 (congruencia mayor que 0,95)")
+# Mahalanobis otra vez, ya sin los errores: sirve para ordenar y revisar, no como prueba
+Zb_m <- scale(Xb)
+D2b <- mahalanobis(Zb_m, center = colMeans(Zb_m), cov = cov(Zb_m))
+n_marc_desp <- sum(D2b > umbral)
+max_desp_reg <- registro_txt[!error][which.max(D2b)]
+max_desp_val <- max(D2b)
+verificar(!error[!error][which.max(D2b)] && max_desp_val < max(D2), "Sin los errores, el registro más lejano es un caso real y está más cerca que el máximo anterior")
+verificar(abs(sum(pct) - 100) < 1e-9, "Lo que guardan las 30 componentes suma 100")
+```
+
+```{r estandarizar, eval = FALSE}
+# ¿Estandarizar? Desviación de cada variable y el PCA de las dos formas
+desv <- data.frame(Variable = ind, Etiqueta = etiqueta_var(ind), Familia = fam, Media = colMeans(Xb), Desviacion = apply(Xb, 2, sd))
+pca_cov <- prcomp(Xb, center = TRUE, scale. = FALSE)
+pct_cov <- 100 * pca_cov$sdev^2 / sum(pca_cov$sdev^2)
+manda_cov <- names(which.max(abs(pca_cov$rotation[, 1])))
+peso_cov <- max(abs(pca_cov$rotation[, 1]))
+manda_cor <- names(which.max(abs(pca$rotation[, 1])))
+peso_cor <- max(abs(pca$rotation[, 1]))
+sin_pob <- setdiff(ind, "POBLACIÓN_5_16")
+pca_cov_sp <- prcomp(Xb[, sin_pob], center = TRUE, scale. = FALSE)
+pct_cov_sp <- 100 * pca_cov_sp$sdev^2 / sum(pca_cov_sp$sdev^2)
+manda_cov_sp <- names(which.max(abs(pca_cov_sp$rotation[, 1])))
+peso_fam_cov_sp <- 100 * tapply(pca_cov_sp$rotation[, 1]^2, fam[sin_pob], sum)   # de cada 100 partes del peso de PC1, por familia
+sd_pob <- desv$Desviacion[desv$Variable == "POBLACIÓN_5_16"]
+sd_tasas <- range(desv$Desviacion[desv$Variable != "POBLACIÓN_5_16"])
+var_sd_min <- desv$Variable[desv$Variable != "POBLACIÓN_5_16"][which.min(desv$Desviacion[desv$Variable != "POBLACIÓN_5_16"])]
+var_sd_max <- desv$Variable[desv$Variable != "POBLACIÓN_5_16"][which.max(desv$Desviacion[desv$Variable != "POBLACIÓN_5_16"])]
+verificar(pct_cov[1] > 99 && manda_cov == "POBLACIÓN_5_16", "Sin estandarizar, PC1 guarda más de 99 % y es la población")
+verificar(peso_cor < 0.5, "Estandarizando, ninguna variable pesa más de 0,5 en PC1")
+comparacion_escala <- data.frame(
+  Versión = c("Sin estandarizar (30 indicadores)", "Sin estandarizar y sin la población (29)", "Estandarizado (30 indicadores)"),
+  `De cada 100 partes, cuántas guarda PC1` = c(pct_cov[1], pct_cov_sp[1], pct[1]),
+  `Variable que más pesa` = etiqueta_var(c(manda_cov, manda_cov_sp, manda_cor)),
+  `Su peso` = c(peso_cov, max(abs(pca_cov_sp$rotation[, 1])), peso_cor), check.names = FALSE)
+guardar_tabla(desv, "d3_desviaciones.csv")
+guardar_tabla(comparacion_escala, "d3_con_y_sin_estandarizar.csv")
+```
+
+```{r ver-d3, echo = FALSE}
+g_desv
+tabla(desv %>% arrange(Familia, desc(Desviacion)) %>% transmute(Indicador = Etiqueta, Familia, Media, `Desviación estándar` = Desviacion),
+      digits = 3, caption = "Media y desviación estándar de cada indicador en su escala original (las tasas son proporciones: 0,5 = 50 %)")
+tabla(comparacion_escala, digits = 2, caption = "La primera componente con y sin estandarizar")
+```
+
+**Qué se ve.** La población de 5 a 16 años tiene una desviación de `r cv("SdPoblacion")` niños; las otras 29 son tasas, con desviaciones entre `r cv("SdTasaMin")` y `r cv("SdTasaMax")`. Sin estandarizar, PC1 guarda `r cv("PCUnoSinEstandarizar")` de cada 100 partes y es la población sola. Aun quitando la población, sin estandarizar PC1 guarda `r cv("PCUnoSinPoblacion")` de cada 100 y la manda la `r tolower(cv("MandaSinPoblacion"))`, la tasa que más varía; la deserción, que varía en centésimas, casi no cuenta. Estandarizando, PC1 guarda `r cv("PCUno")` de cada 100 y ningún indicador pesa más de `r cv("PesoMaximo")`.
+
+**Qué le dice al cliente.** Sin estandarizar, el resumen ordenaría a los municipios por su tamaño, y sin el tamaño, por la cobertura bruta. Unos pocos puntos de deserción pueden ser tan graves como muchos puntos de cobertura: no debe ser la unidad de medida la que decida qué importa.
+
+**Qué decidimos.** Estandarizamos: cada indicador se mide en variaciones típicas antes del PCA, que es lo mismo que resumir la matriz de correlación.
+
+```{r ver-ficha-3, echo = FALSE}
+ficha(3)
+```
+
+# Decisión 4. ¿Tiene sentido resumir?
+
+```{r correlaciones, eval = FALSE}
+# ¿Se repiten? La matriz de correlación de los 30 indicadores
+R <- cor(Xb)
+u <- abs(R[upper.tri(R)])
+n_pares <- length(u); pares07 <- sum(u >= 0.7); pares09 <- sum(u >= 0.9)
+Ra <- abs(R); diag(Ra) <- NA
+repeticion <- data.frame(Variable = ind, Etiqueta = etiqueta_var(ind), Familia = fam,
+                         Max_r = apply(Ra, 1, max, na.rm = TRUE),
+                         Con = etiqueta_var(ind[apply(Ra, 1, which.max)])) %>% arrange(Max_r)
+r_pob_max <- repeticion$Max_r[repeticion$Variable == "POBLACIÓN_5_16"]
+pares_clave <- data.frame(
+  Pareja = c("Cobertura neta y cobertura bruta", "Aprobación y reprobación", "Repitencia y repitencia en primaria",
+             "Deserción y deserción en secundaria", "Cobertura neta y aprobación", "Cobertura neta y deserción",
+             "Deserción y repitencia", "Población 5-16 y cobertura neta"),
+  r = c(R["COBERTURA_NETA", "COBERTURA_BRUTA"], R["APROBACIÓN", "REPROBACIÓN"], R["REPITENCIA", "REPITENCIA_PRIMARIA"],
+        R["DESERCIÓN", "DESERCIÓN_SECUNDARIA"], R["COBERTURA_NETA", "APROBACIÓN"], R["COBERTURA_NETA", "DESERCIÓN"],
+        R["DESERCIÓN", "REPITENCIA"], R["POBLACIÓN_5_16", "COBERTURA_NETA"]),
+  Lectura = c("Se repiten", "Se repiten, en sentido contrario", "Se repiten", "Se repiten",
+              "Van cada una por su lado", "Van cada una por su lado", "Casi no van juntas", "Va sola"))
+generales <- c("POBLACIÓN_5_16", "TASA_MATRICULACIÓN_5_16", "COBERTURA_NETA", "COBERTURA_BRUTA",
+               "APROBACIÓN", "REPROBACIÓN", "DESERCIÓN", "REPITENCIA")
+et_gen <- c(POBLACIÓN_5_16 = "Población", TASA_MATRICULACIÓN_5_16 = "Matrícula", COBERTURA_NETA = "Cob. neta",
+            COBERTURA_BRUTA = "Cob. bruta", APROBACIÓN = "Aprobación", REPROBACIÓN = "Reprobación",
+            DESERCIÓN = "Deserción", REPITENCIA = "Repitencia")
+r_ <- function(a, b) R[a, b]
+guardar_tabla(data.frame(Variable = ind, round(R, 4), check.names = FALSE), "d4_matriz_correlacion.csv")
+guardar_tabla(repeticion, "d4_correlacion_mas_alta_por_variable.csv")
+```
+
+```{r ver-d4, echo = FALSE}
+g_cor8
+tabla(pares_clave, digits = 2, caption = "Qué se repite y qué va solo: parejas clave")
+g_rep
+```
+
+**Qué se ve.** De las `r cv("ParesTotal")` parejas de indicadores, `r cv("Pares")` tienen una correlación de 0,70 o más (en valor absoluto) y `r cv("ParesNueve")` de 0,90 o más. Se repite cada indicador general con sus niveles (repitencia y repitencia en primaria: `r cv("RRepPri")`), la cobertura neta con la bruta (`r cv("RNetaBruta")`) y la aprobación con la reprobación (`r cv("RAprRep")`). Va sola la población: su correlación más alta con otro indicador es `r cv("RPobMax")`. Y entre familias casi no hay relación: cobertura neta y deserción, `r cv("RCobDes")`; cobertura neta y aprobación, `r cv("RCobApr")`; deserción y repitencia, `r cv("RDesRep")`.
+
+**Qué le dice al cliente.** Sus 30 indicadores cuentan pocas historias, varias veces: revisar la cobertura por nivel añade poco a revisar la cobertura general. Pero no es una sola historia. Saber cómo está un municipio en cobertura no dice nada de su aprobación ni de su deserción, y abandonar y repetir son dos maneras distintas de no avanzar.
+
+**Qué decidimos.** Sí tiene sentido resumir. Desde ya se sabe que hará falta más de un número, porque acceso y permanencia van por separado, y que la deserción y la repitencia son las que más riesgo tienen de perderse en el resumen.
+
+```{r ver-ficha-4, echo = FALSE}
+ficha(4)
+```
+
+# Decisión 5. ¿Cuántas componentes?
+
+```{r componentes, eval = FALSE}
+# ¿Cuántas componentes? Lo que guarda cada una
+varianza <- data.frame(Componente = paste0("PC", seq_along(lam)), Vale = lam, Pct = pct, Acumulado = acum, Mas_que_un_indicador = lam > 1)
+k80 <- which(acum >= 80)[1]
+k_kaiser <- sum(lam > 1)
+pct_plano <- acum[2]
+pct_pierde <- 100 - pct_plano
+pct_k <- acum[k_sel]                                     # lo que guardan las k componentes
+pct_pierde_k <- 100 - pct_k
+edu_k <- mean(recoge_k[ind != "POBLACIÓN_5_16"])         # de la información de los 29 indicadores educativos
+edu_2 <- mean(recoge_plano[ind != "POBLACIÓN_5_16"])
+verificar(k_sel >= 5 && k_sel <= 7 && pct_k >= 70 && pct_k <= 85, "Se conservan entre 5 y 7 componentes, que guardan entre 70 y 85 de cada 100 partes")
+verificar(all(lam[1:k_sel] > 1), "Cada componente conservada vale más que un indicador solo")
+guardar_tabla(varianza, "d5_lo_que_guarda_cada_componente.csv")
+```
+
+```{r ver-d5, echo = FALSE}
+g_scree
+tabla(head(varianza, 10) %>% transmute(Componente, `Cuántos indicadores vale` = Vale, `De cada 100 partes` = Pct, Acumulado,
+                                       `Vale más que un indicador solo` = ifelse(Mas_que_un_indicador, "sí", "no")),
+      digits = 2, caption = "Lo que guarda cada una de las 10 primeras componentes")
+```
+
+**Qué se ve.** PC1 guarda `r cv("PCUno")` de cada 100 partes de la información de los 30 indicadores y PC2 casi lo mismo, `r cv("PCDos")`: juntas, `r cv("PlanoDespues")`, la mitad. Cada una «vale» unos 7 indicadores (`r cv("ValeUno")` y `r cv("ValeDos")`); eso es lo que en clase se llama el autovalor de la componente. Las seis primeras valen más que un indicador solo y guardan `r cv("PctK")` de cada 100 partes; la séptima vale `r cv("ValeSiete")` y es casi solo la población. Con seis componentes, el resumen conserva `r cv("EduK")` de cada 100 partes de cada indicador educativo, en promedio; con dos conservaba `r cv("EduDos")`. La diferencia está en la deserción y la repitencia: con dos se conserva `r cv("RecogeDes")` y `r cv("RecogeRep")` de cada 100 partes de ellas; con seis, `r cv("RecogeDesK")` y `r cv("RecogeRepK")`.
+
+**Qué le dice al cliente.** Dos números guardan la mitad de lo que dicen sus 30 indicadores, y justo la mitad que se pierde es la que necesita el fondo de tutorías: la deserción y la repitencia. Seis números guardan cerca de ocho de cada diez partes de cada indicador educativo, y son pocos para revisarlos. La séptima componente es el tamaño del municipio; ese dato se usa directo para contar a cuántos niños llega cada fondo, no como resumen.
+
+**Qué decidimos.** Seis componentes, que guardan `r cv("PctK")` de cada 100 partes. La razón es lo que necesita el cliente: con ellas, la necesidad de cupos y la de tutorías quedan bien medidas (decisión 7). Coincide con la regla de quedarse con las que valen más que un indicador solo (`r cv("Kaiser")`) y queda dentro de la franja de 70 a 80 de cada 100.
+
+```{r ver-ficha-5, echo = FALSE}
+ficha(5)
+```
+
+# Decisión 6. ¿Qué mide cada una?
+
+```{r nombres, eval = FALSE}
+# ¿Qué mide cada una? Los pesos de las k componentes
+pesos <- data.frame(Variable = ind, Etiqueta = etiqueta_var(ind), Familia = fam, round(W, 3),
+                    `Lo que guardan PC1 y PC2 (%)` = recoge_plano, `Lo que guardan las 6 (%)` = recoge_k, check.names = FALSE)
+nombres_pc <- c("Acceso", "Eficiencia interna", "Abandonar frente a repetir", "Reprobar frente a repetir",
+                "Primaria frente a secundaria y media", "La educación media")
+uso_pc <- c("Dónde faltan cupos", "Dónde no aprueban", "Qué tutoría: retener al que abandona o reforzar al que repite",
+            "Qué pasa con el que reprueba: lo promueven o repite", "En qué nivel faltan cupos", "Si el problema está en los últimos grados")
+top_pesos <- function(j, n = 4) { o <- order(-abs(W[, j]))[1:n]; paste0(etiqueta_var(ind[o]), " (", f1(W[o, j], 2), ")", collapse = "; ") }
+tabla_componentes <- data.frame(Componente = paste0("PC", 1:k_sel), Nombre = nombres_pc, `De cada 100` = pct[1:k_sel],
+                                `Cuántos indicadores vale` = lam[1:k_sel], `Pesos más altos` = vapply(1:k_sel, top_pesos, character(1)),
+                                `Para qué le sirve al cliente` = uso_pc, check.names = FALSE)
+media_fam <- function(j, f) mean(W[fam == f, j])
+# Cada nombre se sostiene en sus pesos: si la estructura no se cumple, el informe no se teje
+verificar(media_fam(3, "Deserción") > 0.15 && media_fam(3, "Repitencia") < -0.15, "PC3 opone la deserción a la repitencia: «Abandonar frente a repetir»")
+verificar(media_fam(4, "Reprobación") > 0.1 && media_fam(4, "Repitencia") < -0.15, "PC4 opone la reprobación a la repitencia: «Reprobar frente a repetir»")
+verificar(W["COBERTURA_BRUTA_PRIMARIA", 5] > 0.2 && W["COBERTURA_NETA_MEDIA", 5] < -0.2, "PC5 opone la cobertura de primaria a la de media: «Primaria frente a secundaria y media»")
+verificar(W["APROBACIÓN_MEDIA", 6] > 0.3 && W["DESERCIÓN_MEDIA", 6] < -0.3, "PC6 es la aprobación frente a la deserción en media: «La educación media»")
+guardar_tabla(tabla_componentes, "d6_nombres_componentes.csv")
+orden1 <- order(-abs(W[, 1])); orden2 <- order(-abs(W[, 2])); orden3 <- order(-abs(W[, 3]))
+n_acc <- sum(fam == "Acceso")
+n_top_acc <- sum(fam[orden1[1:n_acc]] == "Acceso")
+n_top_efi <- which(!fam[orden2] %in% c("Aprobación", "Reprobación"))[1] - 1   # cuántos de los primeros pesos de PC2 son de aprobación o reprobación
+verificar(all(fam[orden1[1:8]] == "Acceso"), "Los 8 pesos más altos de PC1 son de matrícula y cobertura: el nombre «Acceso» se sostiene")
+verificar(all(fam[orden2[1:3]] %in% c("Aprobación", "Reprobación", "Deserción")),
+          "Los 3 pesos más altos de PC2 son de aprobación, reprobación o deserción: el nombre «Eficiencia interna» se sostiene")
+rng <- function(j, f) range(W[fam == f, j])
+w1_acc <- rng(1, "Acceso"); w1_apr <- rng(1, "Aprobación"); w2_apr <- rng(2, "Aprobación"); w2_rep <- rng(2, "Reprobación")
+w2_des <- rng(2, "Deserción"); w2_acc <- rng(2, "Acceso"); w3_des <- rng(3, "Deserción"); w3_rpt <- rng(3, "Repitencia")
+w_pob <- max(abs(W["POBLACIÓN_5_16", 1:k_sel]))
+guardar_tabla(pesos, "d6_pesos_componentes.csv")
+```
+
+```{r ver-d6, echo = FALSE}
+tabla(tabla_componentes, digits = 1, caption = "Las seis componentes: nombre, lo que guarda cada una y los pesos que sostienen el nombre")
+g_pesos
+tabla(pesos %>% arrange(Familia, desc(abs(PC1))) %>% select(-Variable), digits = 2, caption = "Pesos de las seis componentes y parte de cada indicador que guardan dos y seis componentes")
+```
+
+**Qué se ve.** En PC1, los `r cv("TopAcc")` pesos más altos son las 11 variables de matrícula y cobertura (de `r cv("PesoAccMin")` a `r cv("PesoAccMax")`). En PC2 manda la aprobación (de `r cv("PesoAprDosMin")` a `r cv("PesoAprDosMax")`) frente a la reprobación (de `r cv("PesoRepDosMin")` a `r cv("PesoRepDosMax")`) y la deserción. PC3 opone la deserción (de `r cv("PesoDesTresMin")` a `r cv("PesoDesTresMax")`) a la repitencia (de `r cv("PesoRepTresMin")` a `r cv("PesoRepTresMax")`). PC4 opone la reprobación a la repitencia, con la repitencia general en `r cv("PesoRepitCuatro")`. PC5 opone la cobertura bruta de primaria (`r cv("PesoPrimCinco")`) a la cobertura neta de media (`r cv("PesoMediaCinco")`). PC6 opone la aprobación en media (`r cv("PesoAprSeis")`) a la deserción en media (`r cv("PesoDesSeis")`). La población casi no pesa en ninguna de las seis (a lo sumo `r cv("PesoPoblacion")`).
+
+**Qué le dice al cliente.** Las seis componentes tienen nombre, y se reparten en dos preguntas:
+
+* **Dónde.** **PC1 · Acceso** sube cuando sube la cobertura en todos los niveles; es la pregunta del fondo de infraestructura. **PC2 · Eficiencia interna** sube cuando más estudiantes aprueban y menos reprueban o abandonan; es la del fondo de tutorías.
+* **En qué.** **PC3 · Abandonar frente a repetir** separa los municipios donde el que no avanza se va de aquellos donde se queda repitiendo: dice si la tutoría debe retener o reforzar. **PC4 · Reprobar frente a repetir** dice si el que reprueba repite el grado o sigue. **PC5 · Primaria frente a secundaria y media** dice en qué nivel faltan cupos. **PC6 · La educación media** dice si el problema está en los últimos grados.
+
+Los nombres los pusimos nosotros mirando los pesos: dicen qué indicadores se mueven juntos, no por qué. PC1 también sube un poco con la aprobación y PC2 baja un poco con la cobertura (de `r cv("PesoAccDosMin")` a `r cv("PesoAccDosMax")`). Por eso la decisión no se toma con una componente sola, sino con las dos necesidades que se arman con las seis (decisión 7).
+
+**Qué decidimos.** Las seis componentes se llaman Acceso, Eficiencia interna, Abandonar frente a repetir, Reprobar frente a repetir, Primaria frente a secundaria y media, y La educación media. Las dos primeras dicen dónde invertir y las otras cuatro, en qué.
+
+```{r ver-ficha-6, echo = FALSE}
+ficha(6)
+```
+
+# Decisión 7. ¿Qué pierde el cliente con un solo número?
+
+Para decidir dónde invertir, el cliente necesita leer cada municipio en lo que mira cada fondo. El de cupos mira el **acceso**: el promedio de los 11 indicadores de matrícula y cobertura. El de tutorías mira tres **líneas**: **aprender** (aprobación frente a reprobación), **permanecer** (la deserción, en contra) y **no repetir** (la repitencia, en contra). Las cuatro lecturas se arman con las seis componentes: cada indicador se reconstruye con lo que guardan las seis y después se promedia. Como cada lectura es una suma de componentes, se puede decir cuánto pesa cada una. Un municipio necesita tutorías si está bajo en cualquiera de las tres líneas.
+
+```{r necesidades, eval = FALSE}
+# Las lecturas para decidir, armadas con las k componentes: cada indicador se reconstruye con lo que guardan las k
+bloques_efi <- list(Aprobación = ind[fam == "Aprobación"], Reprobación = ind[fam == "Reprobación"],
+                    Deserción = ind[fam == "Deserción"], Repitencia = ind[fam == "Repitencia"])
+lectura_acceso <- function(Zm) rowMeans(Zm[, v_acc, drop = FALSE])
+lineas <- function(Zm) cbind(                       # las tres líneas del fondo de tutorías
+  Aprender = (rowMeans(Zm[, bloques_efi$Aprobación, drop = FALSE]) - rowMeans(Zm[, bloques_efi$Reprobación, drop = FALSE])) / 2,
+  Permanecer = -rowMeans(Zm[, bloques_efi$Deserción, drop = FALSE]),
+  `No repetir` = -rowMeans(Zm[, bloques_efi$Repitencia, drop = FALSE]))
+lectura_eficiencia <- function(Zm) rowMeans(lineas(Zm))
+reconstruir <- function(kk) { Zm <- pca$x[, 1:kk, drop = FALSE] %*% t(pca$rotation[, 1:kk, drop = FALSE]); colnames(Zm) <- ind; Zm }
+Zk <- reconstruir(k_sel); Z2 <- reconstruir(2); Z30 <- scale(Xb)
+Ak <- lectura_acceso(Zk); Ek <- lectura_eficiencia(Zk); L6 <- lineas(Zk)
+A30 <- lectura_acceso(Z30); E30 <- lectura_eficiencia(Z30); L30 <- lineas(Z30)
+verificar(max(abs(lectura_acceso(reconstruir(30)) - A30)) < 1e-8 && max(abs(lineas(reconstruir(30)) - L30)) < 1e-8,
+          "Con las 30 componentes, las lecturas son exactamente las de los indicadores sin resumir")
+# Cuánto pesa cada componente en cada lectura (las lecturas son sumas de componentes)
+mw <- function(v) colMeans(W[v, , drop = FALSE])
+peso_lectura <- data.frame(Componente = paste0("PC", 1:k_sel), Nombre = nombres_pc,
+                           `Acceso (cupos)` = mw(v_acc),
+                           `Aprender` = (mw(bloques_efi$Aprobación) - mw(bloques_efi$Reprobación)) / 2,
+                           `Permanecer` = -mw(bloques_efi$Deserción), `No repetir` = -mw(bloques_efi$Repitencia), check.names = FALSE)
+verificar(max(abs(as.vector(P %*% peso_lectura$`Acceso (cupos)`) - Ak)) < 1e-8 && max(abs(as.vector(P %*% peso_lectura$Permanecer) - L6[, "Permanecer"])) < 1e-8,
+          "Cada lectura es la suma de las seis componentes con sus pesos")
+# ¿Cuántas componentes hacen falta para medir bien las lecturas?
+curva_k <- do.call(rbind, lapply(1:10, function(kk) {
+  Zm <- reconstruir(kk); Lm <- lineas(Zm)
+  data.frame(Componentes = kk, `Guardan (de cada 100)` = acum[kk],
+             `Acceso medido (R², %)` = 100 * cor(lectura_acceso(Zm), A30)^2,
+             `Aprender medido (R², %)` = 100 * cor(Lm[, 1], L30[, 1])^2,
+             `Permanecer medido (R², %)` = 100 * cor(Lm[, 2], L30[, 2])^2,
+             `No repetir medido (R², %)` = 100 * cor(Lm[, 3], L30[, 3])^2, check.names = FALSE)
+}))
+r2k <- function(kk, col) curva_k[[col]][curva_k$Componentes == kk]
+verificar(cor(lectura_acceso(Z2), A) > 0.95, "Con dos componentes, el acceso coincide con la lectura del mapa sobre las flechas")
+verificar(r2k(k_sel, "Permanecer medido (R², %)") > r2k(2, "Permanecer medido (R², %)") && r2k(k_sel, "No repetir medido (R², %)") > r2k(2, "No repetir medido (R², %)"),
+          "Con seis componentes, permanecer y no repetir quedan mejor medidas que con dos")
+# En qué nivel faltan cupos
+v_baja <- c("COBERTURA_NETA_TRANSICIÓN", "COBERTURA_BRUTA_TRANSICIÓN", "COBERTURA_NETA_PRIMARIA", "COBERTURA_BRUTA_PRIMARIA")
+v_alta <- c("COBERTURA_NETA_SECUNDARIA", "COBERTURA_BRUTA_SECUNDARIA", "COBERTURA_NETA_MEDIA", "COBERTURA_BRUTA_MEDIA")
+sub_cupos <- cbind(`Transición y primaria` = rowMeans(Zk[, v_baja]), `Secundaria y media` = rowMeans(Zk[, v_alta]))
+guardar_tabla(peso_lectura, "d7_peso_de_cada_componente_en_cada_lectura.csv")
+guardar_tabla(curva_k, "d7_cuantas_componentes_hacen_falta.csv")
+```
+
+```{r anio2024, eval = FALSE}
+# La decisión es de 2024: un municipio = un caso
+en24 <- base$AÑO == "2024"
+b24 <- base[en24, ]
+n24 <- nrow(b24)
+n24_error <- sum(error & d0$AÑO == "2024")
+verificar(n24 == n24_total - n24_error, "Los municipios de 2024 que se evalúan son los de 2024 menos los errores")
+verificar(anyDuplicated(b24$ID_MUNICIPIO) == 0, "En 2024 cada municipio aparece una sola vez")
+# Posición en 2024, en variaciones típicas respecto del promedio de 2024
+zfun <- function(v) (v - mean(v)) / sd(v)
+z24 <- function(v) zfun(v[en24])
+lineas24 <- function(Lm) apply(Lm[en24, , drop = FALSE], 2, zfun)
+zA <- z24(Ak); zl <- lineas24(L6); zE <- apply(zl, 1, min)            # seis componentes: acceso y la línea de tutoría más baja
+zA2 <- z24(lectura_acceso(Z2)); zl2 <- lineas24(lineas(Z2)); zE2 <- apply(zl2, 1, min)   # lo mismo con dos componentes
+zA30 <- z24(A30); zl30 <- lineas24(L30); zE30 <- apply(zl30, 1, min)                     # con los 30 indicadores sin resumir
+zEprom <- z24(Ek)                                                        # la eficiencia promedio (para el mapa y las regiones)
+zP1 <- z24(P[, 1]); zP2 <- z24(P[, 2])
+niveles_zona <- c("Infraestructura", "Tutorías", "Los dos fondos", "Ninguno")
+zona_de <- function(za, ze, corte = 1) factor(case_when(za < -corte & ze < -corte ~ "Los dos fondos", za < -corte ~ "Infraestructura",
+                                                        ze < -corte ~ "Tutorías", TRUE ~ "Ninguno"), levels = niveles_zona)
+zona24 <- zona_de(zA, zE)                 # un municipio va a tutorías si está bajo en cualquiera de las tres líneas
+nz <- table(zona24)
+n_infra <- nz[["Infraestructura"]] + nz[["Los dos fondos"]]
+n_tut <- nz[["Tutorías"]] + nz[["Los dos fondos"]]
+verificar(sum(nz) == n24, "Las cuatro zonas suman los municipios evaluados de 2024")
+en_linea <- zl < -1
+lineas_tab <- data.frame(Línea = colnames(zl), Municipios = colSums(en_linea), `Solo en esa línea` = colSums(en_linea & rowSums(en_linea) == 1),
+                         `Niños 5-16` = colSums(en_linea * b24$POBLACIÓN_5_16), check.names = FALSE)
+perfil_de <- function(z) b24 %>% mutate(Zona = z) %>% group_by(Zona, .drop = FALSE) %>%
+  summarise(Municipios = n(), `Cobertura neta (%)` = 100 * mean(COBERTURA_NETA), `Cobertura neta en media (%)` = 100 * mean(COBERTURA_NETA_MEDIA),
+            `Aprobación (%)` = 100 * mean(APROBACIÓN), `Reprobación (%)` = 100 * mean(REPROBACIÓN),
+            `Deserción (%)` = 100 * mean(DESERCIÓN), `Repitencia (%)` = 100 * mean(REPITENCIA), .groups = "drop")
+perfil24 <- perfil_de(zona24)
+pz <- function(zona, col) perfil24[[col]][perfil24$Zona == zona]
+sensibilidad <- do.call(rbind, lapply(c(0.5, 1, 1.5), function(k) {
+  z <- zona_de(zA, zE, k)
+  data.frame(Corte = k, Cupos = sum(z %in% c("Infraestructura", "Los dos fondos")),
+             Tutorías = sum(z %in% c("Tutorías", "Los dos fondos")), `Los dos` = sum(z == "Los dos fondos"),
+             Atendidos = sum(z != "Ninguno"), check.names = FALSE)
+}))
+verificar(all(diff(sensibilidad$Atendidos) < 0), "Con un corte más lejos del promedio entran menos municipios")
+# Comparaciones: las zonas con dos componentes y cortando sobre los ejes PC1 y PC2
+zona_dos <- zona_de(zA2, zE2); perfil_dos <- perfil_de(zona_dos); coincide_dos <- 100 * mean(zona_dos == zona24)
+zona_ejes <- zona_de(zP1, zP2); perfil_ejes <- perfil_de(zona_ejes)
+# Sensibilidad: medir 2024 contra el promedio de los 14 años en lugar del de 2024
+zl_panel <- sapply(colnames(L6), function(j) (L6[en24, j] - mean(L6[, j])) / sd(L6[, j]))
+zona_panel <- zona_de((Ak[en24] - mean(Ak)) / sd(Ak), apply(zl_panel, 1, min))
+n_panel <- table(zona_panel)
+
+# Lo que pierde el cliente con pocos números: de cada grupo, cuántos quedan fuera de la línea de su fondo (corte a 1 desviación)
+g_cob <- b24$COBERTURA_NETA <= 0.60
+g_des <- b24$DESERCIÓN > 0.065
+g_apr <- b24$APROBACIÓN <= quantile(b24$APROBACIÓN, 0.10)
+g_rpt <- b24$REPITENCIA >= quantile(b24$REPITENCIA, 0.90)
+fuera <- function(g, lista) sum(g & !lista)
+perdida <- data.frame(
+  Línea = c("Cupos", "Tutoría para permanecer", "Tutoría para aprender", "Tutoría para no repetir"),
+  Grupo = c("Cobertura neta de 60 % o menos", "Deserción mayor que 6,5 %", "El 10 % con menor aprobación", "El 10 % con más repitencia"),
+  Municipios = c(sum(g_cob), sum(g_des), sum(g_apr), sum(g_rpt)),
+  Uno = c(fuera(g_cob, zP1 < -1), fuera(g_des, zP1 < -1), fuera(g_apr, zP1 < -1), fuera(g_rpt, zP1 < -1)),
+  Dos = c(fuera(g_cob, zA2 < -1), fuera(g_des, zl2[, "Permanecer"] < -1), fuera(g_apr, zl2[, "Aprender"] < -1), fuera(g_rpt, zl2[, "No repetir"] < -1)),
+  Seis = c(fuera(g_cob, zA < -1), fuera(g_des, zl[, "Permanecer"] < -1), fuera(g_apr, zl[, "Aprender"] < -1), fuera(g_rpt, zl[, "No repetir"] < -1)),
+  `Sin resumir` = c(fuera(g_cob, zA30 < -1), fuera(g_des, zl30[, "Permanecer"] < -1), fuera(g_apr, zl30[, "Aprender"] < -1), fuera(g_rpt, zl30[, "No repetir"] < -1)),
+  check.names = FALSE)
+verificar(all(perdida$Seis <= perdida$Uno), "Con seis componentes se escapan menos municipios que con un solo número en las cuatro líneas")
+verificar(perdida$Seis[2] <= perdida$Dos[2] && perdida$Seis[4] <= perdida$Dos[4], "Con seis componentes se escapan menos de las líneas de permanecer y no repetir que con dos")
+g_cli <- g_cob | g_des; G <- sum(g_cli)
+grupo_atendido <- function(z) sum(g_cli & z != "Ninguno")
+ej_cob <- b24[g_cob & !(zP1 < -1) & zA < -1, ] %>% arrange(COBERTURA_NETA) %>% head(4)
+ej_des <- b24[g_des & !(zl2[, "Permanecer"] < -1) & zl[, "Permanecer"] < -1, ] %>% arrange(desc(DESERCIÓN)) %>% head(4)
+ej_rpt <- b24[g_rpt & !(zl2[, "No repetir"] < -1) & zl[, "No repetir"] < -1, ] %>% arrange(desc(REPITENCIA)) %>% head(4)
+recoge_des <- recoge_plano[["DESERCIÓN"]]; recoge_rpt <- recoge_plano[["REPITENCIA"]]; recoge_pob <- recoge_plano[["POBLACIÓN_5_16"]]
+recoge_des_k <- recoge_k[["DESERCIÓN"]]; recoge_rpt_k <- recoge_k[["REPITENCIA"]]
+n_des_fuera_tut <- sum(g_des & !zona24 %in% c("Tutorías", "Los dos fondos"))
+n_cob100 <- sum(b24$COBERTURA_NETA > 1)
+
+# Las regiones: ¿desplazan o separan? (acceso y eficiencia promedio)
+b24$Región <- region_de(b24$DEPARTAMENTO)
+reg24 <- data.frame(Región = b24$Región, zA, zEprom, Zona = zona24) %>% group_by(Región) %>%
+  summarise(Municipios = n(), `Acceso promedio` = mean(zA), `Eficiencia promedio` = mean(zEprom),
+            `En cupos (%)` = 100 * mean(Zona %in% c("Infraestructura", "Los dos fondos")),
+            `En tutorías (%)` = 100 * mean(Zona %in% c("Tutorías", "Los dos fondos")), .groups = "drop") %>% arrange(`Acceso promedio`)
+pos24 <- cbind(zA, zEprom)
+es_and <- b24$Región == "Andina"; es_ama <- b24$Región == "Amazonía"
+m_and <- colMeans(pos24[es_and, ]); S_and <- cov(pos24[es_and, ])
+pct_ama_en_and <- 100 * mean(mahalanobis(pos24[es_ama, , drop = FALSE], m_and, S_and) <= qchisq(0.90, 2))
+pct_ama_infra <- reg24$`En cupos (%)`[reg24$Región == "Amazonía"]
+
+# ¿Grupos o un continuo? Picos de la densidad y huecos
+modos <- function(v, umbral_valle = 0.8) {
+  de <- density(v, n = 1024); y <- de$y / max(de$y)
+  pk <- which(diff(sign(diff(y))) == -2) + 1; pk <- pk[y[pk] >= 0.10]
+  if (length(pk) <= 1) return(length(pk))
+  n <- 1; ultimo <- pk[1]
+  for (j in pk[-1]) {               # dos picos cuentan como dos grupos solo si entre ellos hay un valle real
+    if (min(y[ultimo:j]) < umbral_valle * min(y[ultimo], y[j])) { n <- n + 1; ultimo <- j } else if (y[j] > y[ultimo]) ultimo <- j
+  }
+  n
+}
+hueco <- function(v) { q <- quantile(v, c(0.01, 0.99)); w <- sort(v[v >= q[1] & v <= q[2]]); max(diff(w)) / sd(v) }
+continuo <- data.frame(Lectura = c("Acceso", "Eficiencia promedio", "Línea de tutoría más baja"),
+                       `Grupos en 2024 (picos con valle)` = c(modos(zA), modos(zEprom), modos(zE)),
+                       `Grupos en los 14 años` = c(modos(Ak), modos(Ek), NA),
+                       `Mayor hueco en el 98 % central de 2024 (variaciones típicas)` = c(hueco(zA), hueco(zEprom), hueco(zE)), check.names = FALSE)
+
+# En qué invertir: el nivel donde faltan cupos y la línea de tutoría más baja
+zc <- apply(sub_cupos[en24, ], 2, zfun)
+tipo_cupo <- ifelse(zona24 %in% c("Infraestructura", "Los dos fondos"), colnames(zc)[max.col(-zc, ties.method = "first")], NA)
+tipo_tut <- ifelse(zona24 %in% c("Tutorías", "Los dos fondos"), colnames(zl)[max.col(-zl, ties.method = "first")], NA)
+tipos <- bind_rows(
+  data.frame(Fondo = "Infraestructura", Tipo = tipo_cupo, b24) %>% filter(!is.na(Tipo)),
+  data.frame(Fondo = "Tutorías", Tipo = tipo_tut, b24) %>% filter(!is.na(Tipo))) %>%
+  group_by(Fondo, Tipo) %>%
+  summarise(Municipios = n(), `Niños 5-16` = sum(POBLACIÓN_5_16), `Cobertura neta en primaria (%)` = 100 * mean(COBERTURA_NETA_PRIMARIA),
+            `Cobertura neta en media (%)` = 100 * mean(COBERTURA_NETA_MEDIA), `Aprobación (%)` = 100 * mean(APROBACIÓN),
+            `Deserción (%)` = 100 * mean(DESERCIÓN), `Repitencia (%)` = 100 * mean(REPITENCIA), .groups = "drop")
+tp <- function(fondo, tipo, col) { v <- tipos[[col]][tipos$Fondo == fondo & tipos$Tipo == tipo]; if (length(v)) v else 0 }
+verificar(sum(tipos$Municipios[tipos$Fondo == "Infraestructura"]) == n_infra && sum(tipos$Municipios[tipos$Fondo == "Tutorías"]) == n_tut,
+          "Cada municipio de un fondo tiene un tipo de inversión")
+verificar(tp("Infraestructura", "Secundaria y media", "Cobertura neta en media (%)") < tp("Infraestructura", "Transición y primaria", "Cobertura neta en media (%)") &&
+            tp("Tutorías", "Permanecer", "Deserción (%)") > tp("Tutorías", "No repetir", "Deserción (%)") &&
+            tp("Tutorías", "No repetir", "Repitencia (%)") > tp("Tutorías", "Permanecer", "Repitencia (%)"),
+          "Los tipos de inversión cuadran con los indicadores sin resumir")
+ninos <- b24 %>% mutate(Zona = zona24) %>% group_by(Zona, .drop = FALSE) %>% summarise(Municipios = n(), `Niños 5-16` = sum(POBLACIÓN_5_16), .groups = "drop")
+ninos_infra <- sum(b24$POBLACIÓN_5_16[zona24 %in% c("Infraestructura", "Los dos fondos")])
+ninos_tut <- sum(b24$POBLACIÓN_5_16[zona24 %in% c("Tutorías", "Los dos fondos")])
+deptos24 <- b24 %>% mutate(Zona = zona24) %>% group_by(Departamento = DEPARTAMENTO) %>%
+  summarise(Municipios = n(), Cupos = sum(Zona %in% c("Infraestructura", "Los dos fondos")),
+            Tutorías = sum(Zona %in% c("Tutorías", "Los dos fondos")), `Los dos` = sum(Zona == "Los dos fondos"), .groups = "drop") %>%
+  mutate(`En algún fondo` = Cupos + Tutorías - `Los dos`, `En algún fondo (%)` = 100 * `En algún fondo` / Municipios) %>% arrange(desc(`En algún fondo`))
+
+lista24 <- b24 %>% transmute(Municipio = MUNICIPIO, Departamento = DEPARTAMENTO, Región, Zona = zona24,
+                             `Nivel del cupo` = tipo_cupo, `Línea de tutoría más baja` = tipo_tut,
+                             `Acceso (desv.)` = zA, `Aprender (desv.)` = zl[, "Aprender"], `Permanecer (desv.)` = zl[, "Permanecer"],
+                             `No repetir (desv.)` = zl[, "No repetir"], `Cobertura neta (%)` = 100 * COBERTURA_NETA,
+                             `Aprobación (%)` = 100 * APROBACIÓN, `Deserción (%)` = 100 * DESERCIÓN, `Repitencia (%)` = 100 * REPITENCIA,
+                             `Niños 5-16` = POBLACIÓN_5_16)
+guardar_tabla(perfil24, "d8_perfil_zonas_2024.csv")
+guardar_tabla(perfil_ejes, "d8_perfil_zonas_2024_cortando_ejes.csv")
+guardar_tabla(perfil_dos, "d8_perfil_zonas_2024_con_dos_componentes.csv")
+guardar_tabla(sensibilidad, "d8_sensibilidad_corte_2024.csv")
+guardar_tabla(perdida, "d7_lo_que_pierde_un_numero_2024.csv")
+guardar_tabla(lineas_tab, "d9_lineas_de_tutoria_2024.csv")
+guardar_tabla(reg24, "d8_regiones_2024.csv")
+guardar_tabla(continuo, "d8_grupos_o_continuo.csv")
+guardar_tabla(tipos, "d9_tipos_de_inversion_2024.csv")
+guardar_tabla(ninos, "d9_ninos_por_zona_2024.csv")
+guardar_tabla(deptos24, "d9_departamentos_2024.csv")
+```
+
+```{r ver-d7, echo = FALSE}
+g_curva
+tabla(curva_k, digits = 1, caption = "Cuántas componentes hacen falta para medir bien las cuatro lecturas (R² frente a los 30 indicadores sin resumir)")
+tabla(peso_lectura, digits = 3, caption = "Cuánto pesa cada componente en cada lectura")
+g_perdida
+tabla(perdida %>% rename(`Municipios del grupo` = Municipios, `Fuera con un número (PC1)` = Uno, `Fuera con dos números` = Dos,
+                         `Fuera con seis componentes` = Seis, `Fuera con los 30 sin resumir` = `Sin resumir`),
+      caption = "Municipios de 2024 de cada grupo que quedan fuera de la línea de su fondo (corte a una variación típica)")
+tabla(ej_des %>% transmute(Municipio = MUNICIPIO, Departamento = DEPARTAMENTO, `Deserción (%)` = 100 * DESERCIÓN,
+                           `Cobertura neta (%)` = 100 * COBERTURA_NETA, `Aprobación (%)` = 100 * APROBACIÓN), digits = 1,
+      caption = "Municipios con deserción alta que dos números dejaban por fuera y las seis componentes encuentran")
+tabla(ej_rpt %>% transmute(Municipio = MUNICIPIO, Departamento = DEPARTAMENTO, `Repitencia (%)` = 100 * REPITENCIA,
+                           `Deserción (%)` = 100 * DESERCIÓN, `Aprobación (%)` = 100 * APROBACIÓN), digits = 1,
+      caption = "Municipios con repitencia alta que dos números dejaban por fuera y las seis componentes encuentran")
+```
+
+**Qué se ve.** Con seis componentes, las cuatro lecturas quedan casi iguales a las que darían los 30 indicadores sin resumir: acceso `r cv("RAccK")`, aprender `r cv("RAprK")`, permanecer `r cv("RPerK")` y no repetir `r cv("RRepK")` de cada 100 (R²). Con dos componentes, permanecer y no repetir se medían en `r cv("RPerDos")` y `r cv("RRepDos")`. En 2024, con un corte a una variación típica por debajo del promedio, de los `r cv("GrupoDes")` municipios con deserción mayor que 6,5 % quedan fuera de la línea de permanecer `r cv("EscapanDesUno")` con un solo número (PC1), `r cv("EscapanDesDos")` con dos y `r cv("EscapanDesSeis")` con seis componentes. De los `r cv("GrupoRpt")` con más repitencia quedan fuera `r cv("EscapanRptUno")`, `r cv("EscapanRptDos")` y `r cv("EscapanRptSeis")`; de los `r cv("GrupoCob")` con cobertura neta de 60 % o menos, `r cv("EscapanCobUno")`, `r cv("EscapanCobDos")` y `r cv("EscapanCobSeis")`. En aprender, dos números ya alcanzaban (`r cv("EscapanAprDos")` de `r cv("GrupoApr")`); con seis quedan fuera `r cv("EscapanAprSeis")`, casi lo mismo que con los 30 indicadores sin resumir (`r cv("EscapanAprCrudo")`), porque la línea mira la aprobación y la reprobación juntas.
+
+**Qué le dice al cliente.** Un solo número mezcla los dos fondos: un municipio que está bien en uno y mal en el otro queda en el medio, como si estuviera bien. Dos números arreglan la cobertura y la aprobación, pero no ven a los que abandonan ni a los que repiten: el plano guarda apenas `r cv("RecogeDes")` de cada 100 partes de la deserción y `r cv("RecogeRep")` de la repitencia. Con seis componentes, la lista de tutorías encuentra a los `r cv("GrupoDes")` municipios donde más se abandona.
+
+**Qué decidimos.** No priorizar con uno ni con dos números. Cada municipio se lee en acceso (fondo de cupos) y en tres líneas de tutoría, todas armadas con las seis componentes.
+
+```{r ver-ficha-7, echo = FALSE}
+ficha(7)
+```
+
+# Decisión 8. ¿Qué muestra el mapa?
+
+```{r flechas, eval = FALSE}
+# El biplot: las flechas son la correlación de cada indicador con PC1 y PC2
+L2 <- C[, 1:2]
+direccion <- function(pos, neg = character(0)) {
+  v <- colMeans(rbind(L2[pos, , drop = FALSE], -L2[neg, , drop = FALSE])); v / sqrt(sum(v^2))
+}
+grados <- function(u) atan2(u[2], u[1]) * 180 / pi
+coseno_a_grados <- function(x) acos(pmax(-1, pmin(1, x))) * 180 / pi
+v_acc <- ind[fam == "Acceso"]
+u_acc <- direccion(v_acc)                                                    # hacia donde apuntan las 11 flechas de acceso
+u_efi_haz <- direccion(ind[fam == "Aprobación"], ind[fam %in% c("Reprobación", "Deserción")])
+u_efi <- c(-u_acc[2], u_acc[1])                                              # la perpendicular al acceso...
+if (sum(u_efi * u_efi_haz) < 0) u_efi <- -u_efi                              # ...del lado de la aprobación
+ang_acc <- grados(u_acc); ang_efi_haz <- grados(u_efi_haz)
+ang_entre <- coseno_a_grados(sum(u_acc * u_efi_haz))
+desvio_efi <- coseno_a_grados(sum(u_efi * u_efi_haz))
+verificar(desvio_efi < 5, "Las flechas de eficiencia quedan a menos de 5 grados de la perpendicular al acceso")
+giro <- -ang_acc                                                             # grados que se gira el mapa
+# Leer el mapa sobre las flechas: la posición de cada registro a lo largo del acceso y de la eficiencia
+A <- as.vector(P[, 1:2] %*% u_acc)
+E <- as.vector(P[, 1:2] %*% u_efi)
+pct_A <- 100 * var(A) / 30; pct_E <- 100 * var(E) / 30
+verificar(abs(pct_A + pct_E - pct_plano) < 1e-6, "Leer el mapa sobre las flechas guarda lo mismo que PC1 y PC2 juntas")
+flechas_giradas <- L2 %*% cbind(u_acc, u_efi); colnames(flechas_giradas) <- c("Acceso", "Eficiencia")
+
+ang_mapa <- function(a, b) coseno_a_grados(sum(L2[a, ] * L2[b, ]) / sqrt(sum(L2[a, ]^2) * sum(L2[b, ]^2)))
+ang_real <- function(a, b) coseno_a_grados(R[a, b])
+haz_acc_max <- max(outer(v_acc, v_acc, Vectorize(ang_mapa)))
+parejas <- data.frame(a = c("COBERTURA_NETA", "COBERTURA_NETA", "APROBACIÓN", "APROBACIÓN", "DESERCIÓN", "POBLACIÓN_5_16"),
+                      b = c("COBERTURA_BRUTA", "APROBACIÓN", "REPROBACIÓN", "DESERCIÓN", "REPITENCIA", "COBERTURA_NETA"))
+tabla_angulos <- data.frame(
+  Pareja = paste(etiqueta_var(parejas$a), "y", tolower(etiqueta_var(parejas$b))),
+  `Ángulo en el mapa (°)` = mapply(ang_mapa, parejas$a, parejas$b),
+  `Correlación real` = mapply(r_, parejas$a, parejas$b),
+  `Ángulo que corresponde a la correlación (°)` = mapply(ang_real, parejas$a, parejas$b), check.names = FALSE)
+cor_lecturas <- data.frame(
+  Lectura = c("PC1", "PC2", "Acceso (sobre las flechas)", "Eficiencia (sobre las flechas)"),
+  `Cobertura neta` = sapply(list(P[, 1], P[, 2], A, E), cor, y = Xb[, "COBERTURA_NETA"]),
+  Aprobación = sapply(list(P[, 1], P[, 2], A, E), cor, y = Xb[, "APROBACIÓN"]),
+  Reprobación = sapply(list(P[, 1], P[, 2], A, E), cor, y = Xb[, "REPROBACIÓN"]),
+  Deserción = sapply(list(P[, 1], P[, 2], A, E), cor, y = Xb[, "DESERCIÓN"]),
+  Repitencia = sapply(list(P[, 1], P[, 2], A, E), cor, y = Xb[, "REPITENCIA"]), check.names = FALSE)
+guardar_tabla(tabla_angulos, "d8_angulos_biplot.csv")
+guardar_tabla(cor_lecturas, "d8_correlacion_de_cada_lectura.csv")
+```
+
+## El biplot: qué va con qué
+
+```{r ver-d8-biplot, echo = FALSE, fig.height = 7}
+g_biplot
+tabla(tabla_angulos, digits = 2, caption = "Ángulos entre flechas del biplot frente a la correlación real")
+tabla(cor_lecturas, digits = 2, caption = "Correlación de PC1, PC2 y la lectura sobre las flechas con los indicadores generales")
+```
+
+**Qué se ve.** El biplot de PC1 y PC2 muestra qué va con qué. Las 11 flechas de acceso van juntas (entre ellas hay a lo sumo `r cv("AnguloHaz")`°). La aprobación apunta hacia arriba a la derecha, y la reprobación y la deserción en contra. Entre las flechas de acceso y las de eficiencia hay `r cv("AnguloFlechas")`°: van cada una por su lado, como decía la correlación entre cobertura y aprobación (`r cv("RCobApr")`). La deserción y la repitencia son flechas cortas (el plano guarda `r cv("RecogeDes")` y `r cv("RecogeRep")` de cada 100 partes de ellas) y la población es casi un punto. Esas flechas cortas son la razón para decidir con seis componentes y no con este plano.
+
+## ¿Grupos o un continuo?
+
+```{r ver-d8-continuo, echo = FALSE}
+g_densidad
+tabla(continuo, digits = 2, caption = "Grupos (picos separados por un valle) y huecos en cada lectura")
+```
+
+**Qué se ve.** En acceso y en eficiencia hay una sola mancha: un solo pico, sin valles. Dentro del 98 % central, el mayor hueco entre dos municipios vecinos es de `r cv("HuecoAcc")` variaciones típicas en acceso y de `r cv("HuecoEfi")` en eficiencia. No hay ningún punto donde termine un grupo y empiece otro.
+
+## La decisión en el mapa
+
+```{r ver-d8-mapa, echo = FALSE, fig.height = 7}
+g_mapa
+tabla(perfil24, digits = 1, caption = "Municipios de 2024 y perfil medio de cada zona (seis componentes)")
+tabla(sensibilidad, caption = "Qué pasa si el cliente mueve el corte (variaciones típicas por debajo del promedio de 2024)")
+tabla(perfil_dos, digits = 1, caption = "Comparación: las zonas con dos componentes (lectura sobre las flechas del biplot)")
+```
+
+Como los grupos no vienen hechos, el Ministerio los define con dos cortes, uno por fondo, con el criterio de clase: quedar más de una variación típica por debajo del promedio de 2024.
+
+**Qué se ve.** En 2024 quedan `r cv("ZonaInfra")` municipios solo en cupos, `r cv("ZonaTut")` solo en tutorías, `r cv("ZonaDos")` en los dos fondos y `r cv("ZonaNinguno")` sin priorizar. La zona de cupos tiene cobertura neta de `r cv("CobInfra")` % y aprueba `r cv("AprInfra")` %; la de tutorías tiene cobertura de `r cv("CobTut")` % (los no priorizados, `r cv("CobNinguno")` %), aprueba `r cv("AprTut")` % y su deserción es de `r cv("DesTut")` %. La zona de tutorías es más grande que la de cupos porque tiene tres líneas: aprender (`r cv("LineaAprender")` municipios), permanecer (`r cv("LineaPermanecer")`) y no repetir (`r cv("LineaNoRepetir")`); un municipio puede estar en varias. `r cv("CoincideDos")` de cada 100 municipios quedan en la misma zona con dos y con seis componentes: los que cambian son, sobre todo, los que abandonan o repiten y que el plano de dos no veía.
+
+## ¿Los grupos que el cliente conoce se separan?
+
+```{r ver-d8-regiones, echo = FALSE}
+g_regiones
+tabla(reg24, digits = 2, caption = "Posición promedio de cada región en 2024")
+```
+
+**Qué se ve.** La Amazonía es la región con menos acceso y menos eficiencia promedio, pero `r cv("AmaEnAnd")` de cada 100 de sus municipios caen dentro de la zona donde está el 90 % de los municipios andinos. La región desplaza la nube, pero no la separa.
+
+**Qué le dice al cliente.** No hay tipos de municipio: pasan de forma gradual de situaciones difíciles a situaciones consolidadas. Cualquier grupo es una frontera que pone el Ministerio, y los municipios cerca del corte se parecen a los del otro lado. Por la misma razón, asignar por región sería injusto: dejaría por fuera a municipios andinos que necesitan el fondo y se lo daría a amazónicos que no.
+
+**Qué decidimos.** Dos cortes, uno por fondo, a una variación típica por debajo del promedio de 2024 en acceso y en eficiencia. El corte lo mueve el cliente según su presupuesto: a 0,5 entran `r cv("SensMedio")` municipios; a 1,5, `r cv("SensUnoMedio")`.
+
+```{r ver-ficha-8, echo = FALSE}
+ficha(8)
+```
+
+# Decisión 9. ¿Qué decide el cliente?
+
+```{r evolucion, eval = FALSE}
+# Los 14 años: el mismo resumen año por año y la evolución del promedio de cada lectura
+col_cong <- "Congruencia de las 6 componentes con los 14 años"
+por_anio <- lapply(anios, function(a) {
+  s <- base$AÑO == a; pa <- prcomp(Xb[s, ], scale. = TRUE); la <- pa$sdev^2
+  data.frame(AÑO = a, Registros = sum(s), Acceso = mean(Ak[s]) / sd(Ak), Eficiencia = mean(Ek[s]) / sd(Ek),
+             `Repitencia mediana (%)` = 100 * median(base$REPITENCIA[s]), `Cobertura neta mediana (%)` = 100 * median(base$COBERTURA_NETA[s]),
+             `Aprobación mediana (%)` = 100 * median(base$APROBACIÓN[s]), `Deserción mediana (%)` = 100 * median(base$DESERCIÓN[s]),
+             `Lo que guardan 6 componentes en el año (%)` = 100 * sum(la[1:k_sel]) / sum(la),
+             `Congruencia de las 6 componentes con los 14 años` = congr_plano(pa$rotation[, 1:k_sel], pca$rotation[, 1:k_sel]),
+             check.names = FALSE)
+})
+evolucion <- do.call(rbind, por_anio)
+verificar(nrow(evolucion) == 14 && all(evolucion[[col_cong]] >= 0 & evolucion[[col_cong]] <= 1), "Hay 14 años y las congruencias están entre 0 y 1")
+ev <- function(a, col) evolucion[[col]][evolucion$AÑO == a]
+cong24 <- ev("2024", col_cong)
+cong_min <- min(evolucion[[col_cong]]); anio_cong_min <- evolucion$AÑO[which.min(evolucion[[col_cong]])]
+rep19 <- ev("2019", "Repitencia mediana (%)"); rep20 <- ev("2020", "Repitencia mediana (%)"); rep24 <- ev("2024", "Repitencia mediana (%)")
+efi19 <- ev("2019", "Eficiencia"); efi20 <- ev("2020", "Eficiencia"); efi24 <- ev("2024", "Eficiencia")
+acc19 <- ev("2019", "Acceso"); acc24 <- ev("2024", "Acceso")
+cob11 <- ev("2011", "Cobertura neta mediana (%)"); cob24 <- ev("2024", "Cobertura neta mediana (%)")
+# Zonas de cada año (medidas contra el promedio de su año) y persistencia en 2020-2024
+zona_anio <- character(n_base)
+for (a in anios) {
+  s <- which(base$AÑO == a)
+  zona_anio[s] <- as.character(zona_de(zfun(Ak[s]), apply(apply(L6[s, ], 2, zfun), 1, min)))
+}
+verificar(all(zona_anio[en24] == as.character(zona24)), "Las zonas calculadas año por año coinciden con las de 2024")
+ultimos5 <- base$AÑO %in% as.character(2020:2024)
+veces_inf <- tapply(zona_anio[ultimos5] %in% c("Infraestructura", "Los dos fondos"), base$ID_MUNICIPIO[ultimos5], sum)
+veces_tut <- tapply(zona_anio[ultimos5] %in% c("Tutorías", "Los dos fondos"), base$ID_MUNICIPIO[ultimos5], sum)
+en_inf24 <- zona24 %in% c("Infraestructura", "Los dos fondos"); en_tut24 <- zona24 %in% c("Tutorías", "Los dos fondos")
+pers_inf <- sum(veces_inf[b24$ID_MUNICIPIO[en_inf24]] >= 3)
+pers_tut <- sum(veces_tut[b24$ID_MUNICIPIO[en_tut24]] >= 3)
+pers_dos <- sum(veces_inf[b24$ID_MUNICIPIO[zona24 == "Los dos fondos"]] >= 3 & veces_tut[b24$ID_MUNICIPIO[zona24 == "Los dos fondos"]] >= 3)
+verificar(pers_inf <= n_infra && pers_tut <= n_tut, "Los municipios persistentes no superan el tamaño de su zona")
+lista24$`Años en infraestructura (2020-2024)` <- as.vector(veces_inf[b24$ID_MUNICIPIO])
+lista24$`Años en tutorías (2020-2024)` <- as.vector(veces_tut[b24$ID_MUNICIPIO])
+lista24 <- lista24 %>% mutate(`Línea más baja (desv.)` = zE) %>% arrange(Zona, `Acceso (desv.)` + `Línea más baja (desv.)`)
+guardar_tabla(lista24, "d9_municipios_2024_por_zona.csv")
+
+# Sensibilidad: el salto de la repitencia desde 2020. Se rehace todo sin las 5 variables de repitencia
+lecturas_k <- function(Xm, kk = k_sel) {      # acceso y líneas de tutoría que se pueden armar con las columnas de Xm
+  pm <- prcomp(Xm, scale. = TRUE); v <- colnames(Xm); fm <- familia_de(v)
+  Zm <- pm$x[, 1:kk] %*% t(pm$rotation[, 1:kk]); colnames(Zm) <- v
+  Lm <- cbind(Aprender = (rowMeans(Zm[, fm == "Aprobación", drop = FALSE]) - rowMeans(Zm[, fm == "Reprobación", drop = FALSE])) / 2,
+              Permanecer = -rowMeans(Zm[, fm == "Deserción", drop = FALSE]))
+  list(A = rowMeans(Zm[, fm == "Acceso"]), L = Lm)
+}
+sr <- lecturas_k(Xb[, ind[fam != "Repitencia"]])
+zona_sr <- zona_de(z24(sr$A), apply(lineas24(sr$L), 1, min))
+coincide_sr <- 100 * mean(zona_sr == zona24)
+n_sr <- table(zona_sr)
+pca24 <- prcomp(Xb[en24, ], scale. = TRUE); plano24 <- 100 * sum(pca24$sdev[1:k_sel]^2) / 30
+guardar_tabla(evolucion, "d9_evolucion_por_anio.csv")
+```
+
+## En qué y para cuántos niños
+
+```{r ver-d9-tipos, echo = FALSE}
+g_tipos
+tabla(tipos, digits = 1, caption = "En qué invertir: municipios, niños y perfil de cada tipo de inversión en 2024")
+tabla(ninos, caption = "A cuántos niños de 5 a 16 años llega cada zona en 2024")
+tabla(head(deptos24, 10), digits = 1, caption = "Los 10 departamentos con más municipios en algún fondo (2024)")
+```
+
+**Qué se ve.** De los `r cv("FondoInfra")` municipios de cupos, `r cv("TipoAlta")` necesitan cupos sobre todo en secundaria y media y `r cv("TipoBaja")` en transición y primaria. De los `r cv("FondoTut")` de tutorías, `r cv("TipoPermanecer")` necesitan retener a los que abandonan, `r cv("TipoNoRepetir")` reforzar a los que repiten y `r cv("TipoAprender")` mejorar la aprobación. Los dos fondos llegan a `r cv("NinosInfra")` y `r cv("NinosTut")` niños de 5 a 16 años. Los departamentos con más municipios en algún fondo son `r cv("DeptosTop")`.
+
+## Los 14 años
+
+```{r ver-d9-evolucion, echo = FALSE}
+g_evol
+tabla(evolucion, digits = 2, caption = "El resumen año por año: promedio de cada lectura, medianas de los indicadores y parecido de las seis componentes de cada año con las de los 14 años")
+```
+
+**Qué se ve.** Las seis componentes de cada año se parecen a las de los 14 años: en 2024 la congruencia es `r cv("CongVeinticuatro")`, y la más baja es la de `r cv("AnioCongMinima")` (`r cv("CongMinima")`), un año que también se comporta raro en Mahalanobis. Un PCA solo con 2024 guarda `r cv("PlanoVeinticuatro")` de cada 100 partes con seis componentes. Lo que sí cambia es el promedio. La eficiencia cae desde 2020: pasa de `r cv("EfiDiecinueve")` variaciones típicas en 2019 a `r cv("EfiVeinte")` en 2020 y `r cv("EfiVeinticuatro")` en 2024, justo cuando la repitencia mediana salta de `r cv("RepDiecinueve")` % a `r cv("RepVeinte")` % y llega a `r cv("RepVeinticuatro")` %. La cobertura neta mediana pasa de `r cv("CobOnce")` % en 2011 a `r cv("CobVeinticuatro")` % en 2024.
+
+## Quién se repite y qué tan firme es la lista
+
+```{r ver-d9-persistencia, echo = FALSE}
+g_persist
+tabla(data.frame(
+  Prueba = c("Municipios en la misma zona si se quitan las 5 variables de repitencia (%)",
+             "Municipios en la misma zona con dos y con seis componentes (%)",
+             "Cupos si 2024 se mide contra el promedio de los 14 años", "Tutorías si 2024 se mide contra el promedio de los 14 años",
+             "Municipios de 2024 con cobertura neta mayor que 100 % (revisar la proyección de población)",
+             "Municipios con deserción mayor que 6,5 % que quedan fuera de la zona de tutorías"),
+  Resultado = c(cv("CoincideSinRep"), cv("CoincideDos"), cv("PanelInfra"), cv("PanelTut"), cv("CobCien"), cv("DesFueraTut"))),
+  caption = "Qué tan firme es la lista de 2024")
+tabla(lista24 %>% filter(Zona == "Los dos fondos"), digits = 1, caption = "Los municipios de 2024 que necesitan los dos fondos (la lista completa de cada zona está en outputs/sustentacion-corte-2/tables/d9_municipios_2024_por_zona.csv)")
+```
+
+**Qué se ve.** De los `r cv("FondoInfra")` municipios de cupos de 2024, `r cv("PersInfra")` estuvieron en esa zona 3 o más de los últimos 5 años (`r cv("PctPersInfra")` de cada 100); de los `r cv("FondoTut")` de tutorías, `r cv("PersTut")` (`r cv("PctPersTut")` de cada 100). Si se quitan las 5 variables de repitencia, `r cv("CoincideSinRep")` de cada 100 municipios quedan en la misma zona. Si 2024 se midiera contra el promedio de los 14 años, y no contra el de 2024, entrarían más municipios: `r cv("PanelInfra")` a cupos y `r cv("PanelTut")` a tutorías.
+
+**Qué le dice al cliente.** Ya sabe dónde invertir, en qué y a cuántos niños llega. El problema de acceso es estable: casi siempre son los mismos municipios. El de eficiencia cambia más de un año a otro. La lista de 2024 depende poco del salto de la repitencia, pero el nivel general de eficiencia sí: si el salto de 2020 es un cambio en cómo se registra la repitencia, medir contra los 14 años inflaría el fondo de tutorías.
+
+**Qué decidimos.** La recomendación al cliente:
+
+1. Abrir **dos convocatorias en 2024**: cupos para `r cv("FondoInfra")` municipios, sobre todo en secundaria y media (`r cv("TipoAlta")`), y tutorías para `r cv("FondoTut")`: `r cv("TipoPermanecer")` para retener, `r cv("TipoNoRepetir")` para no repetir y `r cv("TipoAprender")` para aprender.
+2. Empezar por los `r cv("ZonaDos")` que necesitan los dos fondos y, dentro de cada uno, por los que se repiten en su zona (`r cv("PersInfra")` y `r cv("PersTut")`).
+3. Validar antes de asignar los `r cv("ErroresVeinticuatro")` municipios de la lista de validación (decisión 2), los `r cv("CobCien")` con cobertura neta mayor que 100 % y los `r cv("DesFueraTut")` con deserción alta que quedan fuera de tutorías.
+
+**Lo que no se sabe todavía:** si la caída de la eficiencia desde 2020 es real o un cambio en el registro de la repitencia; cuánto presupuesto hay, que es lo que fija el corte; y si ampliar la cobertura mejora la eficiencia. El análisis dice que van por separado, no qué pasa si se cambia una.
+
+```{r ver-ficha-9, echo = FALSE}
+ficha(9)
+```
+
+# Respuesta a las dos preguntas
+
+**P1. ¿Puede resumir sus 30 indicadores en uno o dos números sin dejar por fuera a los municipios que más necesitan ayuda?** En uno no, y en dos tampoco del todo. Dos números guardan `r cv("PlanoDespues")` de cada 100 partes de la información y dejan por fuera de la línea de permanecer a `r cv("EscapanDesDos")` de los `r cv("GrupoDes")` municipios con deserción alta. Seis componentes guardan `r cv("PctK")` de cada 100 partes y no dejan por fuera a ninguno (`r cv("EscapanDesSeis")`). Con ellas el cliente lee cada municipio en cuatro cifras: acceso, aprender, permanecer y no repetir.
+
+**P2. ¿Hay en sus indicadores dos dimensiones distintas, acceso y permanencia, que justifiquen tener dos fondos separados en vez de uno?** Sí. Las flechas de acceso y las de eficiencia forman `r cv("AnguloFlechas")`° en el biplot, la cobertura neta y la aprobación tienen una correlación de `r cv("RCobApr")`, y las dos primeras componentes guardan casi lo mismo (`r cv("PCUno")` y `r cv("PCDos")` de cada 100). Son dos direcciones en las que los indicadores se mueven juntos: un municipio puede estar bien en una y mal en la otra. En 2024, `r cv("ZonaInfra")` municipios necesitan solo cupos, `r cv("ZonaTut")` solo tutorías y `r cv("ZonaDos")` los dos.
+
+# Qué no dice el PCA
+
+* **No dice que haya tipos de municipio.** Las zonas las definimos con cortes; los municipios forman un continuo.
+* **No es una causa.** Que el acceso y la eficiencia sean componentes distintas dice que esos indicadores se mueven juntos, no que algo detrás los produzca. Tampoco dice qué pasaría con la eficiencia si se amplía la cobertura.
+* **No reemplaza a los indicadores.** Las seis componentes guardan `r cv("EduK")` de cada 100 partes de cada indicador educativo, no todo; la población se usa directa para contar niños.
+* **Los nombres son nuestros.** Otro analista podría nombrar distinto las componentes; hay que discutirlos con el cliente.
+* **Las filas no son independientes.** Un municipio aparece hasta 14 veces; por eso la decisión se cuenta en municipios de 2024.
+* **La regla del grupo de interés no está calibrada.** Los cortes de 6,5 % de deserción y 60 % de cobertura son una regla del cliente para evaluar el resumen, no un criterio validado.
+
+# Anexo A. Qué corregimos frente a lo que había
+
+```{r anexo-correcciones}
+# Lo que decían las entregas anteriores (se lee de sus tablas, sin rehacerlas)
+leer_si <- function(ruta) if (file.exists(ruta)) read.csv(ruta, check.names = FALSE, stringsAsFactors = FALSE) else NULL
+v9 <- leer_si(file.path(project_root, "outputs", "avance-corte-2", "pca_varianza.csv"))
+z2 <- leer_si(file.path(project_root, "outputs", "entrega-corte-2", "pca", "zonas_mapa.csv"))
+p6 <- prcomp(X0[, c("POBLACIÓN_5_16", "COBERTURA_NETA", "COBERTURA_NETA_MEDIA", "DESERCIÓN", "APROBACIÓN", "REPITENCIA")], scale. = TRUE)
+pct6 <- 100 * p6$sdev^2 / sum(p6$sdev^2)
+equivalencias <- data.frame(
+  Versión = c("Talleres de componentes principales I y II y presentación final", "Taller del 31 de octubre", "Informe del corte 2", "Esta entrega"),
+  Variables = c("6", "9", "30", "30"),
+  Registros = c(fi(n0), if (!is.null(v9)) "15.294" else "—", fi(n0), fi(n_base)),
+  `PC1 (de cada 100)` = c(f1(pct6[1]), if (!is.null(v9)) f1(v9$Pct[1]) else "—", f1(pct0[1]), cv("PCUno")),
+  `PC1 + PC2` = c(f1(sum(pct6[1:2])), if (!is.null(v9)) f1(v9$Acumulado[2]) else "—", f1(sum(pct0[1:2])), cv("PlanoDespues")),
+  `Nombre de PC1` = c("Funcionamiento general", "Desempeño general", "Acceso", "Acceso"),
+  `Nombre de PC2` = c("Acceso frente a permanencia", "Rendimiento frente a acceso", "Eficiencia interna", "Eficiencia interna"),
+  check.names = FALSE)
+tabla(equivalencias, caption = "Las versiones del PCA que existían y la que se sustenta: si el docente pregunta por los talleres")
+correcciones <- data.frame(
+  `#` = 1:13,
+  `Lo que había` = c(
+    "Tres versiones del PCA (6, 9 y 30 variables) con cifras y nombres distintos",
+    "En el corte 2, el número de componentes salía de una regla (7, para llegar a 80 de cada 100)",
+    "Mahalanobis marcaba 1.190 registros y todos se conservaban, sin decidir nada",
+    "Registros con un nivel sin estudiantes leídos como 0 % de aprobación y Papunaua con todo en cero",
+    "Zonas del mapa contadas en registros municipio-año: un municipio contaba hasta 14 veces",
+    "Corte sobre el eje de PC2, que resta cobertura",
+    "Frases como «¿capacidades latentes?» y «autovalor 1 (Kaiser)» sin traducir",
+    "El análisis factorial dentro del informe del corte 2 y de la presentación integrada",
+    "Presentaciones .pptx de más de 10 láminas que recorren pasos técnicos",
+    "One-hot siempre con el año; no existían «solo departamentos» ni «solo municipios»",
+    "El informe del corte 2 pesa más de 30 MB y reescribe educacion_limpio.csv al tejerse",
+    "Versión 1 de esta entrega: dos componentes (49,7 de cada 100) y el mapa leído sobre las flechas",
+    "Versión 1 de esta entrega: láminas con una ficha de cuatro campos por decisión"),
+  `Por qué importa` = c(
+    "Si dos integrantes dan cifras distintas, se contradicen y la nota se calcula con (5·G + 15·I)/20",
+    "La rúbrica pide decidir cuántas por la necesidad del cliente, no por una regla",
+    "El criterio 2 de la rúbrica queda al 50 %: calcular la distancia sin decidir con ella",
+    "El resumen los trataba como municipios donde nadie aprueba y los empujaba a tutorías",
+    "El cliente financia municipios, no registros",
+    "Mandaba a tutorías municipios con cobertura de 100 %",
+    "Descuentos de −0,3 (causa o capacidad) y −0,2 (autovalor sin significado)",
+    "No entra en esta sustentación (va el 5 de diciembre)",
+    "La sustentación exige máximo 10 láminas: el cliente y las 9 decisiones",
+    "Lo pidió el equipo para justificar la geografía",
+    "El .html debe abrir solo en Moodle",
+    paste0("Dos componentes guardan apenas ", cv("RecogeDes"), " de cada 100 partes de la deserción: se escapaban ", cv("EscapanDesDos"), " de ", cv("GrupoDes"), " municipios que abandonan"),
+    "La presentación es para un gerente: debe contar una historia, no llenar una plantilla"),
+  `Qué hicimos` = c(
+    "Una sola versión: los 30 indicadores; la tabla de equivalencias de arriba responde por las otras",
+    paste0("Seis componentes (", cv("PctK"), " de cada 100), escogidas porque miden bien las dos lecturas del cliente; dos y siete quedan como la otra opción"),
+    paste0("Regla de error: ", cv("Errores"), " se corrigen (salen y pasan a validación) y ", cv("Estudiados"), " se estudian y se quedan"),
+    paste0("Salen del cálculo; el plano pasa de ", cv("PlanoAntes"), " a ", cv("PlanoDespues"), " de cada 100"),
+    paste0("La decisión se cuenta en los ", cv("Evaluables"), " municipios de 2024"),
+    paste0("La decisión se toma con dos lecturas armadas con las seis componentes, no sobre un eje: la zona de tutorías tiene cobertura de ", cv("CobTut"), " % (sobre el eje de PC2 era ", cv("CobTutEjes"), " %)"),
+    "Glosario en el guion y revisión automática de las láminas",
+    "Esta entrega no lo incluye",
+    "Láminas en Beamer: 10, con una ficha por decisión",
+    "Las cuatro variantes pedidas, sin el año (decisión 1)",
+    "Este .Rmd no escribe en data/raw; figuras a 110 ppp",
+    paste0("Versión 2: seis componentes y dos lecturas (acceso y eficiencia) armadas con ellas; ahora se escapan ", cv("EscapanDesSeis"), " de ", cv("GrupoDes")),
+    "Versión 2: láminas con un titular por mensaje, un gráfico y dos o tres frases; la tabla de decisiones sigue en el .Rmd y el guion dice los cuatro elementos"),
+  check.names = FALSE)
+if (!is.null(z2)) correcciones$`Qué hicimos`[5] <- paste0(correcciones$`Qué hicimos`[5], " (en el corte 2 eran ", fi(z2$Registros[1]), ", ", fi(z2$Registros[2]), " y ",
+                                                          fi(z2$Registros[3]), " registros; la zona de tutorías tenía cobertura de ", f1(z2$Cobertura_neta[2]), " %)")
+tabla(correcciones, caption = "La evaluación de lo que se llevaba y lo que se corrigió en esta entrega")
+guardar_tabla(correcciones, "anexo_correcciones.csv")
+guardar_tabla(equivalencias, "anexo_equivalencias_pca.csv")
+```
+
+# Anexo B. Verificaciones
+
+Cada verificación detiene el tejido si falla: si este informe existe, todas se cumplieron.
+
+```{r anexo-verificaciones, echo = FALSE}
+tabla(verificaciones, caption = paste0(nrow(verificaciones), " verificaciones del análisis"))
+```
+
+# Anexo C. Las cifras de las láminas
+
+Las láminas leen estas cifras de `presentacion/sustentacion-corte-2/cifras.tex`; el guion y el informe completo las leen de `outputs/sustentacion-corte-2/tables/cifras.csv`.
+
+```{r anexo-cifras, echo = FALSE}
+tabla(cifras %>% transmute(Clave = clave, Valor = valor, `Qué es` = descripcion), caption = "Cifras que usan las láminas y el guion")
+```
+
+# Anexo D. El código de las figuras y las cifras
+
+```{r figuras, eval = FALSE}
+# Figuras del informe (PNG) y de las láminas (PDF al tamaño de la lámina)
+etq_fam <- setNames(paste0(c("Matrícula y cobertura", "Aprobación", "Reprobación", "Deserción", "Repitencia", "Población"),
+                           " (", as.vector(table(factor(fam, levels = orden_fam))), ")"), orden_fam)
+lab_log <- function(x) ifelse(x < 1, sub("0+$", "", f1(x, 3)), fi(x))
+
+# Decisión 1: one-hot
+oh_larga <- onehot_tab %>%
+  mutate(Etiqueta = paste0(Variante, " (", fi(Columnas), " col.)")) %>%
+  transmute(Etiqueta = factor(Etiqueta, levels = rev(Etiqueta)),
+            `Lo que guarda PC1 (de cada 100)` = PC1, `El mapa de los 30 que se conserva (R², de cada 100)` = R2_PC1) %>%
+  pivot_longer(-Etiqueta, names_to = "Medida", values_to = "Valor") %>%
+  mutate(Medida = factor(Medida, levels = c("Lo que guarda PC1 (de cada 100)", "El mapa de los 30 que se conserva (R², de cada 100)")))
+col_oh <- c(`Lo que guarda PC1 (de cada 100)` = pal[["naranja"]], `El mapa de los 30 que se conserva (R², de cada 100)` = pal[["azul"]])
+g_onehot <- ggplot(oh_larga, aes(Valor, Etiqueta, fill = Medida)) +
+  geom_col(position = position_dodge(width = 0.78, reverse = TRUE), width = 0.72) +
+  geom_text(aes(label = f1(Valor, 1)), position = position_dodge(width = 0.78, reverse = TRUE), hjust = -0.15, size = 3.3) +
+  scale_fill_manual(values = col_oh, name = NULL) + scale_x_continuous(limits = c(0, 112), breaks = seq(0, 100, 25)) +
+  guides(fill = guide_legend(nrow = 2)) + tema +
+  labs(title = "Agregar categorías en one-hot diluye el resumen y no cambia el mapa",
+       subtitle = paste0(fi(n_base), " registros. El R² dice cuánto del PC1 de los 30 indicadores recuperan PC1 y PC2 de cada variante"),
+       x = "De cada 100", y = NULL)
+l_d1 <- ggplot(oh_larga, aes(Valor, Etiqueta, fill = Medida)) +
+  geom_col(position = position_dodge(width = 0.8, reverse = TRUE), width = 0.74) +
+  geom_text(aes(label = f1(Valor, 1)), position = position_dodge(width = 0.8, reverse = TRUE), hjust = -0.12, size = 2.1) +
+  scale_fill_manual(values = c(pal[["naranja"]], pal[["azul"]]), labels = c("Lo que guarda PC1", "Lo que se conserva del mapa de los 30 (R²)"), name = NULL) +
+  scale_x_continuous(limits = c(0, 118), breaks = seq(0, 100, 25)) + guides(fill = guide_legend(nrow = 2)) +
+  tema_lamina + theme(panel.grid.major.y = element_blank()) + labs(x = "De cada 100 partes", y = NULL)
+
+# Decisión 2: limpieza, Mahalanobis y los más lejanos
+g_limpieza <- ggplot(quitados_anio, aes(AÑO, Quitados)) + geom_col(fill = pal[["azul"]], width = 0.7) +
+  geom_text(aes(label = paste0(fi(Quitados), "\n", f1(Pct, 0), " %")), vjust = -0.2, size = 3, lineheight = 0.9) +
+  scale_y_continuous(expand = expansion(mult = c(0, 0.22))) + tema +
+  labs(title = "Registros que quitó la limpieza del corte 1 por tener algún dato faltante",
+       subtitle = paste0(fi(n_quitados), " de ", fi(n_municipal), " registros municipales (", f1(100 * n_quitados / n_municipal), " %); ",
+                         fi(n_quit_1115), " son de 2011-2015"), x = NULL, y = "Registros quitados")
+qq_df <- data.frame(Teorico = qchisq(ppoints(n0), gl), Observado = sort(D2),
+                    Tipo = ifelse(error[order(D2)], "Error de registro", ifelse(marcado[order(D2)], "Marcado, caso real", "No marcado")))
+g_qq <- ggplot(qq_df, aes(Teorico, Observado, color = Tipo)) +
+  geom_abline(slope = 1, intercept = 0, linetype = "dashed", color = pal[["gris"]]) +
+  geom_hline(yintercept = umbral, linetype = "dotted", color = pal[["rojo"]]) +
+  geom_point(size = 0.9, alpha = 0.7) + scale_y_log10(labels = lab_log) +
+  scale_color_manual(values = c(`Error de registro` = pal[["naranja"]], `Marcado, caso real` = pal[["azul"]], `No marcado` = "#bdbcb6"), name = NULL) +
+  tema + labs(title = "Las distancias no siguen la chi-cuadrado: la mayoría está más cerca y unos pocos muchísimo más lejos",
+              subtitle = paste0("Gráfico Q-Q contra la chi-cuadrado con ", gl, " grados de libertad. Línea punteada: umbral del 99 % (",
+                                f1(umbral, 2), "). Eje vertical en escala logarítmica"),
+              x = "Distancia esperada si los datos fueran normales", y = "Distancia observada")
+lej <- lejanos_mun %>% mutate(Etiqueta = factor(paste0(Municipio, " ", Años), levels = rev(paste0(Municipio, " ", Años))),
+                              Decisión = factor(Decisión, levels = c("Error: se corrige", "Caso real: se estudia")))
+col_dec <- c(`Error: se corrige` = pal[["naranja"]], `Caso real: se estudia` = pal[["azul"]])
+g_lejanos <- ggplot(lej, aes(D2, Etiqueta, fill = Decisión)) + geom_col(width = 0.72) +
+  geom_text(aes(label = Motivo), hjust = -0.04, size = 3.2) +
+  scale_fill_manual(values = col_dec, name = NULL) + scale_x_continuous(limits = c(0, max(lej$D2) * 1.75), labels = fi) + tema +
+  labs(title = "Los municipios más lejanos de todos a la vez: casi todos son errores de registro",
+       subtitle = "Distancia de Mahalanobis más alta de cada municipio. El umbral del 99 % es 50,9: todos están muy por encima",
+       x = "Distancia de Mahalanobis", y = NULL)
+l_d2 <- ggplot(lej, aes(D2 / 1000, Etiqueta, fill = Decisión)) + geom_col(width = 0.72) +
+  geom_text(aes(label = Motivo), hjust = -0.04, size = 2.05) +
+  scale_fill_manual(values = col_dec, name = NULL) +
+  scale_x_continuous(limits = c(0, max(lej$D2) * 1.95 / 1000), breaks = 0:3) +
+  tema_lamina + theme(panel.grid.major.y = element_blank()) + labs(x = "Distancia de Mahalanobis (miles)", y = NULL)
+
+# Decisión 3: desviaciones
+desv_plot <- desv %>% mutate(Fam = factor(etq_fam[Familia], levels = rev(etq_fam)))
+g_desv <- ggplot(desv_plot, aes(Desviacion, Fam, color = Familia)) +
+  geom_point(size = 2.8, alpha = 0.85, position = position_jitter(height = 0.13, width = 0, seed = 3)) +
+  annotate("label", x = sd_pob, y = etq_fam[["Población"]], label = paste0(fi(sd_pob), " niños"), vjust = -0.6, size = 3.2, label.size = 0) +
+  scale_x_log10(breaks = c(0.001, 0.01, 0.1, 1, 10, 100, 1000, 10000, 100000), labels = lab_log) +
+  scale_color_manual(values = col_fam, guide = "none") + tema +
+  labs(title = "La población varía en decenas de miles; las tasas, en centésimas",
+       subtitle = "Desviación estándar de cada indicador en su escala original (escala logarítmica)", x = "Desviación estándar", y = NULL)
+etq_fam_corto <- setNames(paste0(c("Acceso", "Aprobación", "Reprobación", "Deserción", "Repitencia", "Población"),
+                                 " (", as.vector(table(factor(fam, levels = orden_fam))), ")"), orden_fam)
+desv_plot$Corto <- factor(etq_fam_corto[desv_plot$Familia], levels = rev(etq_fam_corto))
+l_d3 <- ggplot(desv_plot, aes(Desviacion, Corto, color = Familia)) +
+  geom_point(size = 1.6, alpha = 0.85, position = position_jitter(height = 0.12, width = 0, seed = 3)) +
+  annotate("text", x = sd_pob, y = etq_fam_corto[["Población"]], label = paste0(fi(sd_pob), " niños"), hjust = 1.12, size = 2.2) +
+  annotate("text", x = 0.6, y = etq_fam_corto[["Deserción"]], label = paste0("las 29 tasas:\nde ", f1(sd_tasas[1], 3), " a ", f1(sd_tasas[2], 2)),
+           hjust = 0, size = 2.1, color = pal[["gris"]], lineheight = 0.9) +
+  scale_x_log10(limits = c(0.008, 1.5e5), breaks = c(0.01, 1, 100, 10000), labels = lab_log) + scale_color_manual(values = col_fam, guide = "none") +
+  tema_lamina + labs(x = "Desviación estándar (escala logarítmica)", y = NULL)
+
+# Decisión 4: correlaciones de los indicadores generales
+cor8 <- as.data.frame(as.table(R[generales, generales])) %>%
+  mutate(Var1 = factor(et_gen[as.character(Var1)], levels = et_gen), Var2 = factor(et_gen[as.character(Var2)], levels = rev(et_gen)))
+g_cor8 <- ggplot(cor8, aes(Var1, Var2, fill = Freq)) + geom_tile(color = "white") + geom_text(aes(label = f1(Freq, 2)), size = 3.2) +
+  scale_fill_gradient2(low = pal[["naranja"]], mid = "#f7f6f2", high = pal[["azul"]], limits = c(-1, 1), name = "r") + tema +
+  theme(axis.text.x = element_text(angle = 30, hjust = 1), panel.grid = element_blank()) +
+  labs(title = "Qué se repite y qué va solo entre los ocho indicadores generales",
+       subtitle = "Azul: suben juntos · naranja: uno sube cuando el otro baja · blanco: van cada uno por su lado", x = NULL, y = NULL)
+l_d4 <- ggplot(cor8, aes(Var1, Var2, fill = Freq)) + geom_tile(color = "white", linewidth = 0.3) +
+  geom_text(aes(label = f1(ifelse(abs(Freq) < 0.005, 0, Freq), 2)), size = 1.85) +
+  scale_fill_gradient2(low = pal[["naranja"]], mid = "#f7f6f2", high = pal[["azul"]], limits = c(-1, 1), guide = "none") +
+  tema_lamina + theme(axis.text.x = element_text(angle = 35, hjust = 1), panel.grid = element_blank()) + labs(x = NULL, y = NULL)
+g_rep <- ggplot(repeticion, aes(Max_r, reorder(Etiqueta, Max_r), fill = Familia)) + geom_col(width = 0.72) +
+  geom_vline(xintercept = c(0.7, 0.9), linetype = "dashed", color = pal[["gris"]]) +
+  geom_text(aes(label = f1(Max_r, 2)), hjust = -0.15, size = 2.8) + scale_fill_manual(values = col_fam, name = NULL) +
+  scale_x_continuous(limits = c(0, 1.08)) + tema +
+  labs(title = "¿Cuánto se repite cada indicador?", subtitle = "Su correlación más alta (en valor absoluto) con algún otro. Líneas: 0,70 y 0,90",
+       x = "Correlación más alta con otro indicador", y = NULL)
+
+# Decisión 5: lo que guarda cada componente y lo acumulado
+scree <- head(varianza, 10) %>% mutate(Componente = factor(Componente, levels = Componente), Se_queda = row_number() <= k_sel)
+scree_base <- function(datos, tam_t, tam_p, txt_banda) ggplot(datos, aes(Componente)) +
+  geom_blank(aes(y = Pct)) +
+  annotate("rect", xmin = 0.4, xmax = nrow(datos) + 0.6, ymin = 70, ymax = 80, fill = pal[["naranja"]], alpha = 0.13) +
+  annotate("text", x = nrow(datos) + 0.55, y = 66, label = txt_banda, hjust = 1, size = tam_t, color = pal[["naranja"]]) +
+  geom_col(aes(y = Pct, fill = Se_queda), width = 0.68) +
+  geom_text(data = filter(datos, Pct < 8), aes(y = Pct, label = f1(Pct, 1)), vjust = -0.35, size = tam_t) +
+  geom_text(data = filter(datos, Pct >= 8), aes(y = Pct / 2, label = f1(Pct, 1)), color = "white", fontface = "bold", size = tam_t) +
+  geom_line(aes(y = Acumulado, group = 1), color = pal[["tinta"]], linewidth = 0.45) +
+  geom_point(aes(y = Acumulado, color = Se_queda), size = tam_p) +
+  geom_text(data = datos[-1, ], aes(y = Acumulado, label = f1(Acumulado, 0)), vjust = -0.9, size = tam_t) +
+  scale_fill_manual(values = c(`TRUE` = pal[["azul"]], `FALSE` = pal[["suave"]]), guide = "none") +
+  scale_color_manual(values = c(`TRUE` = pal[["azul"]], `FALSE` = pal[["gris"]]), guide = "none") +
+  scale_y_continuous(limits = c(0, 100), breaks = seq(0, 100, 20), expand = c(0, 0))
+g_scree <- scree_base(scree, 3, 2.2, "la franja de 70 a 80 de cada 100") + tema +
+  labs(title = paste0("Seis componentes guardan ", f1(pct_k), " de cada 100 partes; dos guardaban ", f1(pct_plano)),
+       subtitle = "Barras: lo que guarda cada componente. Línea: lo acumulado. En azul, las seis que se quedan (todas valen más que un indicador solo)",
+       x = NULL, y = "De cada 100 partes")
+l_d5 <- scree_base(head(scree, 8), 2, 1.3, "70 a 80 de cada 100") + tema_lamina + theme(panel.grid.major.x = element_blank()) +
+  labs(x = NULL, y = "De cada 100 partes")
+
+# Decisión 6: los pesos
+nombre_pc <- c(PC1 = paste0("PC1 · Acceso (", f1(pct[1]), ")"), PC2 = paste0("PC2 · Eficiencia interna (", f1(pct[2]), ")"))
+pesos_larga <- data.frame(Etiqueta = etiqueta_var(ind), Familia = fam, PC1 = W[, 1], PC2 = W[, 2]) %>%
+  pivot_longer(c(PC1, PC2), names_to = "Componente", values_to = "Peso") %>%
+  mutate(Componente = factor(nombre_pc[Componente], levels = nombre_pc), Fam = factor(etq_fam[Familia], levels = rev(etq_fam)))
+g_pesos <- ggplot(pesos_larga, aes(Peso, Fam, color = Familia)) + geom_vline(xintercept = 0, color = pal[["gris"]]) +
+  geom_point(size = 2.6, alpha = 0.85, position = position_jitter(height = 0.14, width = 0, seed = 7)) +
+  facet_wrap(~ Componente) + scale_color_manual(values = col_fam, guide = "none") + tema +
+  labs(title = "Las dos primeras dicen dónde: PC1 sube con el acceso y PC2 con la aprobación",
+       subtitle = "Cada punto es un indicador. Peso positivo: la componente sube cuando el indicador sube", x = "Peso en la componente", y = NULL)
+top6 <- do.call(rbind, lapply(1:k_sel, function(j) {
+  o <- order(-abs(W[, j]))[1:6]
+  data.frame(Componente = paste0("PC", j, " · ", nombres_pc[j]), Indicador = etiqueta_var(ind[o]), Familia = fam[o], Peso = W[o, j], orden = 1:6)
+})) %>% mutate(Componente = factor(Componente, levels = unique(Componente)), Indicador = reorder(paste(Indicador, Componente), -orden))
+g_pesos6 <- ggplot(top6, aes(Peso, Indicador, fill = Familia)) + geom_col(width = 0.7) + geom_vline(xintercept = 0, color = pal[["gris"]]) +
+  facet_wrap(~ Componente, scales = "free_y", ncol = 2) + scale_y_discrete(labels = function(x) sub(" PC[0-9].*$", "", x)) +
+  scale_fill_manual(values = col_fam, name = NULL) + tema +
+  labs(title = "Los pesos que dan nombre a cada una de las seis componentes",
+       subtitle = "Los seis indicadores que más pesan en cada componente", x = "Peso", y = NULL)
+
+# Decisión 7: los que se escapan con uno, dos y seis números, y cuántas componentes hacen falta
+niv_num <- c("Un número (PC1)", "Dos números (PC1 y PC2)", "Seis componentes")
+perd_larga <- perdida %>% mutate(Etiqueta = paste0(Línea, ": ", tolower(substr(Grupo, 1, 1)), substring(Grupo, 2), "\n(", Municipios, " municipios)"),
+                                 Etiqueta = factor(Etiqueta, levels = rev(Etiqueta))) %>%
+  select(Etiqueta, Uno, Dos, Seis) %>% pivot_longer(-Etiqueta, names_to = "Con", values_to = "Escapan") %>%
+  mutate(Con = factor(c(Uno = niv_num[1], Dos = niv_num[2], Seis = niv_num[3])[Con], levels = niv_num))
+col_num <- setNames(c(pal[["naranja"]], pal[["suave"]], pal[["azul"]]), niv_num)
+g_perdida <- ggplot(perd_larga, aes(Escapan, Etiqueta, fill = Con)) + geom_col(position = position_dodge(width = 0.8, reverse = TRUE), width = 0.74) +
+  geom_text(aes(label = Escapan), position = position_dodge(width = 0.8, reverse = TRUE), hjust = -0.25, size = 3.3) +
+  scale_fill_manual(values = col_num, name = NULL) + scale_x_continuous(expand = expansion(mult = c(0, 0.15))) + tema +
+  labs(title = "En 2024, con seis componentes no se escapa ninguno de los que abandonan",
+       subtitle = "Municipios de cada grupo que quedan fuera de la línea de su fondo (corte a una variación típica por debajo del promedio de 2024)",
+       x = "Municipios de 2024 que se escapan", y = NULL)
+grupo_corto <- c("Cobertura neta de 60 % o menos" = "Cupos:\ncobertura ≤ 60 %", "Deserción mayor que 6,5 %" = "Permanecer:\ndeserción > 6,5 %",
+                 "El 10 % con menor aprobación" = "Aprender: el 10 %\ncon menor aprobación", "El 10 % con más repitencia" = "No repetir: el 10 %\ncon más repitencia")
+perd_lamina <- perdida %>% mutate(Etiqueta = paste0(grupo_corto[Grupo], " (", Municipios, ")"), Etiqueta = factor(Etiqueta, levels = rev(Etiqueta))) %>%
+  select(Etiqueta, Uno, Dos, Seis) %>% pivot_longer(-Etiqueta, names_to = "Con", values_to = "Escapan") %>%
+  mutate(Con = factor(c(Uno = "1 número", Dos = "2 números", Seis = "6 números")[Con], levels = c("1 número", "2 números", "6 números")))
+l_d7 <- ggplot(perd_lamina, aes(Escapan, Etiqueta, fill = Con)) + geom_col(position = position_dodge(width = 0.82, reverse = TRUE), width = 0.76) +
+  geom_text(aes(label = Escapan), position = position_dodge(width = 0.82, reverse = TRUE), hjust = -0.25, size = 2.1) +
+  scale_fill_manual(values = c(`1 número` = pal[["naranja"]], `2 números` = pal[["suave"]], `6 números` = pal[["azul"]]), name = NULL) +
+  scale_x_continuous(expand = expansion(mult = c(0, 0.16))) + guides(fill = guide_legend(nrow = 1)) +
+  tema_lamina + theme(panel.grid.major.y = element_blank()) + labs(x = "Municipios que quedan fuera (2024)", y = NULL)
+curva_larga <- curva_k %>% select(Componentes, `Acceso medido (R², %)`, `Aprender medido (R², %)`, `Permanecer medido (R², %)`, `No repetir medido (R², %)`) %>%
+  pivot_longer(-Componentes, names_to = "Medida", values_to = "Valor")
+g_curva <- ggplot(curva_larga, aes(Componentes, Valor, color = Medida)) + geom_vline(xintercept = k_sel, linetype = "dashed", color = pal[["gris"]]) +
+  geom_line(linewidth = 0.9) + geom_point(size = 2) + scale_x_continuous(breaks = 1:10) +
+  scale_color_manual(values = c(pal[["azul"]], pal[["naranja"]], pal[["rojo"]], pal[["morado"]]), name = NULL) +
+  guides(color = guide_legend(nrow = 2)) + tema +
+  labs(title = "Con seis componentes, las cuatro lecturas del cliente quedan bien medidas",
+       subtitle = "Cuánto de cada lectura recupera el resumen (R² frente a la misma lectura con los 30 indicadores sin resumir), según cuántas componentes se usen",
+       x = "Componentes que se conservan", y = "De cada 100")
+
+# Decisión 8: el biplot (qué va con qué) y el mapa de decisión de 2024
+fl <- data.frame(Variable = ind, Etiqueta = etiqueta_var(ind), Familia = fam, x = L2[, 1], y = L2[, 2])
+esc <- 7.5
+et_flecha <- c(COBERTURA_NETA = "Acceso (11 flechas)", APROBACIÓN = "Aprobación", REPROBACIÓN = "Reprobación", DESERCIÓN = "Deserción",
+               REPITENCIA = "Repitencia", POBLACIÓN_5_16 = "Población")
+g_biplot <- ggplot() +
+  geom_point(data = data.frame(PC1 = P[en24, 1], PC2 = P[en24, 2]), aes(PC1, PC2), color = "gray55", alpha = 0.35, size = 0.8) +
+  geom_segment(data = fl, aes(x = 0, y = 0, xend = esc * x, yend = esc * y, color = Familia), arrow = arrow(length = unit(0.16, "cm")), linewidth = 0.55) +
+  geom_label(data = filter(fl, Variable %in% names(et_flecha)), aes(esc * x * 1.08, esc * y * 1.08, label = et_flecha[Variable], color = Familia),
+             size = 3, label.size = 0, fill = "#ffffffd0", show.legend = FALSE) +
+  scale_color_manual(values = col_fam, name = NULL) + coord_equal() + tema +
+  labs(title = paste0("Biplot de 2024: las flechas de acceso van juntas y forman ", f1(ang_entre, 0), "° con las de eficiencia"),
+       subtitle = paste0(fi(n24), " municipios (puntos) y 30 indicadores (flechas). La deserción y la repitencia son flechas cortas: el plano guarda ",
+                         f1(recoge_des, 0), " y ", f1(recoge_rpt, 0), " de cada 100 partes de ellas"),
+       x = paste0("PC1 · Acceso (", f1(pct[1]), " de cada 100)"), y = paste0("PC2 · Eficiencia interna (", f1(pct[2]), " de cada 100)"))
+l_d8a <- ggplot() +
+  geom_point(data = data.frame(PC1 = P[en24, 1], PC2 = P[en24, 2]), aes(PC1, PC2), color = "gray75", alpha = 0.35, size = 0.25) +
+  geom_segment(data = fl, aes(x = 0, y = 0, xend = esc * x, yend = esc * y, color = Familia), arrow = arrow(length = unit(0.08, "cm")), linewidth = 0.35) +
+  (if (usa_repel) ggrepel::geom_label_repel(data = filter(fl, Variable %in% names(et_flecha)), aes(esc * x, esc * y, label = et_flecha[Variable], color = Familia),
+                                             size = 1.9, label.size = 0, fill = "#ffffffdd", label.padding = unit(0.07, "lines"), min.segment.length = 0.3,
+                                             segment.size = 0.2, box.padding = 0.2, seed = 4, show.legend = FALSE)
+   else geom_label(data = filter(fl, Variable %in% names(et_flecha)), aes(esc * x * 1.1, esc * y * 1.1, label = et_flecha[Variable], color = Familia),
+                   size = 1.9, label.size = 0, fill = "#ffffffdd", show.legend = FALSE)) +
+  scale_color_manual(values = col_fam, guide = "none") + coord_equal() + tema_lamina +
+  labs(x = paste0("PC1 · Acceso (", f1(pct[1]), ")"), y = paste0("PC2 · Eficiencia (", f1(pct[2]), ")"))
+mapa24 <- data.frame(Acceso = zA, Eficiencia = zE, Zona = zona24)
+etiquetas_zona <- data.frame(x = c(min(zA) * 0.6, 0.6 * max(zA), min(zA) * 0.6, 0.6 * max(zA)),
+                             y = c(0.85 * max(zE), min(zE) * 0.88, min(zE) * 0.88, 0.85 * max(zE)),
+                             Zona = niveles_zona, n = as.vector(nz[niveles_zona])) %>%
+  mutate(txt = paste0(c(Infraestructura = "Solo cupos", Tutorías = "Solo tutorías", `Los dos fondos` = "Los dos fondos", Ninguno = "Ninguno")[Zona], ": ", n))
+mapa_base <- function(tam_p, tam_t) ggplot(mapa24, aes(Acceso, Eficiencia)) +
+  geom_vline(xintercept = -1, linetype = "dashed", color = pal[["tinta"]], linewidth = 0.3) +
+  geom_hline(yintercept = -1, linetype = "dashed", color = pal[["tinta"]], linewidth = 0.3) +
+  geom_point(aes(color = Zona), size = tam_p, alpha = 0.75) +
+  geom_label(data = etiquetas_zona, aes(x, y, label = txt), color = c(col_zona[1:3], "#6d6c66"), size = tam_t, label.size = 0,
+             fill = "#ffffffdd", fontface = "bold") +
+  scale_color_manual(values = col_zona, name = NULL) + coord_equal() +
+  guides(color = guide_legend(override.aes = list(size = 2, alpha = 1)))
+g_mapa <- mapa_base(1.2, 3.6) + tema +
+  labs(title = "El mapa de decisión de 2024: dos cortes, cuatro zonas",
+       subtitle = "Con las seis componentes. Eje vertical: la más baja de las tres líneas de tutoría (aprender, permanecer, no repetir). Cortes: una variación típica bajo el promedio de 2024",
+       x = "Acceso (variaciones típicas respecto del promedio de 2024)", y = "Línea de tutoría más baja (variaciones típicas)")
+l_d8b <- mapa_base(0.35, 1.9) + tema_lamina + theme(legend.position = "none") +
+  labs(x = "Acceso (desv. respecto de 2024)", y = "Línea de tutoría más baja (desv.)")
+dens <- data.frame(Lectura = rep(c("Acceso", "Eficiencia promedio"), each = n24), Valor = c(zA, zEprom))
+g_densidad <- ggplot(dens, aes(Valor)) + geom_histogram(aes(y = after_stat(density)), bins = 60, fill = pal[["suave"]], color = "white", linewidth = 0.1) +
+  geom_density(color = pal[["azul"]], linewidth = 0.9) + geom_vline(xintercept = -1, linetype = "dashed") +
+  facet_wrap(~ Lectura) + tema +
+  labs(title = "¿Islas o una sola mancha? En las dos direcciones, una sola mancha",
+       subtitle = "Municipios de 2024. Línea: el corte a una variación típica por debajo del promedio", x = "Variaciones típicas respecto del promedio de 2024", y = "Densidad")
+dos_reg <- data.frame(Acceso = zA, Eficiencia = zEprom, Región = b24$Región) %>% filter(Región %in% c("Andina", "Amazonía"))
+g_regiones <- ggplot(dos_reg, aes(Acceso, Eficiencia, color = Región)) + geom_point(alpha = 0.45, size = 1.1) +
+  stat_ellipse(level = 0.90, type = "norm", linewidth = 1) +
+  scale_color_manual(values = c(Andina = pal[["azul"]], Amazonía = pal[["aqua"]]), name = NULL) + coord_equal() + tema +
+  labs(title = "La región desplaza la nube, pero no la separa",
+       subtitle = paste0("Municipios de 2024. Elipses: donde cae el 90 % de cada región. ", f1(pct_ama_en_and, 0),
+                         " de cada 100 municipios amazónicos caen en la elipse andina"), x = "Acceso (desv.)", y = "Eficiencia promedio (desv.)")
+
+# Decisión 9: en qué invertir, la evolución de los 14 años y la persistencia
+tipos_plot <- tipos %>% mutate(Fondo = factor(ifelse(Fondo == "Infraestructura", paste0("Cupos (", n_infra, " municipios)"), paste0("Tutorías (", n_tut, " municipios)")),
+                                              levels = c(paste0("Tutorías (", n_tut, " municipios)"), paste0("Cupos (", n_infra, " municipios)"))),
+                               Tipo = factor(Tipo, levels = c("Transición y primaria", "Secundaria y media", "Aprender", "Permanecer", "No repetir")),
+                               txt = paste0(Tipo, "\n", Municipios))
+col_tipo <- c(`Transición y primaria` = "#8fb8ec", `Secundaria y media` = pal[["azul"]], Aprender = pal[["aqua"]], Permanecer = pal[["naranja"]], `No repetir` = pal[["morado"]])
+tipos_base <- function(tam) ggplot(tipos_plot, aes(Municipios, Fondo, fill = Tipo)) + geom_col(width = 0.62, color = "white", linewidth = 0.3) +
+  geom_text(aes(label = txt), position = position_stack(vjust = 0.5), color = "white", fontface = "bold", size = tam, lineheight = 0.85) +
+  scale_fill_manual(values = col_tipo, guide = "none") + scale_x_continuous(expand = expansion(mult = c(0, 0.02)))
+g_tipos <- tipos_base(3.2) + tema +
+  labs(title = "En qué invertir: el nivel donde faltan cupos y el tipo de tutoría",
+       subtitle = "Municipios de 2024 de cada fondo según su lectura más baja: nivel del cupo y línea de tutoría (los que necesitan los dos fondos cuentan en los dos)", x = "Municipios de 2024", y = NULL)
+tipos_lam <- tipos %>% mutate(Etiqueta = paste0(ifelse(Fondo == "Infraestructura", "Cupos · ", "Tutoría · "), tolower(Tipo)),
+                              orden = match(Tipo, c("Secundaria y media", "Transición y primaria", "Permanecer", "No repetir", "Aprender")),
+                              Etiqueta = reorder(Etiqueta, -orden),
+                              txt = paste0(Municipios, " municipios · ", ifelse(`Niños 5-16` >= 1e6, paste0(f1(`Niños 5-16` / 1e6, 2), " millones de niños"),
+                                                                              paste0(fi(`Niños 5-16` / 1000), " mil niños"))))
+l_d9 <- ggplot(tipos_lam, aes(Municipios, Etiqueta, fill = Fondo)) + geom_col(width = 0.66) +
+  geom_text(aes(label = txt), hjust = -0.05, size = 2.05) +
+  scale_fill_manual(values = c(Infraestructura = pal[["azul"]], Tutorías = pal[["naranja"]]), guide = "none") +
+  scale_x_continuous(limits = c(0, max(tipos_lam$Municipios) * 2.95), breaks = c(0, 50, 100, 150), expand = c(0, 0)) +
+  tema_lamina + theme(panel.grid.major.y = element_blank()) + labs(x = "Municipios de 2024", y = NULL)
+ev_larga <- evolucion %>% select(AÑO, Acceso, Eficiencia) %>% pivot_longer(-AÑO, names_to = "Lectura", values_to = "Promedio") %>%
+  mutate(Año = as.integer(as.character(AÑO)))
+y_top <- max(ev_larga$Promedio) + 0.12
+evol_base <- function(tam_l, tam_t, quiebres) ggplot(ev_larga, aes(Año, Promedio, color = Lectura)) +
+  annotate("rect", xmin = 2010.5, xmax = 2015.5, ymin = -Inf, ymax = Inf, fill = "gray93") +
+  annotate("text", x = 2013, y = y_top, label = "panel incompleto", size = tam_t, color = "gray40") +
+  geom_hline(yintercept = 0, color = pal[["gris"]], linewidth = 0.3) +
+  geom_vline(xintercept = 2019.5, linetype = "dotted", color = pal[["tinta"]], linewidth = 0.4) +
+  annotate("text", x = 2019.7, y = y_top, label = paste0("repitencia mediana:\n", f1(rep19, 1), " % en 2019\n", f1(rep20, 1), " % en 2020\n", f1(rep24, 1), " % en 2024"),
+           hjust = 0, vjust = 1, size = tam_t, color = pal[["tinta"]], lineheight = 0.9) +
+  geom_line(linewidth = tam_l) + geom_point(size = 2.2 * tam_l) +
+  scale_color_manual(values = c(Acceso = pal[["azul"]], Eficiencia = pal[["naranja"]]), name = NULL) +
+  scale_x_continuous(breaks = quiebres)
+g_evol <- evol_base(0.9, 3.2, 2011:2024) + tema +
+  labs(title = "Desde 2020 la eficiencia promedio cae, y en 2023-2024 también el acceso",
+       subtitle = "Promedio de los municipios de cada año con las seis componentes (en variaciones típicas de los 14 años). Gris: años con panel incompleto",
+       x = NULL, y = "Promedio (variaciones típicas)")
+l_d0 <- evol_base(0.55, 1.9, c(2011, 2014, 2017, 2020, 2024)) + tema_lamina + labs(x = NULL, y = "Promedio nacional (desv.)")
+pers_df <- data.frame(Fondo = rep(c("Infraestructura", "Tutorías"), each = 2), Tipo = rep(c("En su zona 3 o más de los últimos 5 años", "Nuevo o intermitente"), 2),
+                      Municipios = c(pers_inf, n_infra - pers_inf, pers_tut, n_tut - pers_tut))
+g_persist <- ggplot(pers_df, aes(Municipios, Fondo, fill = Tipo)) + geom_col(width = 0.6) +
+  geom_text(aes(label = Municipios), position = position_stack(vjust = 0.5), color = "white", fontface = "bold") +
+  scale_fill_manual(values = c(`En su zona 3 o más de los últimos 5 años` = pal[["azul"]], `Nuevo o intermitente` = pal[["suave"]]), name = NULL) + tema +
+  labs(title = "El problema de acceso se repite año tras año; el de eficiencia cambia más",
+       subtitle = "Municipios de cada fondo en 2024 según cuántos de los años 2020-2024 estuvieron en la misma zona", x = "Municipios de 2024", y = NULL)
+
+figuras_html <- list(d1_onehot = g_onehot, d2_limpieza = g_limpieza, d2_qq = g_qq, d2_lejanos = g_lejanos, d3_desviaciones = g_desv,
+                     d4_correlaciones = g_cor8, d4_repeticion = g_rep, d5_componentes = g_scree, d6_pesos = g_pesos, d6_pesos_seis = g_pesos6,
+                     d7_perdida = g_perdida, d7_curva = g_curva, d8_biplot = g_biplot, d8_mapa_zonas = g_mapa, d8_densidad = g_densidad,
+                     d8_regiones = g_regiones, d9_tipos = g_tipos, d9_evolucion = g_evol, d9_persistencia = g_persist)
+alto_fig <- c(d8_mapa_zonas = 7, d8_biplot = 7, d6_pesos_seis = 8)
+for (nombre in names(figuras_html)) guardar_fig(figuras_html[[nombre]], nombre, h = if (nombre %in% names(alto_fig)) alto_fig[[nombre]] else 5.4)
+unlink(list.files(dir_lam, pattern = "\\.pdf$", full.names = TRUE))
+laminas <- list(d0 = list(l_d0, 6.6, 4.6), d1 = list(l_d1, 8.6, 6.0), d2 = list(l_d2, 8.6, 6.0), d3 = list(l_d3, 8.6, 6.0), d4 = list(l_d4, 8.6, 6.0),
+                d5 = list(l_d5, 8.6, 6.0), d7 = list(l_d7, 8.6, 6.0), d8a = list(l_d8a, 6.9, 5.3), d8b = list(l_d8b, 6.9, 5.3), d9 = list(l_d9, 8.6, 4.6))
+for (nombre in names(laminas)) guardar_lamina(laminas[[nombre]][[1]], nombre, w = laminas[[nombre]][[2]], h = laminas[[nombre]][[3]])
+verificar(all(file.exists(file.path(dir_lam, paste0(names(laminas), ".pdf")))), "Se escribieron las figuras de las láminas")
+```
+
+```{r cifras, eval = FALSE}
+# Una sola fuente de cifras: este bloque escribe cifras.tex (láminas) y cifras.csv (guion e informe completo)
+cifras <- data.frame(clave = character(0), valor = character(0), descripcion = character(0))
+cf <- function(clave, valor, descripcion) cifras <<- rbind(cifras, data.frame(clave = clave, valor = as.character(valor), descripcion = descripcion))
+pct_trunc <- function(x, d = 2) f1(floor(x * 10^d) / 10^d, d)    # 99,99... se escribe 99,99 y no 100,00
+nombre_mun <- function(df, i = 1) paste0(df$MUNICIPIO[i], " (", df$DEPARTAMENTO[i], ")")
+
+# Datos y cliente
+cf("Registros", fi(n0), "Registros municipio-año de educacion_limpio.csv")
+cf("Indicadores", "30", "Indicadores numéricos")
+cf("MunicipiosTotal", fi(n_mun_total), "Municipios en la base")
+cf("Departamentos", n_dep, "Departamentos")
+cf("MunicipiosVeinticuatro", fi(n24_total), "Municipios con registro en 2024")
+cf("Evaluables", fi(n24), "Municipios de 2024 que entran a la decisión (sin errores)")
+cf("CifrasVeinticuatro", fi(30 * n24_total), "Cifras que el cliente revisaría en 2024 (30 por municipio)")
+# Decisión 1
+cf("ColumnasOriginal", p_crudo, "Columnas del archivo original")
+cf("ColumnasExcluidas", nrow(excluidas), "Columnas del original que no entran")
+cf("PctVacioGrupo", f1(pct_na_crudo[["TAMAÑO_PROMEDIO_DE_GRUPO"]]), "Porcentaje vacío de TAMAÑO_PROMEDIO_DE_GRUPO")
+cf("PctVacioSedes", f1(pct_na_crudo[["SEDES_CONECTADAS_A_INTERNET"]]), "Porcentaje vacío de SEDES_CONECTADAS_A_INTERNET")
+cf("AniosSinInfra", paste0(min(anios_sin_infra), "-", max(anios_sin_infra)), "Años sin ningún dato de las dos variables de infraestructura")
+cf("ColDepartamentos", fi(oh("Solo departamentos", "Columnas")), "Columnas con one-hot de departamentos")
+cf("ColMunicipios", fi(oh("Solo municipios", "Columnas")), "Columnas con one-hot de municipios")
+cf("ColAmbos", fi(oh("Ambos", "Columnas")), "Columnas con one-hot de departamentos y municipios")
+cf("PCUnoDepartamentos", f1(oh("Solo departamentos", "PC1")), "PC1 con one-hot de departamentos (de cada 100)")
+cf("PCUnoMunicipios", f1(oh("Solo municipios", "PC1")), "PC1 con one-hot de municipios (de cada 100)")
+cf("PCUnoAmbos", f1(oh("Ambos", "PC1")), "PC1 con one-hot de ambos (de cada 100)")
+cf("RDosDepartamentos", f1(oh("Solo departamentos", "R2_PC1")), "PC1 de los 30 que recupera el plano con departamentos (R²)")
+cf("RDosMunicipios", f1(oh("Solo municipios", "R2_PC1")), "PC1 de los 30 que recupera el plano con municipios (R²)")
+cf("RDosAmbos", f1(oh("Ambos", "R2_PC1")), "PC1 de los 30 que recupera el plano con ambos (R²)")
+cf("ParaOchentaMunicipios", fi(oh("Solo municipios", "Para80")), "Componentes para 80 de cada 100 con one-hot de municipios")
+cf("DependenciasAmbos", oh("Ambos", "Dependencias"), "Columnas que sobran con ambos (dependencias exactas)")
+cf("EtaMunAcceso", f1(eta_tab$Municipio[1], 0), "Parte del acceso que explica el municipio (R² ajustado)")
+cf("EtaDepAcceso", f1(eta_tab$Departamento[1], 0), "Parte del acceso que explica el departamento")
+cf("EtaMunEficiencia", f1(eta_tab$Municipio[2], 0), "Parte de la eficiencia que explica el municipio")
+cf("EtaAnioEficiencia", f1(eta_tab$Año[2], 0), "Parte de la eficiencia que explica el año")
+# Decisión 2
+cf("Crudo", fi(n_crudo), "Registros del archivo original")
+cf("Nacional", n_nacional, "Totales nacionales quitados")
+cf("Municipal", fi(n_municipal), "Registros municipales del original")
+cf("Quitados", fi(n_quitados), "Registros que quitó la limpieza por faltantes")
+cf("PctQuitados", f1(100 * n_quitados / n_municipal), "Porcentaje de registros municipales quitados")
+cf("QuitadosPrimeros", fi(n_quit_1115), "Registros quitados de 2011-2015")
+cf("Umbral", f1(umbral), "Umbral chi-cuadrado del 99 % con 30 grados de libertad")
+cf("Marcados", fi(n_marcados), "Registros sobre el umbral de Mahalanobis")
+cf("PctMarcados", f1(100 * n_marcados / n0), "Porcentaje marcado (se esperaba 1 %)")
+cf("Errores", n_error, "Registros con error de registro (la suma no da 100 %)")
+cf("ErroresVacio", n_tipo[[1]], "Errores: nivel sin estudiantes anotado con 0 %")
+cf("ErroresCero", n_tipo[[2]], "Errores: todo en cero")
+cf("ErroresSuma", n_tipo[[3]], "Errores: la suma no da 100 %")
+cf("Estudiados", fi(n_estudiados), "Marcados que son casos reales: se estudian y se quedan")
+cf("ErroresTopDiez", n_err_top10, "Errores entre los 10 registros más lejanos")
+cf("ErroresVeinticuatro", n24_error, "Errores de 2024")
+cf("VacioVeinticuatro", n_val24_vacio, "Errores de 2024 con un nivel sin estudiantes")
+cf("Base", fi(n_base), "Registros del modelo")
+cf("MunicipiosBase", fi(n_mun_base), "Municipios del modelo")
+cf("PlanoAntes", f1(sum(pct0[1:2])), "Plano PC1 + PC2 con los 13.802 registros (corte 2)")
+cf("PlanoDespues", f1(pct_plano), "Plano PC1 + PC2 sin los errores")
+cf("EstudiadosDentro", f1(pct_est_dentro, 0), "De cada 100 casos reales marcados, cuántos quedan dentro de la nube del mapa")
+cf("UltimasEstudiados", f1(med_ult_est, 0), "Parte mediana de la distancia de los casos reales que viene de las 10 últimas componentes")
+cf("CongruenciaCorreccion", f1(min(cong_pc1, cong_pc2), 2), "Congruencia de PC1 y PC2 antes y después de corregir")
+cf("MarcadosDespues", fi(n_marc_desp), "Registros sobre el umbral al repetir Mahalanobis sin los errores")
+cf("MaxDespues", max_desp_reg, "Registro más lejano al repetir Mahalanobis sin los errores")
+# Decisión 3
+cf("SdPoblacion", fi(sd_pob), "Desviación estándar de la población 5-16 (niños)")
+cf("SdTasaMin", f1(sd_tasas[1], 3), "Desviación más baja entre las 29 tasas")
+cf("SdTasaMax", f1(sd_tasas[2], 2), "Desviación más alta entre las 29 tasas")
+cf("PCUnoSinEstandarizar", pct_trunc(pct_cov[1]), "PC1 sin estandarizar (de cada 100)")
+cf("PCUnoSinPoblacion", f1(pct_cov_sp[1]), "PC1 sin estandarizar y sin la población")
+cf("MandaSinPoblacion", etiqueta_var(manda_cov_sp), "Variable que manda sin estandarizar y sin la población")
+cf("PesoMaximo", f1(peso_cor, 2), "Peso más alto en PC1 estandarizado")
+# Decisión 4
+cf("Pares", pares07, "Parejas con correlación de 0,70 o más (en valor absoluto)")
+cf("ParesTotal", n_pares, "Parejas posibles")
+cf("ParesNueve", pares09, "Parejas con correlación de 0,90 o más")
+cf("RNetaBruta", f1(r_("COBERTURA_NETA", "COBERTURA_BRUTA"), 2), "Correlación cobertura neta y bruta")
+cf("RAprRep", f1(r_("APROBACIÓN", "REPROBACIÓN"), 2), "Correlación aprobación y reprobación")
+cf("RRepPri", f1(r_("REPITENCIA", "REPITENCIA_PRIMARIA"), 2), "Correlación repitencia y repitencia en primaria")
+cf("RCobDes", f1(r_("COBERTURA_NETA", "DESERCIÓN"), 2), "Correlación cobertura neta y deserción")
+cf("RCobApr", f1(r_("COBERTURA_NETA", "APROBACIÓN"), 2), "Correlación cobertura neta y aprobación")
+cf("RDesRep", f1(r_("DESERCIÓN", "REPITENCIA"), 2), "Correlación deserción y repitencia")
+cf("RPobMax", f1(r_pob_max, 2), "Correlación más alta de la población con otro indicador")
+# Decisión 5
+cf("PCUno", f1(pct[1]), "PC1 (de cada 100)")
+cf("PCDos", f1(pct[2]), "PC2 (de cada 100)")
+cf("PCTres", f1(pct[3]), "PC3 (de cada 100)")
+cf("ValeUno", f1(lam[1]), "Indicadores que vale PC1")
+cf("ValeDos", f1(lam[2]), "Indicadores que vale PC2")
+cf("ValeTres", f1(lam[3]), "Indicadores que vale PC3")
+cf("ParaOchenta", k80, "Componentes para llegar a 80 de cada 100")
+cf("Kaiser", k_kaiser, "Componentes que valen más que un indicador solo")
+cf("Pierde", f1(pct_pierde), "Lo que no guarda el plano (de cada 100)")
+cf("K", k_sel, "Componentes que se conservan")
+cf("PctK", f1(pct_k), "Lo que guardan las seis componentes (de cada 100)")
+cf("PierdeK", f1(pct_pierde_k), "Lo que no guardan las seis componentes")
+cf("PctSiete", f1(acum[7]), "Lo que guardarían siete componentes")
+cf("ValeSiete", f1(lam[7], 2), "Indicadores que vale la séptima componente")
+cf("EduK", f1(edu_k, 0), "De cada 100 partes de cada indicador educativo, cuántas guardan las seis (promedio)")
+cf("EduDos", f1(edu_2, 0), "Lo mismo con dos componentes")
+for (j in 1:k_sel) cf(paste0("Comp", c("Uno", "Dos", "Tres", "Cuatro", "Cinco", "Seis")[j], "Pct"), f1(pct[j]), paste0("Lo que guarda PC", j))
+# Decisión 6
+cf("PesoAccMin", f1(w1_acc[1], 2), "Peso más bajo de acceso en PC1"); cf("PesoAccMax", f1(w1_acc[2], 2), "Peso más alto de acceso en PC1")
+cf("PesoAprUnoMin", f1(w1_apr[1], 2), "Peso más bajo de aprobación en PC1"); cf("PesoAprUnoMax", f1(w1_apr[2], 2), "Peso más alto de aprobación en PC1")
+cf("PesoAprDosMin", f1(w2_apr[1], 2), "Peso más bajo de aprobación en PC2"); cf("PesoAprDosMax", f1(w2_apr[2], 2), "Peso más alto de aprobación en PC2")
+cf("PesoRepDosMin", f1(w2_rep[1], 2), "Peso más negativo de reprobación en PC2"); cf("PesoRepDosMax", f1(w2_rep[2], 2), "Peso menos negativo de reprobación en PC2")
+cf("PesoDesDosMin", f1(w2_des[1], 2), "Peso más negativo de deserción en PC2"); cf("PesoDesDosMax", f1(w2_des[2], 2), "Peso menos negativo de deserción en PC2")
+cf("PesoAccDosMin", f1(w2_acc[1], 2), "Peso más negativo de acceso en PC2"); cf("PesoAccDosMax", f1(w2_acc[2], 2), "Peso menos negativo de acceso en PC2")
+cf("TopAcc", n_top_acc, "De los 11 pesos más altos de PC1, cuántos son de acceso")
+cf("TopEfi", n_top_efi, "Pesos más altos de PC2 que son de aprobación o reprobación, seguidos")
+cf("RecogeCob", f1(recoge_plano[["COBERTURA_NETA"]], 0), "Parte de la cobertura neta que guarda el plano")
+cf("RecogeApr", f1(recoge_plano[["APROBACIÓN"]], 0), "Parte de la aprobación que guarda el plano")
+cf("RecogeDes", f1(recoge_des, 0), "Parte de la deserción que guarda el plano")
+cf("RecogeRep", f1(recoge_rpt, 0), "Parte de la repitencia que guarda el plano")
+cf("RecogePob", f1(recoge_pob, 0), "Parte de la población que guarda el plano")
+cf("RecogeDesK", f1(recoge_des_k, 0), "Parte de la deserción que guardan las seis componentes")
+cf("RecogeRepK", f1(recoge_rpt_k, 0), "Parte de la repitencia que guardan las seis componentes")
+cf("PesoDesTresMin", f1(min(W[fam == "Deserción", 3]), 2), "Peso más bajo de deserción en PC3"); cf("PesoDesTresMax", f1(max(W[fam == "Deserción", 3]), 2), "Peso más alto de deserción en PC3")
+cf("PesoRepTresMin", f1(min(W[fam == "Repitencia", 3]), 2), "Peso más negativo de repitencia en PC3"); cf("PesoRepTresMax", f1(max(W[fam == "Repitencia", 3]), 2), "Peso menos negativo de repitencia en PC3")
+cf("PesoRepitCuatro", f1(W["REPITENCIA", 4], 2), "Peso de la repitencia en PC4"); cf("PesoReprobCuatro", f1(max(W[fam == "Reprobación", 4]), 2), "Peso más alto de reprobación en PC4")
+cf("PesoPrimCinco", f1(W["COBERTURA_BRUTA_PRIMARIA", 5], 2), "Peso de la cobertura bruta en primaria en PC5")
+cf("PesoMediaCinco", f1(W["COBERTURA_NETA_MEDIA", 5], 2), "Peso de la cobertura neta en media en PC5")
+cf("PesoAprSeis", f1(W["APROBACIÓN_MEDIA", 6], 2), "Peso de la aprobación en media en PC6")
+cf("PesoDesSeis", f1(W["DESERCIÓN_MEDIA", 6], 2), "Peso de la deserción en media en PC6")
+cf("PesoPoblacion", f1(w_pob, 2), "Peso más alto de la población en las seis componentes")
+# Decisión 7
+for (i in 1:4) {
+  sufijo <- c("Cob", "Des", "Apr", "Rpt")[i]
+  cf(paste0("Grupo", sufijo), perdida$Municipios[i], paste("Municipios de 2024 del grupo:", perdida$Grupo[i]))
+  cf(paste0("Escapan", sufijo, "Uno"), perdida$Uno[i], paste("Quedan fuera de la línea", tolower(perdida$Línea[i]), "con un número"))
+  cf(paste0("Escapan", sufijo, "Dos"), perdida$Dos[i], paste("Quedan fuera de la línea", tolower(perdida$Línea[i]), "con dos números"))
+  cf(paste0("Escapan", sufijo, "Seis"), perdida$Seis[i], paste("Quedan fuera de la línea", tolower(perdida$Línea[i]), "con seis componentes"))
+  cf(paste0("Escapan", sufijo, "Crudo"), perdida$`Sin resumir`[i], paste("Quedan fuera de la línea", tolower(perdida$Línea[i]), "con los 30 indicadores sin resumir"))
+}
+cf("RAccK", f1(r2k(k_sel, "Acceso medido (R², %)"), 0), "Acceso medido con seis componentes (R², %)")
+cf("RAprK", f1(r2k(k_sel, "Aprender medido (R², %)"), 0), "Aprender medido con seis componentes (R², %)")
+cf("RPerK", f1(r2k(k_sel, "Permanecer medido (R², %)"), 0), "Permanecer medido con seis componentes (R², %)")
+cf("RRepK", f1(r2k(k_sel, "No repetir medido (R², %)"), 0), "No repetir medido con seis componentes (R², %)")
+cf("RPerDos", f1(r2k(2, "Permanecer medido (R², %)"), 0), "Permanecer medido con dos componentes (R², %)")
+cf("RRepDos", f1(r2k(2, "No repetir medido (R², %)"), 0), "No repetir medido con dos componentes (R², %)")
+cf("LineaAprender", lineas_tab$Municipios[1], "Municipios de 2024 en la línea de aprender")
+cf("LineaPermanecer", lineas_tab$Municipios[2], "Municipios de 2024 en la línea de permanecer")
+cf("LineaNoRepetir", lineas_tab$Municipios[3], "Municipios de 2024 en la línea de no repetir")
+cf("CoincideDos", f1(coincide_dos, 0), "De cada 100 municipios de 2024, cuántos quedan en la misma zona con dos y con seis componentes")
+cf("CobTutDos", f1(perfil_dos$`Cobertura neta (%)`[perfil_dos$Zona == "Tutorías"], 1), "Cobertura de la zona de tutorías con dos componentes (%)")
+cf("DesTutDos", f1(perfil_dos$`Deserción (%)`[perfil_dos$Zona == "Tutorías"], 1), "Deserción de la zona de tutorías con dos componentes (%)")
+cf("TipoBaja", tp("Infraestructura", "Transición y primaria", "Municipios"), "Municipios con cupos en transición y primaria")
+cf("TipoAlta", tp("Infraestructura", "Secundaria y media", "Municipios"), "Municipios con cupos en secundaria y media")
+cf("TipoAprender", tp("Tutorías", "Aprender", "Municipios"), "Municipios con tutoría para aprender (aprobar)")
+cf("TipoPermanecer", tp("Tutorías", "Permanecer", "Municipios"), "Municipios con tutoría para permanecer (retener)")
+cf("TipoNoRepetir", tp("Tutorías", "No repetir", "Municipios"), "Municipios con tutoría para no repetir")
+cf("NinosInfra", fi(ninos_infra), "Niños de 5 a 16 años en los municipios de cupos")
+cf("NinosTut", fi(ninos_tut), "Niños de 5 a 16 años en los municipios de tutorías")
+cf("NinosInfraMill", f1(ninos_infra / 1e6, 2), "Millones de niños en los municipios de cupos")
+cf("NinosTutMill", f1(ninos_tut / 1e6, 2), "Millones de niños en los municipios de tutorías")
+top_dep <- head(deptos24, 3)
+cf("DeptosTop", paste0(top_dep$Departamento[1], " (", top_dep$`En algún fondo`[1], "), ", top_dep$Departamento[2], " (", top_dep$`En algún fondo`[2], ") y ",
+                       top_dep$Departamento[3], " (", top_dep$`En algún fondo`[3], ")"),
+   "Los tres departamentos con más municipios en algún fondo")
+cf("GrupoCliente", G, "Grupo de interés del cliente en 2024 (deserción > 6,5 % o cobertura ≤ 60 %)")
+cf("DesFueraTut", n_des_fuera_tut, "Municipios con deserción > 6,5 % que quedan fuera de la zona de tutorías")
+cf("EjemploCob", if (nrow(ej_cob)) nombre_mun(ej_cob) else "—", "Ejemplo de municipio con poca cobertura que un número deja por fuera")
+cf("EjemploCobValor", f1(100 * ej_cob$COBERTURA_NETA[1], 0), "Su cobertura neta (%)")
+cf("EjemploCobApr", f1(100 * ej_cob$APROBACIÓN[1], 0), "Su aprobación (%)")
+cf("EjemploDes", nombre_mun(ej_des), "Ejemplo de municipio con deserción alta que dos números dejan por fuera y seis encuentran")
+cf("EjemploDesValor", f1(100 * ej_des$DESERCIÓN[1], 1), "Su deserción (%)")
+# Decisión 8
+cf("Giro", f1(giro, 0), "Grados que se gira el mapa para leerlo sobre las flechas")
+cf("AnguloFlechas", f1(ang_entre, 0), "Ángulo entre las flechas de acceso y las de eficiencia")
+cf("AnguloHaz", f1(haz_acc_max, 0), "Ángulo máximo entre las 11 flechas de acceso")
+cf("ZonaInfra", nz[["Infraestructura"]], "Municipios de 2024 solo en infraestructura")
+cf("ZonaTut", nz[["Tutorías"]], "Municipios de 2024 solo en tutorías")
+cf("ZonaDos", nz[["Los dos fondos"]], "Municipios de 2024 en los dos fondos")
+cf("ZonaNinguno", nz[["Ninguno"]], "Municipios de 2024 sin priorizar")
+cf("CobInfra", f1(pz("Infraestructura", "Cobertura neta (%)"), 0), "Cobertura neta media de la zona de infraestructura (%)")
+cf("AprInfra", f1(pz("Infraestructura", "Aprobación (%)"), 0), "Aprobación media de la zona de infraestructura (%)")
+cf("CobTut", f1(pz("Tutorías", "Cobertura neta (%)"), 0), "Cobertura neta media de la zona de tutorías (%)")
+cf("AprTut", f1(pz("Tutorías", "Aprobación (%)"), 0), "Aprobación media de la zona de tutorías (%)")
+cf("DesTut", f1(pz("Tutorías", "Deserción (%)"), 1), "Deserción media de la zona de tutorías (%)")
+cf("CobNinguno", f1(pz("Ninguno", "Cobertura neta (%)"), 0), "Cobertura neta media sin priorizar (%)")
+cf("AprNinguno", f1(pz("Ninguno", "Aprobación (%)"), 0), "Aprobación media sin priorizar (%)")
+cf("CobTutEjes", f1(perfil_ejes$`Cobertura neta (%)`[perfil_ejes$Zona == "Tutorías"], 1), "Cobertura de la zona de tutorías si se corta sobre los ejes (%)")
+cf("CobTutFlechas", f1(pz("Tutorías", "Cobertura neta (%)"), 1), "Cobertura de la zona de tutorías cortando sobre las flechas (%)")
+cf("GrupoEjes", grupo_atendido(zona_ejes), "Grupo del cliente atendido cortando sobre los ejes")
+cf("GrupoFlechas", grupo_atendido(zona24), "Grupo del cliente atendido con las seis componentes")
+cf("SensMedio", sensibilidad$Atendidos[1], "Municipios atendidos con el corte a 0,5")
+cf("SensUno", sensibilidad$Atendidos[2], "Municipios atendidos con el corte a 1")
+cf("SensUnoMedio", sensibilidad$Atendidos[3], "Municipios atendidos con el corte a 1,5")
+cf("AmaEnAnd", f1(pct_ama_en_and, 0), "De cada 100 municipios amazónicos, cuántos caen en la elipse andina del 90 %")
+cf("AmaInfra", f1(pct_ama_infra, 0), "De cada 100 municipios amazónicos, cuántos van a infraestructura")
+cf("HuecoAcc", f1(continuo[[4]][1], 2), "Mayor hueco en el acceso (variaciones típicas)")
+cf("HuecoEfi", f1(continuo[[4]][2], 2), "Mayor hueco en la eficiencia (variaciones típicas)")
+# Decisión 9
+cf("FondoInfra", n_infra, "Municipios de 2024 para infraestructura (incluye los dos fondos)")
+cf("FondoTut", n_tut, "Municipios de 2024 para tutorías (incluye los dos fondos)")
+cf("PersInfra", pers_inf, "De infraestructura, en su zona 3 o más de 2020-2024")
+cf("PersTut", pers_tut, "De tutorías, en su zona 3 o más de 2020-2024")
+cf("PersDos", pers_dos, "De los dos fondos, en ambas zonas 3 o más de 2020-2024")
+cf("PctPersInfra", f1(100 * pers_inf / n_infra, 0), "De cada 100 de infraestructura, cuántos persistentes")
+cf("PctPersTut", f1(100 * pers_tut / n_tut, 0), "De cada 100 de tutorías, cuántos persistentes")
+cf("RepDiecinueve", f1(rep19, 1), "Repitencia mediana 2019 (%)"); cf("RepVeinte", f1(rep20, 1), "Repitencia mediana 2020 (%)")
+cf("RepVeinticuatro", f1(rep24, 1), "Repitencia mediana 2024 (%)")
+cf("EfiDiecinueve", f1(efi19, 2), "Eficiencia promedio 2019 (desv.)"); cf("EfiVeinte", f1(efi20, 2), "Eficiencia promedio 2020 (desv.)")
+cf("EfiVeinticuatro", f1(efi24, 2), "Eficiencia promedio 2024 (desv.)"); cf("AccVeinticuatro", f1(acc24, 2), "Acceso promedio 2024 (desv.)")
+cf("CobOnce", f1(cob11, 0), "Cobertura neta mediana 2011 (%)"); cf("CobVeinticuatro", f1(cob24, 0), "Cobertura neta mediana 2024 (%)")
+cf("CongVeinticuatro", f1(cong24, 2), "Congruencia del plano de 2024 con el de los 14 años")
+cf("CongMinima", f1(cong_min, 2), "Congruencia más baja de un año"); cf("AnioCongMinima", anio_cong_min, "Año con la congruencia más baja")
+cf("PlanoVeinticuatro", f1(plano24), "Plano de un PCA solo con 2024 (de cada 100)")
+cf("CoincideSinRep", f1(coincide_sr, 0), "De cada 100 municipios de 2024, cuántos quedan en la misma zona sin las variables de repitencia")
+cf("CobCien", n_cob100, "Municipios de 2024 con cobertura neta mayor que 100 %")
+cf("PanelInfra", n_panel[["Infraestructura"]] + n_panel[["Los dos fondos"]], "Infraestructura si 2024 se mide contra los 14 años")
+cf("PanelTut", n_panel[["Tutorías"]] + n_panel[["Los dos fondos"]], "Tutorías si 2024 se mide contra los 14 años")
+for (k in names(integrantes)) cf(paste0("Integrante", k), integrantes[[k]], paste("Nombre de", k))
+verificar(all(grepl("^[A-Za-z]+$", cifras$clave)) && !anyDuplicated(cifras$clave), "Las claves de cifras.tex son únicas y solo tienen letras")
+
+a_tex <- function(s) {
+  s <- gsub("\\", "\\textbackslash{}", s, fixed = TRUE)
+  for (ch in c("%", "&", "#", "_", "$")) s <- gsub(ch, paste0("\\", ch), s, fixed = TRUE)
+  s <- gsub("(^|[ (])-([0-9])", "\\1$-$\\2", s)          # signo menos
+  s
+}
+writeLines(c("% Generado por reports/sustentacion-corte-2/informe-decisiones-corte-2.Rmd. No editar a mano.",
+             sprintf("\\newcommand{\\cf%s}{%s}", cifras$clave, a_tex(cifras$valor))),
+           file.path(dir_pres, "cifras.tex"), useBytes = TRUE)
+write.csv(cifras, file.path(dir_tab, "cifras.csv"), row.names = FALSE, fileEncoding = "UTF-8")
+cv <- function(clave) cifras$valor[cifras$clave == clave]
+
+# La tabla de decisiones (va al principio del informe)
+decisiones <- data.frame(
+  `#` = 1:9,
+  Decisión = c("¿Qué variables entran?", "¿Qué hacemos con faltantes y atípicos?", "¿Estandarizamos?", "¿Tiene sentido resumir?",
+               "¿Cuántas componentes?", "¿Qué mide cada una?", "¿Qué pierde el cliente con un solo número?", "¿Qué muestra el mapa?",
+               "¿Qué decide el cliente?"),
+  `Qué decidimos` = c(
+    paste0("Entran los 30 indicadores de educacion_limpio.csv. Del archivo original salen ", cv("ColumnasExcluidas"),
+           " columnas: 4 de códigos y entidad administrativa, 2 de infraestructura vacías en la mitad y 2 de transición idénticas entre sí. Año, departamento y municipio no entran como columnas (ninguna de las cuatro variantes de one-hot): sirven para leer el mapa."),
+    paste0("No hay faltantes: la limpieza del corte 1 ya quitó ", cv("Quitados"), " registros (", cv("PctQuitados"), " %, ", cv("QuitadosPrimeros"),
+           " de ellos de 2011-2015). De los ", cv("Marcados"), " registros lejanos por Mahalanobis, ", cv("Errores"),
+           " son errores de registro: se corrigen (salen del cálculo y pasan a validación). Los otros ", cv("Estudiados"), " son casos reales: se estudian y se quedan."),
+    "Sí: cada indicador se mide en variaciones típicas.",
+    "Sí: los 30 indicadores cuentan pocas historias, y esas pocas historias se pueden resumir.",
+    paste0("Seis componentes: guardan ", cv("PctK"), " de cada 100 partes y cada una vale más que un indicador solo."),
+    "Seis nombres: Acceso, Eficiencia interna, Abandonar frente a repetir, Reprobar frente a repetir, Primaria frente a secundaria y media, y La educación media. Las dos primeras dicen dónde invertir; las otras cuatro, en qué.",
+    "No priorizar con uno ni con dos números: cada municipio se lee en acceso (cupos) y en tres líneas de tutoría (aprender, permanecer, no repetir), armadas con las seis componentes.",
+    "No hay grupos: es un continuo. El Ministerio pone el corte, a una variación típica por debajo del promedio de 2024 en el acceso y en cualquiera de las tres líneas de tutoría.",
+    paste0("Dos convocatorias en 2024: cupos para ", cv("FondoInfra"), " municipios (", cv("TipoAlta"), " en secundaria y media) y tutorías para ", cv("FondoTut"),
+           " (", cv("TipoPermanecer"), " para retener, ", cv("TipoNoRepetir"), " para no repetir y ", cv("TipoAprender"), " para aprender). Primero los ", cv("ZonaDos"), " que necesitan los dos.")),
+  `Qué otra opción había` = c(
+    "Usar 6 o 9 indicadores escogidos a mano (talleres), o agregar one-hot de solo departamentos, solo municipios o ambos.",
+    "Conservar los 13.802 registros sin decidir nada (corte 2), o borrar los 1.190 marcados sin revisarlos.",
+    "Trabajar en la escala original (matriz de covarianzas).",
+    "Revisar los 30 indicadores uno por uno.",
+    paste0("Dos (", cv("PlanoDespues"), " de cada 100, una por fondo) o siete (", cv("PctSiete"), "; la séptima es casi solo la población)."),
+    "Un nombre general, como «calidad educativa», que fue el de los talleres con 6 y 9 variables, o nombrar solo las dos primeras.",
+    "Ordenar a todos los municipios con PC1, o decidir solo con el mapa de PC1 y PC2.",
+    "Esperar grupos naturales de municipios, asignar por región, o cortar sobre el mapa de dos números.",
+    "Un solo fondo asignado con un índice único."),
+  `Qué cifra lo sostiene` = c(
+    paste0("Con one-hot de municipios (", cv("ColMunicipios"), " columnas), PC1 pasa de ", cv("PCUno"), " a ", cv("PCUnoMunicipios"),
+           " de cada 100 y harían falta ", cv("ParaOchentaMunicipios"), " componentes para 80; el mapa de los 30 se conserva en ", cv("RDosMunicipios"),
+           " de cada 100 (R²). Con ambos sobran ", cv("DependenciasAmbos"), " columnas."),
+    paste0(cv("PctMarcados"), " % marcados frente al 1 % esperado. Los ", cv("Errores"), " errores rompen aprobación + reprobación + deserción = 100 % y están entre los marcados; ",
+           cv("ErroresTopDiez"), " de los 10 más lejanos son errores. Al corregirlos, el plano pasa de ", cv("PlanoAntes"), " a ", cv("PlanoDespues"), " de cada 100."),
+    paste0("Población: desviación de ", cv("SdPoblacion"), " niños; las tasas, de ", cv("SdTasaMin"), " a ", cv("SdTasaMax"),
+           ". Sin estandarizar, PC1 guarda ", cv("PCUnoSinEstandarizar"), " de cada 100 y es la población sola; estandarizando, ", cv("PCUno"), "."),
+    paste0(cv("Pares"), " de ", cv("ParesTotal"), " parejas con |r| de 0,70 o más (cobertura neta y bruta: ", cv("RNetaBruta"), "). Van solas: la población (|r| máximo ",
+           cv("RPobMax"), "), cobertura neta y deserción (", cv("RCobDes"), ") y deserción y repitencia (", cv("RDesRep"), ")."),
+    paste0("Con dos componentes el resumen guarda ", cv("RecogeDes"), " de cada 100 partes de la deserción y ", cv("RecogeRep"), " de la repitencia; con seis, ",
+           cv("RecogeDesK"), " y ", cv("RecogeRepK"), ". En promedio, seis guardan ", cv("EduK"), " de cada 100 partes de cada indicador educativo; dos, ", cv("EduDos"), "."),
+    paste0("PC1: las 11 de acceso pesan de ", cv("PesoAccMin"), " a ", cv("PesoAccMax"), ". PC2: aprobación de ", cv("PesoAprDosMin"), " a ", cv("PesoAprDosMax"),
+           ". PC3: deserción hasta ", cv("PesoDesTresMax"), " frente a repitencia hasta ", cv("PesoRepTresMin"), ". PC5: cobertura de primaria ", cv("PesoPrimCinco"),
+           " frente a la de media ", cv("PesoMediaCinco"), ". PC6: aprobación en media ", cv("PesoAprSeis"), " frente a deserción en media ", cv("PesoDesSeis"), "."),
+    paste0("En 2024, de los ", cv("GrupoDes"), " municipios con deserción mayor que 6,5 % quedan fuera de su línea ", cv("EscapanDesUno"), " con un número, ", cv("EscapanDesDos"),
+           " con dos y ", cv("EscapanDesSeis"), " con seis componentes; de los ", cv("GrupoRpt"), " con más repitencia, ", cv("EscapanRptUno"), ", ", cv("EscapanRptDos"),
+           " y ", cv("EscapanRptSeis"), "; de los ", cv("GrupoCob"), " con cobertura neta de 60 % o menos, ", cv("EscapanCobUno"), ", ", cv("EscapanCobDos"), " y ", cv("EscapanCobSeis"), "."),
+    paste0("En el biplot las 11 flechas de acceso van juntas y forman ", cv("AnguloFlechas"), "° con las de eficiencia; la deserción y la repitencia son cortas. Un solo pico. En 2024: ",
+           cv("ZonaInfra"), " solo cupos, ", cv("ZonaTut"), " solo tutorías, ", cv("ZonaDos"), " los dos y ", cv("ZonaNinguno"), " ninguno."),
+    paste0("Los fondos llegan a ", cv("NinosInfra"), " y ", cv("NinosTut"), " niños de 5 a 16 años. ", cv("PersInfra"), " de ", cv("FondoInfra"), " municipios de cupos y ",
+           cv("PersTut"), " de ", cv("FondoTut"), " de tutorías estuvieron en su zona 3 o más de los últimos 5 años.")),
+  `Qué le cambia al cliente` = c(
+    paste0("No pierde ningún indicador de antemano. La geografía le sirve para leer: el municipio explica ", cv("EtaMunAcceso"), " de cada 100 partes del acceso."),
+    paste0(cv("ErroresVeinticuatro"), " municipios de 2024 se revisan a mano antes de asignar: ", cv("VacioVeinticuatro"),
+           " no tienen estudiantes en secundaria o media (candidatos directos a infraestructura) y 1 no tiene datos."),
+    "El orden de los municipios depende de su acceso y su eficiencia, no de su tamaño.",
+    "Puede resumir, pero sabe que la deserción y la repitencia no se deducen de la cobertura.",
+    "Revisa seis números en lugar de 30 y no pierde la deserción ni la repitencia, que son las que mira el fondo de tutorías.",
+    "Sabe dónde invertir (acceso y eficiencia) y en qué (nivel del cupo y tipo de tutoría). Los nombres son nuestros: dicen qué se mueve junto, no por qué.",
+    paste0("Arma una lista de cupos y tres de tutorías en las que no se escapan los que abandonan: de ", cv("GrupoDes"), " municipios con deserción alta, la línea de permanecer deja por fuera ", cv("EscapanDesSeis"), "."),
+    paste0("Define él las zonas y las mueve con el presupuesto: con el corte a 0,5 entran ", cv("SensMedio"), " municipios; a 1,5, ", cv("SensUnoMedio"), "."),
+    paste0("Sabe dónde, en qué y a cuántos niños llega cada fondo, y a quién atender primero. No se sabe todavía: si la caída de la eficiencia desde 2020 es real (la repitencia mediana pasó de ", cv("RepDiecinueve"),
+           " % a ", cv("RepVeinticuatro"), " %), cuánto presupuesto hay ni si ampliar la cobertura mejora la eficiencia.")),
+  check.names = FALSE)
+guardar_tabla(decisiones, "tabla_decisiones.csv")
+```
+
+```{r cierre, eval = FALSE}
+verificar(nrow(decisiones) == 9 && !any(grepl("pendiente|NA", as.matrix(decisiones[, 3:6]))),
+          "La tabla de decisiones tiene nueve filas y ninguna celda pendiente")
+verificar(file.exists(file.path(dir_pres, "cifras.tex")), "Se escribió presentacion/sustentacion-corte-2/cifras.tex")
+guardar_tabla(verificaciones, "verificaciones_informe.csv")
+```

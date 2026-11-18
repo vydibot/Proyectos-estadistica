@@ -21,7 +21,12 @@ required_paths <- c(
   file.path(project_root, "reports", "taller-02", "checklist-taller-02.Rmd"),
   file.path(project_root, "reports", "taller-factorial", "taller-factorial.Rmd"),
   file.path(project_root, "reports", "taller-pca", "componentes-principales-i", "componentes-principales-i.Rmd"),
-  file.path(project_root, "reports", "taller-pca", "componentes-principales-ii", "componentes-principales-ii.Rmd")
+  file.path(project_root, "reports", "taller-pca", "componentes-principales-ii", "componentes-principales-ii.Rmd"),
+  # Sustentación del corte 2 (se regenera con scripts/render_sustentacion_corte2.R)
+  file.path(project_root, "reports", "sustentacion-corte-2", "informe-decisiones-corte-2.Rmd"),
+  file.path(project_root, "reports", "sustentacion-corte-2", "guion-presentacion.Rmd"),
+  file.path(project_root, "reports", "sustentacion-corte-2", "informe-completo-sustentacion-corte-2.Rmd"),
+  file.path(project_root, "presentacion", "sustentacion-corte-2", "presentacion-decisiones-corte-2.tex")
 )
 
 missing_paths <- required_paths[!file.exists(required_paths)]
