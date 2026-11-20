@@ -1,6 +1,6 @@
 ---
 title: "Informe completo de la sustentación del corte 2"
-subtitle: "Qué se evaluó, qué se corrigió, las nueve decisiones con todo su detalle, las láminas, el guion y cómo se verificó"
+subtitle: "Qué se evaluó, qué se corrigió, las nueve decisiones con todo su detalle, las diapositivas, el guion y cómo se verificó"
 author: "Equipo 06 Barrera · Estadística Multidimensional (26158) · grupo 020-81"
 date: "Generado por scripts/render_sustentacion_corte2.R"
 output:
@@ -51,7 +51,7 @@ nombre <- c(David = c_("IntegranteDavid"), Luisa = c_("IntegranteLuisa"), Jairo 
 
 # 1. Resumen
 
-El equipo 06 Barrera sustenta el **sábado 21 de noviembre de 2026** (cuarto turno del primer día) y entrega en Moodle el **viernes 20 a las 6:00 p. m.** Este informe documenta todo lo que se hizo para esa sustentación: qué se encontró al evaluar lo que se llevaba, qué se corrigió, cada una de las nueve decisiones con todas sus tablas, las diez láminas con su guion y las verificaciones.
+El equipo 06 Barrera sustenta el **sábado 21 de noviembre de 2026** (cuarto turno del primer día) y entrega en Moodle el **viernes 20 a las 6:00 p. m.** Este informe documenta todo lo que se hizo para esa sustentación: qué se encontró al evaluar lo que se llevaba, qué se corrigió, cada una de las nueve decisiones con todas sus tablas, las diez diapositivas con su guion y las verificaciones.
 
 **Lo que se sube a Moodle** (carpeta `reports/sustentacion-corte-2/entrega-moodle/`):
 
@@ -59,7 +59,7 @@ El equipo 06 Barrera sustenta el **sábado 21 de noviembre de 2026** (cuarto tur
 |---|---|
 | `informe-decisiones-corte-2.Rmd` | El análisis, con la tabla de las nueve decisiones al principio |
 | `informe-decisiones-corte-2.html` | El mismo análisis tejido: abre solo y trae las gráficas |
-| `presentacion-decisiones-corte-2.pdf` | Las 10 láminas con las que se sustenta (Beamer) |
+| `presentacion-decisiones-corte-2.pdf` | Las 10 diapositivas con las que se sustenta (Beamer) |
 
 **Material de apoyo del equipo** (no se sube): `guion-presentacion.html` (guion por integrante, preguntas y glosario), este informe y `presentacion/sustentacion-corte-2/presentacion-decisiones-corte-2.tex` con sus figuras.
 
@@ -72,7 +72,7 @@ El equipo 06 Barrera sustenta el **sábado 21 de noviembre de 2026** (cuarto tur
 * **Mapa.** Un continuo; las flechas de acceso y de eficiencia forman `r c_("AnguloFlechas")`°. En 2024: `r c_("ZonaInfra")` municipios solo en cupos, `r c_("ZonaTut")` solo en tutorías, `r c_("ZonaDos")` en los dos y `r c_("ZonaNinguno")` en ninguno.
 * **Decisión.** Cupos para `r c_("FondoInfra")` municipios (`r c_("TipoAlta")` en secundaria y media) y tutorías para `r c_("FondoTut")` (`r c_("TipoPermanecer")` para retener, `r c_("TipoNoRepetir")` para no repetir y `r c_("TipoAprender")` para aprender); primero los `r c_("ZonaDos")` que necesitan los dos.
 
-**Versión 2.** El resumen pasó de 2 a 6 componentes (de `r c_("PlanoDespues")` a `r c_("PctK")` de cada 100 partes), porque dos no veían la deserción ni la repitencia. La pregunta «¿cupos o tutorías?» se responde con cuatro lecturas por municipio: acceso para cupos, y aprender, permanecer y no repetir para tutorías. Las láminas ahora cuentan una historia para el gerente (titular, gráfico y dos o tres frases). El .Rmd de Moodle conserva su estructura: la tabla de decisiones al principio y, en cada decisión, «qué se ve · qué le dice al cliente · qué decidimos» con su ficha.
+**Versión 2.** El resumen pasó de 2 a 6 componentes (de `r c_("PlanoDespues")` a `r c_("PctK")` de cada 100 partes), porque dos no veían la deserción ni la repitencia. La pregunta «¿cupos o tutorías?» se responde con cuatro lecturas por municipio: acceso para cupos, y aprender, permanecer y no repetir para tutorías. Las diapositivas ahora cuentan una historia para el gerente (titular, gráfico y dos o tres frases). El .Rmd de Moodle conserva su estructura: la tabla de decisiones al principio y, en cada decisión, «qué se ve · qué le dice al cliente · qué decidimos» con su ficha.
 
 **Estado de las verificaciones:** `r sum(verif$Resultado == "Cumple")` de `r nrow(verif)` verificaciones del análisis y `r sum(verif_entrega$Resultado == "Cumple")` de `r nrow(verif_entrega)` chequeos de la entrega se cumplen (secciones 7 y 8).
 
@@ -89,22 +89,22 @@ rubrica <- data.frame(
     "Leer el biplot, decir si hay grupos o un continuo, y un corte contado en casos que termine en la decisión",
     "8 minutos, hablan todos, del negocio y no de R, sin leer la pantalla"),
   `Dónde se cumple` = c(
-    paste0("Tabla al inicio del .Rmd; láminas 2, 3 y 5. Salieron ", c_("Quitados"), " registros (faltantes, limpieza del corte 1) y ", c_("Errores"), " errores (regla del 100 %)"),
-    paste0("Lámina 3: los 11 municipios más lejanos con su decisión; informe, sección 2: los 10 más lejanos, los reales y la lista de validación"),
-    paste0("Láminas 4, 6, 7 y 8: PC1 ", c_("PCUno"), "; seis componentes (", c_("PctK"), ") porque miden las cuatro lecturas del cliente; seis nombres con sus pesos; población ", c_("SdPoblacion"), " niños"),
-    paste0("Láminas 9 y 10: flechas a ", c_("AnguloFlechas"), "°, continuo, zonas ", c_("ZonaInfra"), "/", c_("ZonaTut"), "/", c_("ZonaDos"), "/", c_("ZonaNinguno"), " y dos convocatorias"),
+    paste0("Tabla al inicio del .Rmd; diapositivas 2, 3 y 5. Salieron ", c_("Quitados"), " registros (faltantes, limpieza del corte 1) y ", c_("Errores"), " errores (regla del 100 %)"),
+    paste0("Diapositiva 3: los 11 municipios más lejanos con su decisión; informe, sección 2: los 10 más lejanos, los reales y la lista de validación"),
+    paste0("Diapositivas 4, 6, 7 y 8: PC1 ", c_("PCUno"), "; seis componentes (", c_("PctK"), ") porque miden las cuatro lecturas del cliente; seis nombres con sus pesos; población ", c_("SdPoblacion"), " niños"),
+    paste0("Diapositivas 9 y 10: flechas a ", c_("AnguloFlechas"), "°, continuo, zonas ", c_("ZonaInfra"), "/", c_("ZonaTut"), "/", c_("ZonaDos"), "/", c_("ZonaNinguno"), " y dos convocatorias"),
     paste0("Guion de ", fmt_t(sum(guion$Segundos)), " repartido entre los cuatro; vocabulario del cliente; ensayos con la ronda cruzada")),
   `Riesgo y cómo se cubre` = c(
     "Leer la tabla: cada integrante ensaya con la fórmula «decidimos · porque · la otra opción · al cliente le cambia»",
     "Que pregunten por un caso concreto: el guion trae Papunaua, Albania, Puerto Colombia y Bogotá",
     "Que pregunten por qué seis y no dos o siete: respuesta lista con la deserción (de 21 a 0 que se escapan) y la séptima, que es solo la población",
-    "Que no se entienda la diferencia entre el biplot (dos componentes) y el mapa de decisión (seis): una frase en la lámina 9 y la respuesta en el banco",
+    "Que no se entienda la diferencia entre el biplot (dos componentes) y el mapa de decisión (seis): una frase en la diapositiva 9 y la respuesta en el banco",
     "Pasarse del tiempo: cronómetro con marcas en 2:20, 4:25 y 6:00"),
   check.names = FALSE)
 tabla(rubrica, caption = "La rúbrica (5.1) y dónde se cumple cada criterio")
 ```
 
-Descuentos que se previenen: el script revisa que las láminas no digan «autovalor», «vector propio», «capacidad», «latente», «causa» ni «demuestra» (sección 8), y el guion trae la lista de palabras que restan y cómo reemplazarlas.
+Descuentos que se previenen: el script revisa que las diapositivas no digan «autovalor», «vector propio», «capacidad», «latente», «causa» ni «demuestra» (sección 8), y el guion trae la lista de palabras que restan y cómo reemplazarlas.
 
 # 3. La evaluación de lo que se llevaba
 
@@ -246,14 +246,14 @@ for (z in c("Los dos fondos", "Infraestructura", "Tutorías")) {   # «Infraestr
 }
 ```
 
-# 5. Las diez láminas y su guion
+# 5. Las diez diapositivas y su guion
 
-Cada lámina con quién la presenta, su tiempo y el texto que se ensaya. El guion completo, con las preguntas por integrante, está en `guion-presentacion.html`.
+Cada diapositiva con quién la presenta, su tiempo y el texto que se ensaya. El guion completo, con las preguntas por integrante, está en `guion-presentacion.html`.
 
 ```{r laminas, results = "asis"}
 pngs <- sort(list.files(file.path(dir_fig, "laminas"), pattern = "\\.png$", full.names = TRUE))
 for (i in seq_len(nrow(guion))) {
-  cat("\n\n## Lámina ", i, ". ", guion$Contenido[i], "\n\n", sep = "")
+  cat("\n\n## Diapositiva ", i, ". ", guion$Contenido[i], "\n\n", sep = "")
   cat("**Presenta:** ", nombre[[guion$Quién[i]]], " · **Tiempo:** ", fmt_t(guion$Segundos[i]), " · **Cifras:** ", guion$Cifras[i], "\n\n", sep = "")
   if (length(pngs) >= i) cat("![](", pngs[i], ")\n\n", sep = "")
   cat("> ", guion$Texto[i], "\n\n", sep = "")
@@ -264,11 +264,11 @@ for (i in seq_len(nrow(guion))) {
 
 ```{r reparto}
 por <- aggregate(Segundos ~ Quién, data = guion, sum)
-tabla(data.frame(Integrante = nombre[por$Quién], Láminas = tapply(guion$Lámina, guion$Quién, paste, collapse = ", ")[por$Quién],
+tabla(data.frame(Integrante = nombre[por$Quién], Diapositivas = tapply(guion$Diapositiva, guion$Quién, paste, collapse = ", ")[por$Quién],
                  Tiempo = fmt_t(por$Segundos)), caption = paste0("Total: ", fmt_t(sum(guion$Segundos)), " de 8:00"))
 ```
 
-Como la nota individual pesa según si el equipo «funciona como equipo», cada integrante estudia también las láminas de los demás. El guion trae diez preguntas cruzadas y dieciocho preguntas difíciles, todas con su cifra.
+Como la nota individual pesa según si el equipo «funciona como equipo», cada integrante estudia también las diapositivas de los demás. El guion trae diez preguntas cruzadas y dieciocho preguntas difíciles, todas con su cifra.
 
 # 7. Verificaciones del análisis
 
@@ -303,7 +303,7 @@ Desde la raíz del proyecto:
 Rscript scripts/render_sustentacion_corte2.R
 ```
 
-El script teje el informe de Moodle (que escribe las cifras y las figuras de las láminas), compila el .tex con `pdflatex` dos veces, teje el guion, verifica la entrega, teje este informe y copia los tres archivos de Moodle en `reports/sustentacion-corte-2/entrega-moodle/` con sus huellas. Tarda unos tres minutos. Si no hay `pdflatex`, el .tex se compila en Overleaf subiendo `presentacion-decisiones-corte-2.tex`, `cifras.tex` y la carpeta `figuras/`.
+El script teje el informe de Moodle (que escribe las cifras y las figuras de las diapositivas), compila el .tex con `pdflatex` dos veces, teje el guion, verifica la entrega, teje este informe y copia los tres archivos de Moodle en `reports/sustentacion-corte-2/entrega-moodle/` con sus huellas. Tarda unos tres minutos. Si no hay `pdflatex`, el .tex se compila en Overleaf subiendo `presentacion-decisiones-corte-2.tex`, `cifras.tex` y la carpeta `figuras/`.
 
 ```{r inventario}
 inventario <- function(carpeta) {

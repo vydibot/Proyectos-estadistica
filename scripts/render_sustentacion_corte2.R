@@ -6,7 +6,7 @@
 #      cifras.tex, cifras.csv, tablas y figuras (unos 2 minutos)
 #   2. presentacion/sustentacion-corte-2/presentacion-decisiones-corte-2.tex -> .pdf (pdflatex, dos pasadas)
 #   3. reports/sustentacion-corte-2/guion-presentacion.Rmd -> .html
-#   4. Verificación de la entrega (html autocontenido, 10 láminas, palabras que restan, sha256)
+#   4. Verificación de la entrega (html autocontenido, 10 diapositivas, palabras que restan, sha256)
 #   5. reports/sustentacion-corte-2/informe-completo-sustentacion-corte-2.Rmd -> .html
 #   6. Copia de los tres archivos de Moodle en reports/sustentacion-corte-2/entrega-moodle/
 # --------------------------------------------------------------------------
@@ -35,7 +35,7 @@ anotar <- function(chequeo, ok, detalle = "") {
 paso("1/6 Informe para Moodle (tarda unos 2 minutos)")
 tejer(informe)
 
-paso("2/6 Láminas en Beamer")
+paso("2/6 Diapositivas en Beamer")
 if (!nzchar(Sys.which("pdflatex"))) stop("No se encontró pdflatex. Instale TeX Live o compile el .tex en Overleaf con cifras.tex y figuras/.")
 dir_previo <- setwd(dir_pres)
 for (pasada in 1:2) {
@@ -45,16 +45,16 @@ for (pasada in 1:2) {
 setwd(dir_previo)
 log <- readLines(sub("\\.tex$", ".log", tex), warn = FALSE)
 paginas <- as.integer(sub(".*\\((\\d+) pages?.*", "\\1", grep("Output written on", log, value = TRUE)))
-anotar("El PDF tiene 10 láminas (máximo de la sustentación)", identical(paginas, 10L), paste(paginas, "páginas"))
+anotar("El PDF tiene 10 diapositivas (máximo de la sustentación)", identical(paginas, 10L), paste(paginas, "páginas"))
 anotar("Sin comandos ni cifras sin definir en el .tex", !any(grepl("Undefined control sequence|undefined", log)))
 desbordes <- as.numeric(sub(".*\\(([0-9.]+)pt too high.*", "\\1", grep("Overfull \\\\vbox", log, value = TRUE)))
-anotar("Ninguna lámina se desborda más de 2 pt", all(desbordes <= 2), if (length(desbordes)) paste(desbordes, "pt", collapse = ", ") else "sin desbordes")
+anotar("Ninguna diapositiva se desborda más de 2 pt", all(desbordes <= 2), if (length(desbordes)) paste(desbordes, "pt", collapse = ", ") else "sin desbordes")
 texto_tex <- tolower(paste(c(readLines(tex, warn = FALSE), readLines(file.path(dir_pres, "cifras.tex"), warn = FALSE)), collapse = " "))
 texto_tex <- gsub("%[^\n]*", "", texto_tex)
 prohibidas <- c("autovalor", "vector propio", "vectores propios", "capacidad", "latente", "causa", "demuestra", "eigen")
 encontradas <- prohibidas[vapply(prohibidas, function(p) grepl(p, texto_tex, fixed = TRUE), logical(1))]
-anotar("Las láminas no usan palabras que restan nota", length(encontradas) == 0, if (length(encontradas)) paste(encontradas, collapse = ", ") else "ninguna")
-# Vista previa de cada lámina para el informe completo
+anotar("Las diapositivas no usan palabras que restan nota", length(encontradas) == 0, if (length(encontradas)) paste(encontradas, collapse = ", ") else "ninguna")
+# Vista previa de cada diapositiva para el informe completo
 dir_vista <- file.path(dir_fig, "laminas")
 dir.create(dir_vista, recursive = TRUE, showWarnings = FALSE)
 if (nzchar(Sys.which("pdftoppm"))) {
@@ -65,7 +65,7 @@ if (nzchar(Sys.which("pdftoppm"))) {
 paso("3/6 Guion de la presentación")
 tejer(guion)
 tiempos <- read.csv(file.path(dir_tab, "guion_tiempos.csv"), check.names = FALSE)
-anotar("El guion cabe en 7:45 y cada lámina tiene responsable", sum(tiempos$Segundos) <= 465 && all(nzchar(tiempos$Quién)),
+anotar("El guion cabe en 7:45 y cada diapositiva tiene responsable", sum(tiempos$Segundos) <= 465 && all(nzchar(tiempos$Quién)),
        sprintf("%d:%02d", sum(tiempos$Segundos) %/% 60, sum(tiempos$Segundos) %% 60))
 anotar("Hablan los cuatro integrantes", length(unique(tiempos$Quién)) == 4, paste(unique(tiempos$Quién), collapse = ", "))
 

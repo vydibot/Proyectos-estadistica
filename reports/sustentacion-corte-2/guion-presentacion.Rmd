@@ -1,6 +1,6 @@
 ---
 title: "Guion de la sustentación del corte 2"
-subtitle: "Equipo 06 Barrera · Sábado 21 de noviembre de 2026 · 8 minutos, 10 láminas y 5 minutos de preguntas"
+subtitle: "Equipo 06 Barrera · Sábado 21 de noviembre de 2026 · 8 minutos, 10 diapositivas y 5 minutos de preguntas"
 author: "Uso interno del equipo"
 date: "Cifras tomadas de informe-decisiones-corte-2.Rmd (outputs/sustentacion-corte-2/tables/cifras.csv)"
 output:
@@ -48,24 +48,24 @@ nombre <- c(David = c_("IntegranteDavid"), Luisa = c_("IntegranteLuisa"), Jairo 
 Las reglas de la sustentación (rúbrica, secciones 4 y 5):
 
 * **8 minutos de presentación; en el minuto 8 se corta.** El guion suma `r "7:45"`: quedan 15 segundos de margen.
-* **Hablan los cuatro**, del negocio y no de R, **sin leer la pantalla**. El texto de cada lámina es para ensayar, no para leer: lo que hay que llevar en la cabeza son las cifras de la columna «Cifras que no pueden faltar».
-* **5 minutos de preguntas, al menos una a cada integrante, sobre cualquier parte del trabajo.** Si un integrante dice «eso lo hizo otro», el equipo pasa a la fórmula (5·G + 15·I)/20. Por eso cada uno estudia también las láminas de los demás (sección «Preguntas cruzadas»).
+* **Hablan los cuatro**, del negocio y no de R, **sin leer la pantalla**. El texto de cada diapositiva es para ensayar, no para leer: lo que hay que llevar en la cabeza son las cifras de la columna «Cifras que no pueden faltar».
+* **5 minutos de preguntas, al menos una a cada integrante, sobre cualquier parte del trabajo.** Si un integrante dice «eso lo hizo otro», el equipo pasa a la fórmula (5·G + 15·I)/20. Por eso cada uno estudia también las diapositivas de los demás (sección «Preguntas cruzadas»).
 * **Cada respuesta lleva una cifra o un caso.** Una respuesta bien dicha pero sin cifra vale la mitad.
 * **Descuentos que hay que evitar:** decir que una componente demuestra una causa o una capacidad (−0,3), y decir «autovalor» o «vector propio» sin decir qué significa para el cliente (−0,2). Ver la sección «Palabras que restan».
 
 **El hilo de la historia** (las cinco frases que los cuatro deben saber de memoria):
 
-1. **La pregunta.** El Ministerio debe decidir dónde invertir en 2024, en cupos o en tutorías, y la eficiencia del sistema cae desde 2020.
+1. **La pregunta.** El Ministerio debe decidir dónde invertir en 2025, con los datos de 2024, en cupos o en tutorías, y la eficiencia del sistema cae desde 2020.
 2. **Los datos.** Usamos los 30 indicadores y sacamos del cálculo `r c_("Errores")` registros mal anotados antes de contar.
 3. **El resumen.** Seis números con nombre guardan `r c_("PctK")` de cada 100 partes: dos dicen dónde invertir y cuatro dicen en qué.
 4. **Lo que se gana.** Con seis números no se escapa ninguno de los `r c_("GrupoDes")` municipios donde más se abandona; con dos se escapaban `r c_("EscapanDesDos")`.
 5. **La respuesta.** Cupos para `r c_("FondoInfra")` municipios y tutorías para `r c_("FondoTut")`; primero los `r c_("ZonaDos")` que necesitan los dos.
 
-Las láminas cuentan la historia y no llevan la ficha de cuatro campos; esa ficha está en la tabla de decisiones del .Rmd. En las preguntas, cada respuesta sigue la fórmula: **«Decidimos ___, porque ___ [la cifra]. La otra opción era ___. Al cliente le cambia ___».**
+Las diapositivas cuentan la historia y no llevan la ficha de cuatro campos; esa ficha está en la tabla de decisiones del .Rmd. En las preguntas, cada respuesta sigue la fórmula: **«Decidimos ___, porque ___ [la cifra]. La otra opción era ___. Al cliente le cambia ___».**
 
 ```{r guion-datos}
 guion <- data.frame(
-  Lámina = 1:10,
+  Diapositiva = 1:10,
   Contenido = c("El cliente y su decisión", "Decisión 1 · ¿Qué variables entran?", "Decisión 2 · ¿Qué hacemos con faltantes y atípicos?",
                 "Decisión 3 · ¿Estandarizamos?", "Decisión 4 · ¿Tiene sentido resumir?", "Decisión 5 · ¿Cuántas componentes?",
                 "Decisión 6 · ¿Qué mide cada una?", "Decisión 7 · ¿Qué pierde el cliente con un solo número?",
@@ -74,8 +74,8 @@ guion <- data.frame(
   Segundos = c(40, 45, 55, 40, 40, 45, 45, 50, 55, 50),
   stringsAsFactors = FALSE)
 guion$Texto <- c(
-  paste0("Nuestro cliente es la Dirección de Cobertura y Equidad Territorial del Ministerio de Educación, y tiene una pregunta concreta: ¿dónde invertir en 2024, en cupos o en tutorías? ",
-         "Va a repartir dos fondos entre ", c_("MunicipiosVeinticuatro"), " municipios: uno de cupos, para donde los niños no logran entrar, y uno de tutorías, para donde entran pero no aprueban o se van. ",
+  paste0("Nuestro cliente es la Dirección de Cobertura y Equidad Territorial del Ministerio de Educación, y tiene una pregunta concreta: ¿dónde invertir en 2025, en cupos o en tutorías? ",
+         "Con los datos de 2024, el último año disponible, va a repartir dos fondos entre ", c_("MunicipiosVeinticuatro"), " municipios: uno de cupos, para donde los niños no logran entrar, y uno de tutorías, para donde entran pero no aprueban o se van. ",
          "Hoy decide con 30 indicadores por municipio, más de 33.000 cifras. Y hay urgencia: desde 2020 la eficiencia del sistema cae, y la repitencia pasó de ",
          c_("RepDiecinueve"), " % a ", c_("RepVeinticuatro"), " %. Nos preguntó si puede resumir esos indicadores sin dejar a nadie por fuera, y si de verdad son dos problemas distintos."),
   paste0("Empezamos por los datos. Usamos los 30 indicadores, sin escoger a mano: el resumen nos dirá cuáles se repiten. Del archivo original quedaron por fuera ",
@@ -143,16 +143,16 @@ write.csv(guion, file.path(dir_tab, "guion_tiempos.csv"), row.names = FALSE, fil
 # Reparto y tiempos
 
 ```{r reparto}
-tabla(transform(guion[, c("Lámina", "Contenido", "Quién", "Segundos", "Segundos estimados", "Cifras")],
+tabla(transform(guion[, c("Diapositiva", "Contenido", "Quién", "Segundos", "Segundos estimados", "Cifras")],
                 Quién = nombre[Quién], Segundos = fmt_t(Segundos), `Segundos estimados` = fmt_t(`Segundos estimados`), check.names = FALSE),
-      col.names = c("Lámina", "Qué cuenta", "Quién", "Tiempo asignado", "Tiempo del texto (a 155 palabras por minuto)", "Cifras que no pueden faltar"),
+      col.names = c("Diapositiva", "Qué cuenta", "Quién", "Tiempo asignado", "Tiempo del texto (a 155 palabras por minuto)", "Cifras que no pueden faltar"),
       caption = paste0("Total asignado: ", fmt_t(total), " de 8:00. Total del texto: ", fmt_t(sum(guion$`Segundos estimados`)), "."))
 por_persona <- aggregate(Segundos ~ Quién, data = guion, sum)
-tabla(data.frame(Integrante = nombre[por_persona$Quién], Láminas = tapply(guion$Lámina, guion$Quién, function(x) paste(x, collapse = ", "))[por_persona$Quién],
+tabla(data.frame(Integrante = nombre[por_persona$Quién], Diapositivas = tapply(guion$Diapositiva, guion$Quién, function(x) paste(x, collapse = ", "))[por_persona$Quién],
                  Tiempo = fmt_t(por_persona$Segundos)), caption = "Tiempo de cada integrante")
 ```
 
-Cronómetro sugerido para quien controla el tiempo: al terminar la lámina 3 deben ir **2:20**; al terminar la 6, **4:25**; al terminar la 8, **6:00**. Si al pasar a la lámina 9 van en más de 6:15, Gabriela recorta la explicación de las flechas y dice solo las zonas.
+Cronómetro sugerido para quien controla el tiempo: al terminar la diapositiva 3 deben ir **2:20**; al terminar la 6, **4:25**; al terminar la 8, **6:00**. Si al pasar a la diapositiva 9 van en más de 6:15, Gabriela recorta la explicación de las flechas y dice solo las zonas.
 
 ```{r integrantes, results = "asis"}
 preguntas_propias <- list(
@@ -182,30 +182,30 @@ preguntas_propias <- list(
     c("¿Por qué tutorías es más grande que cupos?", paste0("Porque tiene tres formas de necesitarla y cupos una: tutorías ", c_("FondoTut"), ", cupos ", c_("FondoInfra"), ". Con el corte a 1,5 el total baja a ", c_("SensUnoMedio"), ".")),
     c("¿Hay grupos?", paste0("No: un solo pico. El mayor hueco en el 98 % central es de ", c_("HuecoAcc"), " variaciones típicas en acceso. Los grupos los define el Ministerio con el corte.")),
     c("¿Y si se asigna por región?", paste0("La Amazonía tiene menos acceso promedio, pero ", c_("AmaEnAnd"), " de cada 100 de sus municipios caen en la zona andina. Desplaza, no separa.")),
-    c("¿Por qué 2024 y no todos los años?", paste0("La decisión es de 2024. Los 14 años sirven para estimar el resumen y ver la evolución: las seis componentes de 2024 se parecen a las de los 14 años (congruencia ", c_("CongVeinticuatro"), ").")),
+    c("¿Por qué 2024 y no todos los años?", paste0("Es el último año con datos: la inversión es para 2025 y se decide con 2024. Los 14 años sirven para estimar el resumen y ver la evolución: las seis componentes de 2024 se parecen a las de los 14 años (congruencia ", c_("CongVeinticuatro"), ").")),
     c("¿La lista de 2024 depende del salto de la repitencia?", paste0("Poco: sin las 5 variables de repitencia, ", c_("CoincideSinRep"), " de cada 100 municipios quedan en la misma zona."))))
 for (quien in names(nombre)) {
   filas <- guion[guion$Quién == quien, ]
-  cat("\n\n# ", nombre[[quien]], ": láminas ", paste(filas$Lámina, collapse = ", "), " (", fmt_t(sum(filas$Segundos)), ")\n\n", sep = "")
+  cat("\n\n# ", nombre[[quien]], ": diapositivas ", paste(filas$Diapositiva, collapse = ", "), " (", fmt_t(sum(filas$Segundos)), ")\n\n", sep = "")
   for (i in seq_len(nrow(filas))) {
     f <- filas[i, ]
-    cat("\n\n## Lámina ", f$Lámina, ". ", f$Contenido, " · ", fmt_t(f$Segundos), "\n\n", sep = "")
+    cat("\n\n## Diapositiva ", f$Diapositiva, ". ", f$Contenido, " · ", fmt_t(f$Segundos), "\n\n", sep = "")
     cat("**Lo que dices** (", f$Palabras, " palabras, unos ", fmt_t(f$`Segundos estimados`), "):\n\n> ", f$Texto, "\n\n", sep = "")
     cat("**Cifras que no pueden faltar:** ", f$Cifras, "\n\n", sep = "")
     cat("**Paso al siguiente:** ", f$Paso, "\n\n", sep = "")
   }
-  cat("\n\n## Si el docente te pregunta por tus láminas\n\n")
+  cat("\n\n## Si el docente te pregunta por tus diapositivas\n\n")
   for (p in preguntas_propias[[quien]]) cat("* **", p[1], "** ", p[2], "\n", sep = "")
 }
 ```
 
 # Preguntas cruzadas: cada uno responde por el trabajo de los otros
 
-El docente escoge quién responde. Cada integrante debe poder contestar estas preguntas aunque no sean de sus láminas. En los ensayos, cada pregunta la contesta alguien que **no** presentó esa lámina.
+El docente escoge quién responde. Cada integrante debe poder contestar estas preguntas aunque no sean de sus diapositivas. En los ensayos, cada pregunta la contesta alguien que **no** presentó esa diapositiva.
 
 ```{r cruzadas}
 cruzadas <- data.frame(
-  Lámina = c(2, 3, 3, 4, 6, 7, 8, 9, 10, 10),
+  Diapositiva = c(2, 3, 3, 4, 6, 7, 8, 9, 10, 10),
   Pregunta = c("¿Cuántas variables entran y cuáles se quedaron por fuera?", "¿Cuántos casos salieron y por qué?", "Muéstreme un atípico: ¿es error o caso real?",
                "¿Estandarizaron? ¿Cuánto cambia la primera componente?", "¿Cuántas componentes usan y cuánto guardan?", "¿Cómo se llama la tercera componente y por qué?",
                "¿Cuántos municipios se escapan con un solo número?", "¿Cuántos municipios caen en cada zona?", "¿Qué le recomiendan al cliente?", "¿Qué no saben todavía?"),
@@ -315,9 +315,9 @@ tabla(data.frame(
 
 # Plan de ensayo y lista del día
 
-**Ensayo 1 (jueves 19):** presentación completa con cronómetro, cada uno con su texto. Después, ronda cruzada: cada integrante responde dos preguntas de la sección «Preguntas cruzadas» sobre láminas que no presentó.
+**Ensayo 1 (jueves 19):** presentación completa con cronómetro, cada uno con su texto. Después, ronda cruzada: cada integrante responde dos preguntas de la sección «Preguntas cruzadas» sobre diapositivas que no presentó.
 
-**Ensayo 2 (viernes 20, antes de las 6:00 p. m.):** presentación sin el texto, solo con la lámina. Meta: terminar entre 7:30 y 7:50. Ronda de cinco minutos con el «Banco de preguntas difíciles», con un integrante haciendo de docente.
+**Ensayo 2 (viernes 20, antes de las 6:00 p. m.):** presentación sin el texto, solo con la diapositiva. Meta: terminar entre 7:30 y 7:50. Ronda de cinco minutos con el «Banco de preguntas difíciles», con un integrante haciendo de docente.
 
 **Entrega (viernes 20, 6:00 p. m., Moodle):** los tres archivos de `reports/sustentacion-corte-2/entrega-moodle/` (el .Rmd, el .html y el PDF). Después de esa hora no se cambia nada; se sustenta con lo entregado.
 

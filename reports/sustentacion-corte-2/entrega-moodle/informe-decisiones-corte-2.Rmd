@@ -2,7 +2,7 @@
 title: "Las decisiones que tomamos con los datos"
 subtitle: "Sustentación del corte 2 · Estadística Multidimensional (26158) · grupo 020-81 · Equipo 06 Barrera"
 author: "David Santiago Lugo Piñeros · Luisa Fernanda Velasco López · Jairo Arturo Barrera Mosquera · Gabriela Martínez Silva"
-date: "Entrega: viernes 20 de noviembre de 2026 · Sustentación: sábado 21 de noviembre de 2026"
+date: "21 de noviembre de 2026"
 output:
   html_document:
     toc: true
@@ -46,7 +46,7 @@ source(file.path(project_root, "scripts", "helpers_datos.R"))   # cargar_educaci
 integrantes <- c(David = "David Santiago Lugo Piñeros", Luisa = "Luisa Fernanda Velasco López",
                  Jairo = "Jairo Arturo Barrera Mosquera", Gabriela = "Gabriela Martínez Silva")
 
-# Carpetas de salida: tablas y figuras del informe, y figuras y cifras de las láminas
+# Carpetas de salida: tablas y figuras del informe, y figuras y cifras de las diapositivas
 dir_tab  <- file.path(project_root, "outputs", "sustentacion-corte-2", "tables")
 dir_fig  <- file.path(project_root, "outputs", "sustentacion-corte-2", "figures")
 dir_pres <- file.path(project_root, "presentacion", "sustentacion-corte-2")
@@ -74,7 +74,7 @@ verificar <- function(condicion, descripcion) {
 
 guardar_tabla <- function(df, nombre) write.csv(df, file.path(dir_tab, nombre), row.names = FALSE, fileEncoding = "UTF-8")
 guardar_fig <- function(g, nombre, w = 9, h = 5.4) ggsave(file.path(dir_fig, paste0(nombre, ".png")), g, width = w, height = h, dpi = 110, bg = "white")
-# Figuras de las láminas: PDF vectorial al tamaño final (columna izquierda de una lámina 16:9)
+# Figuras de las diapositivas: PDF vectorial al tamaño final (columna izquierda de una lámina 16:9)
 guardar_lamina <- function(g, nombre, w = 8.4, h = 6.0) ggsave(file.path(dir_lam, paste0(nombre, ".pdf")), g, width = w, height = h,
                                                               units = "cm", device = cairo_pdf, bg = "white")
 
@@ -120,13 +120,11 @@ set.seed(20261120)
 ```
 # Cómo leer este informe
 
-Este informe acompaña la sustentación del corte 2. Cuenta las nueve decisiones que tomamos con los datos, en el mismo orden de las láminas, para el cliente del caso: la **Dirección de Cobertura y Equidad Territorial del Ministerio de Educación Nacional**. Cada decisión se lee igual:
+Este informe acompaña la sustentación del corte 2. Cuenta las nueve decisiones que tomamos con los datos, en el mismo orden de las diapositivas, para el cliente del caso: la **Dirección de Cobertura y Equidad Territorial del Ministerio de Educación Nacional**. Cada decisión se lee igual:
 
 * **Qué se ve:** la tabla o la gráfica, con su cifra.
 * **Qué le dice al cliente:** lo que esa cifra significa para la Dirección.
 * **Qué decidimos:** la decisión. Cierra con su ficha: qué decidimos, qué otra opción había, qué cifra lo sostiene y qué le cambia al cliente.
-
-El código está plegado; el botón **Code** de cada bloque lo muestra. Todo el cálculo corre al principio, en el bloque `motor`, para que la tabla de decisiones de abajo tenga sus cifras, y cada bloque de código aparece junto a la decisión que sostiene. Este mismo archivo escribe las figuras y las cifras de las láminas (`presentacion/sustentacion-corte-2/`): las láminas y este informe dicen lo mismo.
 
 # La tabla de decisiones
 
@@ -138,9 +136,9 @@ tabla(decisiones, caption = "Las nueve decisiones de la sustentación: qué deci
 
 **Cliente.** La Dirección de Cobertura y Equidad Territorial del Ministerio de Educación Nacional.
 
-**Decisión.** En 2024 debe repartir dos fondos extraordinarios entre los municipios: uno de **infraestructura y cupos**, para donde los niños y jóvenes no logran entrar al sistema (acceso), y uno de **tutorías y acompañamiento**, para donde entran pero no avanzan o se van (permanencia y rendimiento).
+**Decisión.** En 2025 debe repartir dos fondos extraordinarios entre los municipios, con los datos de 2024, el último año disponible: uno de **infraestructura y cupos**, para donde los niños y jóvenes no logran entrar al sistema (acceso), y uno de **tutorías y acompañamiento**, para donde entran pero no avanzan o se van (permanencia y rendimiento).
 
-**Con qué decide hoy.** Con 30 indicadores por municipio. En 2024 son `r cv("MunicipiosVeinticuatro")` municipios: `r cv("CifrasVeinticuatro")` cifras para comparar.
+**Con qué decide hoy.** Con 30 indicadores por municipio. En 2024, el último año con datos, son `r cv("MunicipiosVeinticuatro")` municipios: `r cv("CifrasVeinticuatro")` cifras para comparar.
 
 **Las dos preguntas** son las del taller del 31 de octubre, ahora con los 30 indicadores:
 
@@ -262,11 +260,11 @@ g_onehot
 tabla(eta_tab, digits = 1, caption = "Qué parte de cada lectura del mapa explica cada categoría (R² ajustado, de cada 100)")
 ```
 
-**Qué se ve.** Entran los 30 indicadores: 11 de matrícula y cobertura, 4 de aprobación, 4 de reprobación, 5 de deserción, 5 de repitencia y la población de 5 a 16 años. Del archivo original quedaron por fuera `r cv("ColumnasExcluidas")` columnas: dos códigos que repiten el nombre, la entidad territorial y su código, dos de infraestructura vacías en más de la mitad de los registros (ningún dato en `r cv("AniosSinInfra")`) y dos de transición idénticas entre sí. Con one-hot de municipios (`r cv("ColMunicipios")` columnas), PC1 pasa de `r cv("PCUno")` a `r cv("PCUnoMunicipios")` de cada 100 y hacen falta `r cv("ParaOchentaMunicipios")` componentes para llegar a 80; con departamentos, PC1 baja a `r cv("PCUnoDepartamentos")`. Pero el mapa no cambia: el plano de cada variante conserva entre `r cv("RDosAmbos")` y `r cv("RDosDepartamentos")` de cada 100 partes del PC1 de los 30 indicadores. Con «ambos» sobran `r cv("DependenciasAmbos")` columnas, porque cada municipio está en un solo departamento: las columnas de departamento se deducen de las de municipio. Si las columnas 0/1 solo se centran, casi no pesan y el resultado es prácticamente el de los 30 indicadores.
-
-**Qué le dice al cliente.** No tiene que escoger de antemano cuáles de sus 30 indicadores mirar: el resumen los usa todos y muestra cuáles repiten información (decisión 4). La geografía no es un indicador más. Estandarizada, cada municipio pesa lo mismo que la cobertura, y el resumen se llena de columnas que solo dicen «este registro es de tal municipio». Sí sirve para leer el mapa: el municipio explica `r cv("EtaMunAcceso")` de cada 100 partes de la posición en acceso, porque un municipio cambia poco de un año a otro, y el año explica `r cv("EtaAnioEficiencia")` de cada 100 partes de la eficiencia (el salto de 2020, decisión 9).
-
-**Qué decidimos.** Entran los 30 indicadores, sin ninguna de las cuatro variantes de one-hot. Las categorías se usan para leer: el año para la evolución, la región y el departamento para comparar zonas del mapa, y el municipio para contar casos.
+> ⭐ **Qué se ve.** Entran los 30 indicadores: 11 de matrícula y cobertura, 4 de aprobación, 4 de reprobación, 5 de deserción, 5 de repitencia y la población de 5 a 16 años. Del archivo original quedaron por fuera `r cv("ColumnasExcluidas")` columnas: dos códigos que repiten el nombre, la entidad territorial y su código, dos de infraestructura vacías en más de la mitad de los registros (ningún dato en `r cv("AniosSinInfra")`) y dos de transición idénticas entre sí. Con one-hot de municipios (`r cv("ColMunicipios")` columnas), PC1 pasa de `r cv("PCUno")` a `r cv("PCUnoMunicipios")` de cada 100 y hacen falta `r cv("ParaOchentaMunicipios")` componentes para llegar a 80; con departamentos, PC1 baja a `r cv("PCUnoDepartamentos")`. Pero el mapa no cambia: el plano de cada variante conserva entre `r cv("RDosAmbos")` y `r cv("RDosDepartamentos")` de cada 100 partes del PC1 de los 30 indicadores. Con «ambos» sobran `r cv("DependenciasAmbos")` columnas, porque cada municipio está en un solo departamento: las columnas de departamento se deducen de las de municipio. Si las columnas 0/1 solo se centran, casi no pesan y el resultado es prácticamente el de los 30 indicadores.
+>
+> ⭐ **Qué le dice al cliente.** No tiene que escoger de antemano cuáles de sus 30 indicadores mirar: el resumen los usa todos y muestra cuáles repiten información (decisión 4). La geografía no es un indicador más. Estandarizada, cada municipio pesa lo mismo que la cobertura, y el resumen se llena de columnas que solo dicen «este registro es de tal municipio». Sí sirve para leer el mapa: el municipio explica `r cv("EtaMunAcceso")` de cada 100 partes de la posición en acceso, porque un municipio cambia poco de un año a otro, y el año explica `r cv("EtaAnioEficiencia")` de cada 100 partes de la eficiencia (el salto de 2020, decisión 9).
+>
+> ⭐ **Qué decidimos.** Entran los 30 indicadores, sin ninguna de las cuatro variantes de one-hot. Las categorías se usan para leer: el año para la evolución, la región y el departamento para comparar zonas del mapa, y el municipio para contar casos.
 
 ```{r ver-ficha-1, echo = FALSE}
 ficha(1)
@@ -365,11 +363,11 @@ tabla(data.frame(Variable = names(falta_var)[1:6], `Registros quitados a los que
       caption = "Las variables que más faltan entre los registros quitados (a un registro le pueden faltar varias)")
 ```
 
-**Qué se ve.** `educacion_limpio.csv` no tiene ningún faltante en los 30 indicadores (anexo B). Para llegar a él, la limpieza del corte 1 quitó `r cv("Quitados")` de los `r cv("Municipal")` registros municipales (`r cv("PctQuitados")` %) por tener algún dato vacío. Casi todos (`r cv("QuitadosPrimeros")`) son de 2011-2015, donde se perdió entre `r f1(min(quitados_anio$Pct[1:5]), 0)` % y `r f1(max(quitados_anio$Pct[1:5]), 0)` % de los registros de cada año; de 2021 a 2024 no se quitó ninguno. Repetimos esa limpieza en memoria sobre el archivo original y reproduce `educacion_limpio.csv` valor por valor.
-
-**Qué le dice al cliente.** La decisión de 2024 no pierde ningún municipio por faltantes. Lo que sí cambia es la lectura de la historia: los años 2011-2015 tienen menos municipios que los demás, así que su promedio no es comparable con el de 2016-2024.
-
-**Qué decidimos.** No imputar nada: se trabaja con el archivo limpio, y 2011-2015 se marca como panel incompleto en la evolución.
+> ⭐ **Qué se ve.** `educacion_limpio.csv` no tiene ningún faltante en los 30 indicadores (anexo B). Para llegar a él, la limpieza del corte 1 quitó `r cv("Quitados")` de los `r cv("Municipal")` registros municipales (`r cv("PctQuitados")` %) por tener algún dato vacío. Casi todos (`r cv("QuitadosPrimeros")`) son de 2011-2015, donde se perdió entre `r f1(min(quitados_anio$Pct[1:5]), 0)` % y `r f1(max(quitados_anio$Pct[1:5]), 0)` % de los registros de cada año; de 2021 a 2024 no se quitó ninguno. Repetimos esa limpieza en memoria sobre el archivo original y reproduce `educacion_limpio.csv` valor por valor.
+>
+> ⭐ **Qué le dice al cliente.** La decisión de 2024 no pierde ningún municipio por faltantes. Lo que sí cambia es la lectura de la historia: los años 2011-2015 tienen menos municipios que los demás, así que su promedio no es comparable con el de 2016-2024.
+>
+> ⭐ **Qué decidimos.** No imputar nada: se trabaja con el archivo limpio, y 2011-2015 se marca como panel incompleto en la evolución.
 
 ## Atípicos: los registros que están lejos de todos a la vez
 
@@ -504,19 +502,19 @@ tabla(val24 %>% select(Municipio, Departamento, Niños, `Cobertura neta (%)`, Ti
       caption = paste0("Lista de validación de 2024: los ", n_val24, " municipios que se revisan a mano antes de asignar"))
 ```
 
-**Qué se ve.** La distancia de Mahalanobis mide qué tan lejos está un registro de todos los demás a la vez, teniendo en cuenta que los indicadores se mueven juntos. Con el umbral del 99 % de la chi-cuadrado (`r cv("Umbral")`) quedan marcados `r cv("Marcados")` registros, `r cv("PctMarcados")` de cada 100, cuando se esperaría 1. El gráfico Q-Q muestra por qué: los datos no son normales, la mayoría está más cerca del centro de lo esperado y unos pocos están cientos de veces más lejos. Además, varios indicadores casi se deducen de otros, y la distancia castiga mucho cualquier descuadre entre ellos. Por eso la usamos para ordenar y revisar caso por caso, no como prueba.
-
-Para decidir con cada caso usamos una regla que no depende del ojo. En cada nivel, aprobación + reprobación + deserción debe dar 100 %: cada estudiante aprueba, reprueba o abandona. El redondeo explica a lo sumo 0,015 puntos; marcamos error cuando la suma se aparta más de 0,1 puntos. La incumplen `r cv("Errores")` registros, y los `r cv("Errores")` están entre los marcados:
-
-* `r cv("ErroresVacio")` tienen un nivel sin estudiantes anotado con 0 %: en 7 áreas de Amazonas, Guainía y Vaupés, la secundaria o la media no tiene estudiantes y sus tasas aparecen como 0 % de aprobación, como si nadie aprobara.
-* `r cv("ErroresCero")` tienen todos los indicadores en cero: Papunaua (Vaupés), de 2021 a 2024.
-* `r cv("ErroresSuma")` tienen una suma distinta de 100 %: Albania (102,1 % en secundaria), Soacha, La Apartada y Hatonuevo, todos de 2011.
-
-De los 10 registros más lejanos, `r cv("ErroresTopDiez")` son errores. Los casos reales más lejanos son Puerto Colombia (Guainía), con deserción en secundaria de 31,9 % y repitencia de más de 20 %, y Bogotá, por su tamaño (1,47 millones de niños de 5 a 16 años). Después de quitar los errores repetimos la distancia: marca `r cv("MarcadosDespues")` registros y el más lejano es `r cv("MaxDespues")`, un caso real. El conteo sube porque, sin los errores, la suma de 100 % se cumple casi exacta y la distancia castiga más cualquier combinación rara: otra razón para no leer el umbral como prueba.
-
-**Qué le dice al cliente.** Los registros que están más lejos de todos son, casi todos, datos mal anotados. Si se dejaran, el resumen leería «0 % de aprobación» donde no hay estudiantes y empujaría a esos municipios al fondo de tutorías por un error. Los casos reales lejanos son municipios que de verdad son así: Puerto Colombia es un candidato a tutorías, y Bogotá solo está lejos por su tamaño, que casi no pesa en el mapa.
-
-**Qué decidimos.** Los `r cv("Errores")` errores se corrigen quitándolos del cálculo, porque el dato real no se puede reconstruir, y pasan a una lista de validación con una acción para el cliente. En 2024 son `r cv("ErroresVeinticuatro")` municipios: `r cv("VacioVeinticuatro")` sin estudiantes en secundaria o media, que son candidatos directos a infraestructura si se confirma que no hay oferta, y Papunaua, sin datos. Los `r cv("Estudiados")` casos reales se estudian y se quedan: `r cv("EstudiadosDentro")` de cada 100 quedan dentro de la nube del mapa, porque su distancia viene de direcciones que el mapa no dibuja. El modelo queda con `r cv("Base")` registros de `r cv("MunicipiosBase")` municipios; al corregir, el plano pasa de `r cv("PlanoAntes")` a `r cv("PlanoDespues")` de cada 100, y PC1 y PC2 siguen midiendo lo mismo (congruencia `r cv("CongruenciaCorreccion")`).
+> ⭐ **Qué se ve.** La distancia de Mahalanobis mide qué tan lejos está un registro de todos los demás a la vez, teniendo en cuenta que los indicadores se mueven juntos. Con el umbral del 99 % de la chi-cuadrado (`r cv("Umbral")`) quedan marcados `r cv("Marcados")` registros, `r cv("PctMarcados")` de cada 100, cuando se esperaría 1. El gráfico Q-Q muestra por qué: los datos no son normales, la mayoría está más cerca del centro de lo esperado y unos pocos están cientos de veces más lejos. Además, varios indicadores casi se deducen de otros, y la distancia castiga mucho cualquier descuadre entre ellos. Por eso la usamos para ordenar y revisar caso por caso, no como prueba.
+>
+> Para decidir con cada caso usamos una regla que no depende del ojo. En cada nivel, aprobación + reprobación + deserción debe dar 100 %: cada estudiante aprueba, reprueba o abandona. El redondeo explica a lo sumo 0,015 puntos; marcamos error cuando la suma se aparta más de 0,1 puntos. La incumplen `r cv("Errores")` registros, y los `r cv("Errores")` están entre los marcados:
+>
+> * `r cv("ErroresVacio")` tienen un nivel sin estudiantes anotado con 0 %: en 7 áreas de Amazonas, Guainía y Vaupés, la secundaria o la media no tiene estudiantes y sus tasas aparecen como 0 % de aprobación, como si nadie aprobara.
+> * `r cv("ErroresCero")` tienen todos los indicadores en cero: Papunaua (Vaupés), de 2021 a 2024.
+> * `r cv("ErroresSuma")` tienen una suma distinta de 100 %: Albania (102,1 % en secundaria), Soacha, La Apartada y Hatonuevo, todos de 2011.
+>
+> De los 10 registros más lejanos, `r cv("ErroresTopDiez")` son errores. Los casos reales más lejanos son Puerto Colombia (Guainía), con deserción en secundaria de 31,9 % y repitencia de más de 20 %, y Bogotá, por su tamaño (1,47 millones de niños de 5 a 16 años). Después de quitar los errores repetimos la distancia: marca `r cv("MarcadosDespues")` registros y el más lejano es `r cv("MaxDespues")`, un caso real. El conteo sube porque, sin los errores, la suma de 100 % se cumple casi exacta y la distancia castiga más cualquier combinación rara: otra razón para no leer el umbral como prueba.
+>
+> ⭐ **Qué le dice al cliente.** Los registros que están más lejos de todos son, casi todos, datos mal anotados. Si se dejaran, el resumen leería «0 % de aprobación» donde no hay estudiantes y empujaría a esos municipios al fondo de tutorías por un error. Los casos reales lejanos son municipios que de verdad son así: Puerto Colombia es un candidato a tutorías, y Bogotá solo está lejos por su tamaño, que casi no pesa en el mapa.
+>
+> ⭐ **Qué decidimos.** Los `r cv("Errores")` errores se corrigen quitándolos del cálculo, porque el dato real no se puede reconstruir, y pasan a una lista de validación con una acción para el cliente. En 2024 son `r cv("ErroresVeinticuatro")` municipios: `r cv("VacioVeinticuatro")` sin estudiantes en secundaria o media, que son candidatos directos a infraestructura si se confirma que no hay oferta, y Papunaua, sin datos. Los `r cv("Estudiados")` casos reales se estudian y se quedan: `r cv("EstudiadosDentro")` de cada 100 quedan dentro de la nube del mapa, porque su distancia viene de direcciones que el mapa no dibuja. El modelo queda con `r cv("Base")` registros de `r cv("MunicipiosBase")` municipios; al corregir, el plano pasa de `r cv("PlanoAntes")` a `r cv("PlanoDespues")` de cada 100, y PC1 y PC2 siguen midiendo lo mismo (congruencia `r cv("CongruenciaCorreccion")`).
 
 ```{r ver-ficha-2, echo = FALSE}
 ficha(2)
@@ -599,11 +597,11 @@ tabla(desv %>% arrange(Familia, desc(Desviacion)) %>% transmute(Indicador = Etiq
 tabla(comparacion_escala, digits = 2, caption = "La primera componente con y sin estandarizar")
 ```
 
-**Qué se ve.** La población de 5 a 16 años tiene una desviación de `r cv("SdPoblacion")` niños; las otras 29 son tasas, con desviaciones entre `r cv("SdTasaMin")` y `r cv("SdTasaMax")`. Sin estandarizar, PC1 guarda `r cv("PCUnoSinEstandarizar")` de cada 100 partes y es la población sola. Aun quitando la población, sin estandarizar PC1 guarda `r cv("PCUnoSinPoblacion")` de cada 100 y la manda la `r tolower(cv("MandaSinPoblacion"))`, la tasa que más varía; la deserción, que varía en centésimas, casi no cuenta. Estandarizando, PC1 guarda `r cv("PCUno")` de cada 100 y ningún indicador pesa más de `r cv("PesoMaximo")`.
-
-**Qué le dice al cliente.** Sin estandarizar, el resumen ordenaría a los municipios por su tamaño, y sin el tamaño, por la cobertura bruta. Unos pocos puntos de deserción pueden ser tan graves como muchos puntos de cobertura: no debe ser la unidad de medida la que decida qué importa.
-
-**Qué decidimos.** Estandarizamos: cada indicador se mide en variaciones típicas antes del PCA, que es lo mismo que resumir la matriz de correlación.
+> ⭐ **Qué se ve.** La población de 5 a 16 años tiene una desviación de `r cv("SdPoblacion")` niños; las otras 29 son tasas, con desviaciones entre `r cv("SdTasaMin")` y `r cv("SdTasaMax")`. Sin estandarizar, PC1 guarda `r cv("PCUnoSinEstandarizar")` de cada 100 partes y es la población sola. Aun quitando la población, sin estandarizar PC1 guarda `r cv("PCUnoSinPoblacion")` de cada 100 y la manda la `r tolower(cv("MandaSinPoblacion"))`, la tasa que más varía; la deserción, que varía en centésimas, casi no cuenta. Estandarizando, PC1 guarda `r cv("PCUno")` de cada 100 y ningún indicador pesa más de `r cv("PesoMaximo")`.
+>
+> ⭐ **Qué le dice al cliente.** Sin estandarizar, el resumen ordenaría a los municipios por su tamaño, y sin el tamaño, por la cobertura bruta. Unos pocos puntos de deserción pueden ser tan graves como muchos puntos de cobertura: no debe ser la unidad de medida la que decida qué importa.
+>
+> ⭐ **Qué decidimos.** Estandarizamos: cada indicador se mide en variaciones típicas antes del PCA, que es lo mismo que resumir la matriz de correlación.
 
 ```{r ver-ficha-3, echo = FALSE}
 ficha(3)
@@ -646,11 +644,11 @@ tabla(pares_clave, digits = 2, caption = "Qué se repite y qué va solo: parejas
 g_rep
 ```
 
-**Qué se ve.** De las `r cv("ParesTotal")` parejas de indicadores, `r cv("Pares")` tienen una correlación de 0,70 o más (en valor absoluto) y `r cv("ParesNueve")` de 0,90 o más. Se repite cada indicador general con sus niveles (repitencia y repitencia en primaria: `r cv("RRepPri")`), la cobertura neta con la bruta (`r cv("RNetaBruta")`) y la aprobación con la reprobación (`r cv("RAprRep")`). Va sola la población: su correlación más alta con otro indicador es `r cv("RPobMax")`. Y entre familias casi no hay relación: cobertura neta y deserción, `r cv("RCobDes")`; cobertura neta y aprobación, `r cv("RCobApr")`; deserción y repitencia, `r cv("RDesRep")`.
-
-**Qué le dice al cliente.** Sus 30 indicadores cuentan pocas historias, varias veces: revisar la cobertura por nivel añade poco a revisar la cobertura general. Pero no es una sola historia. Saber cómo está un municipio en cobertura no dice nada de su aprobación ni de su deserción, y abandonar y repetir son dos maneras distintas de no avanzar.
-
-**Qué decidimos.** Sí tiene sentido resumir. Desde ya se sabe que hará falta más de un número, porque acceso y permanencia van por separado, y que la deserción y la repitencia son las que más riesgo tienen de perderse en el resumen.
+> ⭐ **Qué se ve.** De las `r cv("ParesTotal")` parejas de indicadores, `r cv("Pares")` tienen una correlación de 0,70 o más (en valor absoluto) y `r cv("ParesNueve")` de 0,90 o más. Se repite cada indicador general con sus niveles (repitencia y repitencia en primaria: `r cv("RRepPri")`), la cobertura neta con la bruta (`r cv("RNetaBruta")`) y la aprobación con la reprobación (`r cv("RAprRep")`). Va sola la población: su correlación más alta con otro indicador es `r cv("RPobMax")`. Y entre familias casi no hay relación: cobertura neta y deserción, `r cv("RCobDes")`; cobertura neta y aprobación, `r cv("RCobApr")`; deserción y repitencia, `r cv("RDesRep")`.
+>
+> ⭐ **Qué le dice al cliente.** Sus 30 indicadores cuentan pocas historias, varias veces: revisar la cobertura por nivel añade poco a revisar la cobertura general. Pero no es una sola historia. Saber cómo está un municipio en cobertura no dice nada de su aprobación ni de su deserción, y abandonar y repetir son dos maneras distintas de no avanzar.
+>
+> ⭐ **Qué decidimos.** Sí tiene sentido resumir. Desde ya se sabe que hará falta más de un número, porque acceso y permanencia van por separado, y que la deserción y la repitencia son las que más riesgo tienen de perderse en el resumen.
 
 ```{r ver-ficha-4, echo = FALSE}
 ficha(4)
@@ -681,11 +679,11 @@ tabla(head(varianza, 10) %>% transmute(Componente, `Cuántos indicadores vale` =
       digits = 2, caption = "Lo que guarda cada una de las 10 primeras componentes")
 ```
 
-**Qué se ve.** PC1 guarda `r cv("PCUno")` de cada 100 partes de la información de los 30 indicadores y PC2 casi lo mismo, `r cv("PCDos")`: juntas, `r cv("PlanoDespues")`, la mitad. Cada una «vale» unos 7 indicadores (`r cv("ValeUno")` y `r cv("ValeDos")`); eso es lo que en clase se llama el autovalor de la componente. Las seis primeras valen más que un indicador solo y guardan `r cv("PctK")` de cada 100 partes; la séptima vale `r cv("ValeSiete")` y es casi solo la población. Con seis componentes, el resumen conserva `r cv("EduK")` de cada 100 partes de cada indicador educativo, en promedio; con dos conservaba `r cv("EduDos")`. La diferencia está en la deserción y la repitencia: con dos se conserva `r cv("RecogeDes")` y `r cv("RecogeRep")` de cada 100 partes de ellas; con seis, `r cv("RecogeDesK")` y `r cv("RecogeRepK")`.
-
-**Qué le dice al cliente.** Dos números guardan la mitad de lo que dicen sus 30 indicadores, y justo la mitad que se pierde es la que necesita el fondo de tutorías: la deserción y la repitencia. Seis números guardan cerca de ocho de cada diez partes de cada indicador educativo, y son pocos para revisarlos. La séptima componente es el tamaño del municipio; ese dato se usa directo para contar a cuántos niños llega cada fondo, no como resumen.
-
-**Qué decidimos.** Seis componentes, que guardan `r cv("PctK")` de cada 100 partes. La razón es lo que necesita el cliente: con ellas, la necesidad de cupos y la de tutorías quedan bien medidas (decisión 7). Coincide con la regla de quedarse con las que valen más que un indicador solo (`r cv("Kaiser")`) y queda dentro de la franja de 70 a 80 de cada 100.
+> ⭐ **Qué se ve.** PC1 guarda `r cv("PCUno")` de cada 100 partes de la información de los 30 indicadores y PC2 casi lo mismo, `r cv("PCDos")`: juntas, `r cv("PlanoDespues")`, la mitad. Cada una «vale» unos 7 indicadores (`r cv("ValeUno")` y `r cv("ValeDos")`); eso es lo que en clase se llama el autovalor de la componente. Las seis primeras valen más que un indicador solo y guardan `r cv("PctK")` de cada 100 partes; la séptima vale `r cv("ValeSiete")` y es casi solo la población. Con seis componentes, el resumen conserva `r cv("EduK")` de cada 100 partes de cada indicador educativo, en promedio; con dos conservaba `r cv("EduDos")`. La diferencia está en la deserción y la repitencia: con dos se conserva `r cv("RecogeDes")` y `r cv("RecogeRep")` de cada 100 partes de ellas; con seis, `r cv("RecogeDesK")` y `r cv("RecogeRepK")`.
+>
+> ⭐ **Qué le dice al cliente.** Dos números guardan la mitad de lo que dicen sus 30 indicadores, y justo la mitad que se pierde es la que necesita el fondo de tutorías: la deserción y la repitencia. Seis números guardan cerca de ocho de cada diez partes de cada indicador educativo, y son pocos para revisarlos. La séptima componente es el tamaño del municipio; ese dato se usa directo para contar a cuántos niños llega cada fondo, no como resumen.
+>
+> ⭐ **Qué decidimos.** Seis componentes, que guardan `r cv("PctK")` de cada 100 partes. La razón es lo que necesita el cliente: con ellas, la necesidad de cupos y la de tutorías quedan bien medidas (decisión 7). Coincide con la regla de quedarse con las que valen más que un indicador solo (`r cv("Kaiser")`) y queda dentro de la franja de 70 a 80 de cada 100.
 
 ```{r ver-ficha-5, echo = FALSE}
 ficha(5)
@@ -732,16 +730,16 @@ g_pesos
 tabla(pesos %>% arrange(Familia, desc(abs(PC1))) %>% select(-Variable), digits = 2, caption = "Pesos de las seis componentes y parte de cada indicador que guardan dos y seis componentes")
 ```
 
-**Qué se ve.** En PC1, los `r cv("TopAcc")` pesos más altos son las 11 variables de matrícula y cobertura (de `r cv("PesoAccMin")` a `r cv("PesoAccMax")`). En PC2 manda la aprobación (de `r cv("PesoAprDosMin")` a `r cv("PesoAprDosMax")`) frente a la reprobación (de `r cv("PesoRepDosMin")` a `r cv("PesoRepDosMax")`) y la deserción. PC3 opone la deserción (de `r cv("PesoDesTresMin")` a `r cv("PesoDesTresMax")`) a la repitencia (de `r cv("PesoRepTresMin")` a `r cv("PesoRepTresMax")`). PC4 opone la reprobación a la repitencia, con la repitencia general en `r cv("PesoRepitCuatro")`. PC5 opone la cobertura bruta de primaria (`r cv("PesoPrimCinco")`) a la cobertura neta de media (`r cv("PesoMediaCinco")`). PC6 opone la aprobación en media (`r cv("PesoAprSeis")`) a la deserción en media (`r cv("PesoDesSeis")`). La población casi no pesa en ninguna de las seis (a lo sumo `r cv("PesoPoblacion")`).
-
-**Qué le dice al cliente.** Las seis componentes tienen nombre, y se reparten en dos preguntas:
-
-* **Dónde.** **PC1 · Acceso** sube cuando sube la cobertura en todos los niveles; es la pregunta del fondo de infraestructura. **PC2 · Eficiencia interna** sube cuando más estudiantes aprueban y menos reprueban o abandonan; es la del fondo de tutorías.
-* **En qué.** **PC3 · Abandonar frente a repetir** separa los municipios donde el que no avanza se va de aquellos donde se queda repitiendo: dice si la tutoría debe retener o reforzar. **PC4 · Reprobar frente a repetir** dice si el que reprueba repite el grado o sigue. **PC5 · Primaria frente a secundaria y media** dice en qué nivel faltan cupos. **PC6 · La educación media** dice si el problema está en los últimos grados.
-
-Los nombres los pusimos nosotros mirando los pesos: dicen qué indicadores se mueven juntos, no por qué. PC1 también sube un poco con la aprobación y PC2 baja un poco con la cobertura (de `r cv("PesoAccDosMin")` a `r cv("PesoAccDosMax")`). Por eso la decisión no se toma con una componente sola, sino con las dos necesidades que se arman con las seis (decisión 7).
-
-**Qué decidimos.** Las seis componentes se llaman Acceso, Eficiencia interna, Abandonar frente a repetir, Reprobar frente a repetir, Primaria frente a secundaria y media, y La educación media. Las dos primeras dicen dónde invertir y las otras cuatro, en qué.
+> ⭐ **Qué se ve.** En PC1, los `r cv("TopAcc")` pesos más altos son las 11 variables de matrícula y cobertura (de `r cv("PesoAccMin")` a `r cv("PesoAccMax")`). En PC2 manda la aprobación (de `r cv("PesoAprDosMin")` a `r cv("PesoAprDosMax")`) frente a la reprobación (de `r cv("PesoRepDosMin")` a `r cv("PesoRepDosMax")`) y la deserción. PC3 opone la deserción (de `r cv("PesoDesTresMin")` a `r cv("PesoDesTresMax")`) a la repitencia (de `r cv("PesoRepTresMin")` a `r cv("PesoRepTresMax")`). PC4 opone la reprobación a la repitencia, con la repitencia general en `r cv("PesoRepitCuatro")`. PC5 opone la cobertura bruta de primaria (`r cv("PesoPrimCinco")`) a la cobertura neta de media (`r cv("PesoMediaCinco")`). PC6 opone la aprobación en media (`r cv("PesoAprSeis")`) a la deserción en media (`r cv("PesoDesSeis")`). La población casi no pesa en ninguna de las seis (a lo sumo `r cv("PesoPoblacion")`).
+>
+> ⭐ **Qué le dice al cliente.** Las seis componentes tienen nombre, y se reparten en dos preguntas:
+>
+> * **Dónde.** **PC1 · Acceso** sube cuando sube la cobertura en todos los niveles; es la pregunta del fondo de infraestructura. **PC2 · Eficiencia interna** sube cuando más estudiantes aprueban y menos reprueban o abandonan; es la del fondo de tutorías.
+> * **En qué.** **PC3 · Abandonar frente a repetir** separa los municipios donde el que no avanza se va de aquellos donde se queda repitiendo: dice si la tutoría debe retener o reforzar. **PC4 · Reprobar frente a repetir** dice si el que reprueba repite el grado o sigue. **PC5 · Primaria frente a secundaria y media** dice en qué nivel faltan cupos. **PC6 · La educación media** dice si el problema está en los últimos grados.
+>
+> Los nombres los pusimos nosotros mirando los pesos: dicen qué indicadores se mueven juntos, no por qué. PC1 también sube un poco con la aprobación y PC2 baja un poco con la cobertura (de `r cv("PesoAccDosMin")` a `r cv("PesoAccDosMax")`). Por eso la decisión no se toma con una componente sola, sino con las dos necesidades que se arman con las seis (decisión 7).
+>
+> ⭐ **Qué decidimos.** Las seis componentes se llaman Acceso, Eficiencia interna, Abandonar frente a repetir, Reprobar frente a repetir, Primaria frente a secundaria y media, y La educación media. Las dos primeras dicen dónde invertir y las otras cuatro, en qué.
 
 ```{r ver-ficha-6, echo = FALSE}
 ficha(6)
@@ -797,7 +795,7 @@ guardar_tabla(curva_k, "d7_cuantas_componentes_hacen_falta.csv")
 ```
 
 ```{r anio2024, eval = FALSE}
-# La decisión es de 2024: un municipio = un caso
+# La decisión de 2025 se toma con los datos de 2024: un municipio = un caso
 en24 <- base$AÑO == "2024"
 b24 <- base[en24, ]
 n24 <- nrow(b24)
@@ -962,11 +960,11 @@ tabla(ej_rpt %>% transmute(Municipio = MUNICIPIO, Departamento = DEPARTAMENTO, `
       caption = "Municipios con repitencia alta que dos números dejaban por fuera y las seis componentes encuentran")
 ```
 
-**Qué se ve.** Con seis componentes, las cuatro lecturas quedan casi iguales a las que darían los 30 indicadores sin resumir: acceso `r cv("RAccK")`, aprender `r cv("RAprK")`, permanecer `r cv("RPerK")` y no repetir `r cv("RRepK")` de cada 100 (R²). Con dos componentes, permanecer y no repetir se medían en `r cv("RPerDos")` y `r cv("RRepDos")`. En 2024, con un corte a una variación típica por debajo del promedio, de los `r cv("GrupoDes")` municipios con deserción mayor que 6,5 % quedan fuera de la línea de permanecer `r cv("EscapanDesUno")` con un solo número (PC1), `r cv("EscapanDesDos")` con dos y `r cv("EscapanDesSeis")` con seis componentes. De los `r cv("GrupoRpt")` con más repitencia quedan fuera `r cv("EscapanRptUno")`, `r cv("EscapanRptDos")` y `r cv("EscapanRptSeis")`; de los `r cv("GrupoCob")` con cobertura neta de 60 % o menos, `r cv("EscapanCobUno")`, `r cv("EscapanCobDos")` y `r cv("EscapanCobSeis")`. En aprender, dos números ya alcanzaban (`r cv("EscapanAprDos")` de `r cv("GrupoApr")`); con seis quedan fuera `r cv("EscapanAprSeis")`, casi lo mismo que con los 30 indicadores sin resumir (`r cv("EscapanAprCrudo")`), porque la línea mira la aprobación y la reprobación juntas.
-
-**Qué le dice al cliente.** Un solo número mezcla los dos fondos: un municipio que está bien en uno y mal en el otro queda en el medio, como si estuviera bien. Dos números arreglan la cobertura y la aprobación, pero no ven a los que abandonan ni a los que repiten: el plano guarda apenas `r cv("RecogeDes")` de cada 100 partes de la deserción y `r cv("RecogeRep")` de la repitencia. Con seis componentes, la lista de tutorías encuentra a los `r cv("GrupoDes")` municipios donde más se abandona.
-
-**Qué decidimos.** No priorizar con uno ni con dos números. Cada municipio se lee en acceso (fondo de cupos) y en tres líneas de tutoría, todas armadas con las seis componentes.
+> ⭐ **Qué se ve.** Con seis componentes, las cuatro lecturas quedan casi iguales a las que darían los 30 indicadores sin resumir: acceso `r cv("RAccK")`, aprender `r cv("RAprK")`, permanecer `r cv("RPerK")` y no repetir `r cv("RRepK")` de cada 100 (R²). Con dos componentes, permanecer y no repetir se medían en `r cv("RPerDos")` y `r cv("RRepDos")`. En 2024, con un corte a una variación típica por debajo del promedio, de los `r cv("GrupoDes")` municipios con deserción mayor que 6,5 % quedan fuera de la línea de permanecer `r cv("EscapanDesUno")` con un solo número (PC1), `r cv("EscapanDesDos")` con dos y `r cv("EscapanDesSeis")` con seis componentes. De los `r cv("GrupoRpt")` con más repitencia quedan fuera `r cv("EscapanRptUno")`, `r cv("EscapanRptDos")` y `r cv("EscapanRptSeis")`; de los `r cv("GrupoCob")` con cobertura neta de 60 % o menos, `r cv("EscapanCobUno")`, `r cv("EscapanCobDos")` y `r cv("EscapanCobSeis")`. En aprender, dos números ya alcanzaban (`r cv("EscapanAprDos")` de `r cv("GrupoApr")`); con seis quedan fuera `r cv("EscapanAprSeis")`, casi lo mismo que con los 30 indicadores sin resumir (`r cv("EscapanAprCrudo")`), porque la línea mira la aprobación y la reprobación juntas.
+>
+> ⭐ **Qué le dice al cliente.** Un solo número mezcla los dos fondos: un municipio que está bien en uno y mal en el otro queda en el medio, como si estuviera bien. Dos números arreglan la cobertura y la aprobación, pero no ven a los que abandonan ni a los que repiten: el plano guarda apenas `r cv("RecogeDes")` de cada 100 partes de la deserción y `r cv("RecogeRep")` de la repitencia. Con seis componentes, la lista de tutorías encuentra a los `r cv("GrupoDes")` municipios donde más se abandona.
+>
+> ⭐ **Qué decidimos.** No priorizar con uno ni con dos números. Cada municipio se lee en acceso (fondo de cupos) y en tres líneas de tutoría, todas armadas con las seis componentes.
 
 ```{r ver-ficha-7, echo = FALSE}
 ficha(7)
@@ -1028,7 +1026,7 @@ tabla(tabla_angulos, digits = 2, caption = "Ángulos entre flechas del biplot fr
 tabla(cor_lecturas, digits = 2, caption = "Correlación de PC1, PC2 y la lectura sobre las flechas con los indicadores generales")
 ```
 
-**Qué se ve.** El biplot de PC1 y PC2 muestra qué va con qué. Las 11 flechas de acceso van juntas (entre ellas hay a lo sumo `r cv("AnguloHaz")`°). La aprobación apunta hacia arriba a la derecha, y la reprobación y la deserción en contra. Entre las flechas de acceso y las de eficiencia hay `r cv("AnguloFlechas")`°: van cada una por su lado, como decía la correlación entre cobertura y aprobación (`r cv("RCobApr")`). La deserción y la repitencia son flechas cortas (el plano guarda `r cv("RecogeDes")` y `r cv("RecogeRep")` de cada 100 partes de ellas) y la población es casi un punto. Esas flechas cortas son la razón para decidir con seis componentes y no con este plano.
+> ⭐ **Qué se ve.** El biplot de PC1 y PC2 muestra qué va con qué. Las 11 flechas de acceso van juntas (entre ellas hay a lo sumo `r cv("AnguloHaz")`°). La aprobación apunta hacia arriba a la derecha, y la reprobación y la deserción en contra. Entre las flechas de acceso y las de eficiencia hay `r cv("AnguloFlechas")`°: van cada una por su lado, como decía la correlación entre cobertura y aprobación (`r cv("RCobApr")`). La deserción y la repitencia son flechas cortas (el plano guarda `r cv("RecogeDes")` y `r cv("RecogeRep")` de cada 100 partes de ellas) y la población es casi un punto. Esas flechas cortas son la razón para decidir con seis componentes y no con este plano.
 
 ## ¿Grupos o un continuo?
 
@@ -1037,7 +1035,7 @@ g_densidad
 tabla(continuo, digits = 2, caption = "Grupos (picos separados por un valle) y huecos en cada lectura")
 ```
 
-**Qué se ve.** En acceso y en eficiencia hay una sola mancha: un solo pico, sin valles. Dentro del 98 % central, el mayor hueco entre dos municipios vecinos es de `r cv("HuecoAcc")` variaciones típicas en acceso y de `r cv("HuecoEfi")` en eficiencia. No hay ningún punto donde termine un grupo y empiece otro.
+> ⭐ **Qué se ve.** En acceso y en eficiencia hay una sola mancha: un solo pico, sin valles. Dentro del 98 % central, el mayor hueco entre dos municipios vecinos es de `r cv("HuecoAcc")` variaciones típicas en acceso y de `r cv("HuecoEfi")` en eficiencia. No hay ningún punto donde termine un grupo y empiece otro.
 
 ## La decisión en el mapa
 
@@ -1050,7 +1048,7 @@ tabla(perfil_dos, digits = 1, caption = "Comparación: las zonas con dos compone
 
 Como los grupos no vienen hechos, el Ministerio los define con dos cortes, uno por fondo, con el criterio de clase: quedar más de una variación típica por debajo del promedio de 2024.
 
-**Qué se ve.** En 2024 quedan `r cv("ZonaInfra")` municipios solo en cupos, `r cv("ZonaTut")` solo en tutorías, `r cv("ZonaDos")` en los dos fondos y `r cv("ZonaNinguno")` sin priorizar. La zona de cupos tiene cobertura neta de `r cv("CobInfra")` % y aprueba `r cv("AprInfra")` %; la de tutorías tiene cobertura de `r cv("CobTut")` % (los no priorizados, `r cv("CobNinguno")` %), aprueba `r cv("AprTut")` % y su deserción es de `r cv("DesTut")` %. La zona de tutorías es más grande que la de cupos porque tiene tres líneas: aprender (`r cv("LineaAprender")` municipios), permanecer (`r cv("LineaPermanecer")`) y no repetir (`r cv("LineaNoRepetir")`); un municipio puede estar en varias. `r cv("CoincideDos")` de cada 100 municipios quedan en la misma zona con dos y con seis componentes: los que cambian son, sobre todo, los que abandonan o repiten y que el plano de dos no veía.
+> ⭐ **Qué se ve.** En 2024 quedan `r cv("ZonaInfra")` municipios solo en cupos, `r cv("ZonaTut")` solo en tutorías, `r cv("ZonaDos")` en los dos fondos y `r cv("ZonaNinguno")` sin priorizar. La zona de cupos tiene cobertura neta de `r cv("CobInfra")` % y aprueba `r cv("AprInfra")` %; la de tutorías tiene cobertura de `r cv("CobTut")` % (los no priorizados, `r cv("CobNinguno")` %), aprueba `r cv("AprTut")` % y su deserción es de `r cv("DesTut")` %. La zona de tutorías es más grande que la de cupos porque tiene tres líneas: aprender (`r cv("LineaAprender")` municipios), permanecer (`r cv("LineaPermanecer")`) y no repetir (`r cv("LineaNoRepetir")`); un municipio puede estar en varias. `r cv("CoincideDos")` de cada 100 municipios quedan en la misma zona con dos y con seis componentes: los que cambian son, sobre todo, los que abandonan o repiten y que el plano de dos no veía.
 
 ## ¿Los grupos que el cliente conoce se separan?
 
@@ -1059,11 +1057,11 @@ g_regiones
 tabla(reg24, digits = 2, caption = "Posición promedio de cada región en 2024")
 ```
 
-**Qué se ve.** La Amazonía es la región con menos acceso y menos eficiencia promedio, pero `r cv("AmaEnAnd")` de cada 100 de sus municipios caen dentro de la zona donde está el 90 % de los municipios andinos. La región desplaza la nube, pero no la separa.
-
-**Qué le dice al cliente.** No hay tipos de municipio: pasan de forma gradual de situaciones difíciles a situaciones consolidadas. Cualquier grupo es una frontera que pone el Ministerio, y los municipios cerca del corte se parecen a los del otro lado. Por la misma razón, asignar por región sería injusto: dejaría por fuera a municipios andinos que necesitan el fondo y se lo daría a amazónicos que no.
-
-**Qué decidimos.** Dos cortes, uno por fondo, a una variación típica por debajo del promedio de 2024 en acceso y en eficiencia. El corte lo mueve el cliente según su presupuesto: a 0,5 entran `r cv("SensMedio")` municipios; a 1,5, `r cv("SensUnoMedio")`.
+> ⭐ **Qué se ve.** La Amazonía es la región con menos acceso y menos eficiencia promedio, pero `r cv("AmaEnAnd")` de cada 100 de sus municipios caen dentro de la zona donde está el 90 % de los municipios andinos. La región desplaza la nube, pero no la separa.
+>
+> ⭐ **Qué le dice al cliente.** No hay tipos de municipio: pasan de forma gradual de situaciones difíciles a situaciones consolidadas. Cualquier grupo es una frontera que pone el Ministerio, y los municipios cerca del corte se parecen a los del otro lado. Por la misma razón, asignar por región sería injusto: dejaría por fuera a municipios andinos que necesitan el fondo y se lo daría a amazónicos que no.
+>
+> ⭐ **Qué decidimos.** Dos cortes, uno por fondo, a una variación típica por debajo del promedio de 2024 en acceso y en eficiencia. El corte lo mueve el cliente según su presupuesto: a 0,5 entran `r cv("SensMedio")` municipios; a 1,5, `r cv("SensUnoMedio")`.
 
 ```{r ver-ficha-8, echo = FALSE}
 ficha(8)
@@ -1137,7 +1135,7 @@ tabla(ninos, caption = "A cuántos niños de 5 a 16 años llega cada zona en 202
 tabla(head(deptos24, 10), digits = 1, caption = "Los 10 departamentos con más municipios en algún fondo (2024)")
 ```
 
-**Qué se ve.** De los `r cv("FondoInfra")` municipios de cupos, `r cv("TipoAlta")` necesitan cupos sobre todo en secundaria y media y `r cv("TipoBaja")` en transición y primaria. De los `r cv("FondoTut")` de tutorías, `r cv("TipoPermanecer")` necesitan retener a los que abandonan, `r cv("TipoNoRepetir")` reforzar a los que repiten y `r cv("TipoAprender")` mejorar la aprobación. Los dos fondos llegan a `r cv("NinosInfra")` y `r cv("NinosTut")` niños de 5 a 16 años. Los departamentos con más municipios en algún fondo son `r cv("DeptosTop")`.
+> ⭐ **Qué se ve.** De los `r cv("FondoInfra")` municipios de cupos, `r cv("TipoAlta")` necesitan cupos sobre todo en secundaria y media y `r cv("TipoBaja")` en transición y primaria. De los `r cv("FondoTut")` de tutorías, `r cv("TipoPermanecer")` necesitan retener a los que abandonan, `r cv("TipoNoRepetir")` reforzar a los que repiten y `r cv("TipoAprender")` mejorar la aprobación. Los dos fondos llegan a `r cv("NinosInfra")` y `r cv("NinosTut")` niños de 5 a 16 años. Los departamentos con más municipios en algún fondo son `r cv("DeptosTop")`.
 
 ## Los 14 años
 
@@ -1146,7 +1144,7 @@ g_evol
 tabla(evolucion, digits = 2, caption = "El resumen año por año: promedio de cada lectura, medianas de los indicadores y parecido de las seis componentes de cada año con las de los 14 años")
 ```
 
-**Qué se ve.** Las seis componentes de cada año se parecen a las de los 14 años: en 2024 la congruencia es `r cv("CongVeinticuatro")`, y la más baja es la de `r cv("AnioCongMinima")` (`r cv("CongMinima")`), un año que también se comporta raro en Mahalanobis. Un PCA solo con 2024 guarda `r cv("PlanoVeinticuatro")` de cada 100 partes con seis componentes. Lo que sí cambia es el promedio. La eficiencia cae desde 2020: pasa de `r cv("EfiDiecinueve")` variaciones típicas en 2019 a `r cv("EfiVeinte")` en 2020 y `r cv("EfiVeinticuatro")` en 2024, justo cuando la repitencia mediana salta de `r cv("RepDiecinueve")` % a `r cv("RepVeinte")` % y llega a `r cv("RepVeinticuatro")` %. La cobertura neta mediana pasa de `r cv("CobOnce")` % en 2011 a `r cv("CobVeinticuatro")` % en 2024.
+> ⭐ **Qué se ve.** Las seis componentes de cada año se parecen a las de los 14 años: en 2024 la congruencia es `r cv("CongVeinticuatro")`, y la más baja es la de `r cv("AnioCongMinima")` (`r cv("CongMinima")`), un año que también se comporta raro en Mahalanobis. Un PCA solo con 2024 guarda `r cv("PlanoVeinticuatro")` de cada 100 partes con seis componentes. Lo que sí cambia es el promedio. La eficiencia cae desde 2020: pasa de `r cv("EfiDiecinueve")` variaciones típicas en 2019 a `r cv("EfiVeinte")` en 2020 y `r cv("EfiVeinticuatro")` en 2024, justo cuando la repitencia mediana salta de `r cv("RepDiecinueve")` % a `r cv("RepVeinte")` % y llega a `r cv("RepVeinticuatro")` %. La cobertura neta mediana pasa de `r cv("CobOnce")` % en 2011 a `r cv("CobVeinticuatro")` % en 2024.
 
 ## Quién se repite y qué tan firme es la lista
 
@@ -1163,17 +1161,17 @@ tabla(data.frame(
 tabla(lista24 %>% filter(Zona == "Los dos fondos"), digits = 1, caption = "Los municipios de 2024 que necesitan los dos fondos (la lista completa de cada zona está en outputs/sustentacion-corte-2/tables/d9_municipios_2024_por_zona.csv)")
 ```
 
-**Qué se ve.** De los `r cv("FondoInfra")` municipios de cupos de 2024, `r cv("PersInfra")` estuvieron en esa zona 3 o más de los últimos 5 años (`r cv("PctPersInfra")` de cada 100); de los `r cv("FondoTut")` de tutorías, `r cv("PersTut")` (`r cv("PctPersTut")` de cada 100). Si se quitan las 5 variables de repitencia, `r cv("CoincideSinRep")` de cada 100 municipios quedan en la misma zona. Si 2024 se midiera contra el promedio de los 14 años, y no contra el de 2024, entrarían más municipios: `r cv("PanelInfra")` a cupos y `r cv("PanelTut")` a tutorías.
+> ⭐ **Qué se ve.** De los `r cv("FondoInfra")` municipios de cupos de 2024, `r cv("PersInfra")` estuvieron en esa zona 3 o más de los últimos 5 años (`r cv("PctPersInfra")` de cada 100); de los `r cv("FondoTut")` de tutorías, `r cv("PersTut")` (`r cv("PctPersTut")` de cada 100). Si se quitan las 5 variables de repitencia, `r cv("CoincideSinRep")` de cada 100 municipios quedan en la misma zona. Si 2024 se midiera contra el promedio de los 14 años, y no contra el de 2024, entrarían más municipios: `r cv("PanelInfra")` a cupos y `r cv("PanelTut")` a tutorías.
+>
+> ⭐ **Qué le dice al cliente.** Ya sabe dónde invertir, en qué y a cuántos niños llega. El problema de acceso es estable: casi siempre son los mismos municipios. El de eficiencia cambia más de un año a otro. La lista de 2024 depende poco del salto de la repitencia, pero el nivel general de eficiencia sí: si el salto de 2020 es un cambio en cómo se registra la repitencia, medir contra los 14 años inflaría el fondo de tutorías.
+>
+> ⭐ **Qué decidimos.** La recomendación al cliente:
+>
+> 1. Abrir **dos convocatorias en 2025**, con los datos de 2024: cupos para `r cv("FondoInfra")` municipios, sobre todo en secundaria y media (`r cv("TipoAlta")`), y tutorías para `r cv("FondoTut")`: `r cv("TipoPermanecer")` para retener, `r cv("TipoNoRepetir")` para no repetir y `r cv("TipoAprender")` para aprender.
+> 2. Empezar por los `r cv("ZonaDos")` que necesitan los dos fondos y, dentro de cada uno, por los que se repiten en su zona (`r cv("PersInfra")` y `r cv("PersTut")`).
+> 3. Validar antes de asignar los `r cv("ErroresVeinticuatro")` municipios de la lista de validación (decisión 2), los `r cv("CobCien")` con cobertura neta mayor que 100 % y los `r cv("DesFueraTut")` con deserción alta que quedan fuera de tutorías.
 
-**Qué le dice al cliente.** Ya sabe dónde invertir, en qué y a cuántos niños llega. El problema de acceso es estable: casi siempre son los mismos municipios. El de eficiencia cambia más de un año a otro. La lista de 2024 depende poco del salto de la repitencia, pero el nivel general de eficiencia sí: si el salto de 2020 es un cambio en cómo se registra la repitencia, medir contra los 14 años inflaría el fondo de tutorías.
-
-**Qué decidimos.** La recomendación al cliente:
-
-1. Abrir **dos convocatorias en 2024**: cupos para `r cv("FondoInfra")` municipios, sobre todo en secundaria y media (`r cv("TipoAlta")`), y tutorías para `r cv("FondoTut")`: `r cv("TipoPermanecer")` para retener, `r cv("TipoNoRepetir")` para no repetir y `r cv("TipoAprender")` para aprender.
-2. Empezar por los `r cv("ZonaDos")` que necesitan los dos fondos y, dentro de cada uno, por los que se repiten en su zona (`r cv("PersInfra")` y `r cv("PersTut")`).
-3. Validar antes de asignar los `r cv("ErroresVeinticuatro")` municipios de la lista de validación (decisión 2), los `r cv("CobCien")` con cobertura neta mayor que 100 % y los `r cv("DesFueraTut")` con deserción alta que quedan fuera de tutorías.
-
-**Lo que no se sabe todavía:** si la caída de la eficiencia desde 2020 es real o un cambio en el registro de la repitencia; cuánto presupuesto hay, que es lo que fija el corte; y si ampliar la cobertura mejora la eficiencia. El análisis dice que van por separado, no qué pasa si se cambia una.
+> **Lo que no se sabe todavía:** si la caída de la eficiencia desde 2020 es real o un cambio en el registro de la repitencia; cuánto presupuesto hay, que es lo que fija el corte; y si ampliar la cobertura mejora la eficiencia. El análisis dice que van por separado, no qué pasa si se cambia una.
 
 ```{r ver-ficha-9, echo = FALSE}
 ficha(9)
@@ -1181,9 +1179,9 @@ ficha(9)
 
 # Respuesta a las dos preguntas
 
-**P1. ¿Puede resumir sus 30 indicadores en uno o dos números sin dejar por fuera a los municipios que más necesitan ayuda?** En uno no, y en dos tampoco del todo. Dos números guardan `r cv("PlanoDespues")` de cada 100 partes de la información y dejan por fuera de la línea de permanecer a `r cv("EscapanDesDos")` de los `r cv("GrupoDes")` municipios con deserción alta. Seis componentes guardan `r cv("PctK")` de cada 100 partes y no dejan por fuera a ninguno (`r cv("EscapanDesSeis")`). Con ellas el cliente lee cada municipio en cuatro cifras: acceso, aprender, permanecer y no repetir.
+* **P1. ¿Puede resumir sus 30 indicadores en uno o dos números sin dejar por fuera a los municipios que más necesitan ayuda?** En uno no, y en dos tampoco del todo. Dos números guardan `r cv("PlanoDespues")` de cada 100 partes de la información y dejan por fuera de la línea de permanecer a `r cv("EscapanDesDos")` de los `r cv("GrupoDes")` municipios con deserción alta. Seis componentes guardan `r cv("PctK")` de cada 100 partes y no dejan por fuera a ninguno (`r cv("EscapanDesSeis")`). Con ellas el cliente lee cada municipio en cuatro cifras: acceso, aprender, permanecer y no repetir.
 
-**P2. ¿Hay en sus indicadores dos dimensiones distintas, acceso y permanencia, que justifiquen tener dos fondos separados en vez de uno?** Sí. Las flechas de acceso y las de eficiencia forman `r cv("AnguloFlechas")`° en el biplot, la cobertura neta y la aprobación tienen una correlación de `r cv("RCobApr")`, y las dos primeras componentes guardan casi lo mismo (`r cv("PCUno")` y `r cv("PCDos")` de cada 100). Son dos direcciones en las que los indicadores se mueven juntos: un municipio puede estar bien en una y mal en la otra. En 2024, `r cv("ZonaInfra")` municipios necesitan solo cupos, `r cv("ZonaTut")` solo tutorías y `r cv("ZonaDos")` los dos.
+* **P2. ¿Hay en sus indicadores dos dimensiones distintas, acceso y permanencia, que justifiquen tener dos fondos separados en vez de uno?** Sí. Las flechas de acceso y las de eficiencia forman `r cv("AnguloFlechas")`° en el biplot, la cobertura neta y la aprobación tienen una correlación de `r cv("RCobApr")`, y las dos primeras componentes guardan casi lo mismo (`r cv("PCUno")` y `r cv("PCDos")` de cada 100). Son dos direcciones en las que los indicadores se mueven juntos: un municipio puede estar bien en una y mal en la otra. En 2024, `r cv("ZonaInfra")` municipios necesitan solo cupos, `r cv("ZonaTut")` solo tutorías y `r cv("ZonaDos")` los dos.
 
 # Qué no dice el PCA
 
@@ -1224,11 +1222,11 @@ correcciones <- data.frame(
     "Corte sobre el eje de PC2, que resta cobertura",
     "Frases como «¿capacidades latentes?» y «autovalor 1 (Kaiser)» sin traducir",
     "El análisis factorial dentro del informe del corte 2 y de la presentación integrada",
-    "Presentaciones .pptx de más de 10 láminas que recorren pasos técnicos",
+    "Presentaciones .pptx de más de 10 diapositivas que recorren pasos técnicos",
     "One-hot siempre con el año; no existían «solo departamentos» ni «solo municipios»",
     "El informe del corte 2 pesa más de 30 MB y reescribe educacion_limpio.csv al tejerse",
     "Versión 1 de esta entrega: dos componentes (49,7 de cada 100) y el mapa leído sobre las flechas",
-    "Versión 1 de esta entrega: láminas con una ficha de cuatro campos por decisión"),
+    "Versión 1 de esta entrega: diapositivas con una ficha de cuatro campos por decisión"),
   `Por qué importa` = c(
     "Si dos integrantes dan cifras distintas, se contradicen y la nota se calcula con (5·G + 15·I)/20",
     "La rúbrica pide decidir cuántas por la necesidad del cliente, no por una regla",
@@ -1238,7 +1236,7 @@ correcciones <- data.frame(
     "Mandaba a tutorías municipios con cobertura de 100 %",
     "Descuentos de −0,3 (causa o capacidad) y −0,2 (autovalor sin significado)",
     "No entra en esta sustentación (va el 5 de diciembre)",
-    "La sustentación exige máximo 10 láminas: el cliente y las 9 decisiones",
+    "La sustentación exige máximo 10 diapositivas: el cliente y las 9 decisiones",
     "Lo pidió el equipo para justificar la geografía",
     "El .html debe abrir solo en Moodle",
     paste0("Dos componentes guardan apenas ", cv("RecogeDes"), " de cada 100 partes de la deserción: se escapaban ", cv("EscapanDesDos"), " de ", cv("GrupoDes"), " municipios que abandonan"),
@@ -1250,13 +1248,13 @@ correcciones <- data.frame(
     paste0("Salen del cálculo; el plano pasa de ", cv("PlanoAntes"), " a ", cv("PlanoDespues"), " de cada 100"),
     paste0("La decisión se cuenta en los ", cv("Evaluables"), " municipios de 2024"),
     paste0("La decisión se toma con dos lecturas armadas con las seis componentes, no sobre un eje: la zona de tutorías tiene cobertura de ", cv("CobTut"), " % (sobre el eje de PC2 era ", cv("CobTutEjes"), " %)"),
-    "Glosario en el guion y revisión automática de las láminas",
+    "Glosario en el guion y revisión automática de las diapositivas",
     "Esta entrega no lo incluye",
-    "Láminas en Beamer: 10, con una ficha por decisión",
+    "Diapositivas en Beamer: 10, con una ficha por decisión",
     "Las cuatro variantes pedidas, sin el año (decisión 1)",
     "Este .Rmd no escribe en data/raw; figuras a 110 ppp",
     paste0("Versión 2: seis componentes y dos lecturas (acceso y eficiencia) armadas con ellas; ahora se escapan ", cv("EscapanDesSeis"), " de ", cv("GrupoDes")),
-    "Versión 2: láminas con un titular por mensaje, un gráfico y dos o tres frases; la tabla de decisiones sigue en el .Rmd y el guion dice los cuatro elementos"),
+    "Versión 2: diapositivas con un titular por mensaje, un gráfico y dos o tres frases; la tabla de decisiones sigue en el .Rmd y el guion dice los cuatro elementos"),
   check.names = FALSE)
 if (!is.null(z2)) correcciones$`Qué hicimos`[5] <- paste0(correcciones$`Qué hicimos`[5], " (en el corte 2 eran ", fi(z2$Registros[1]), ", ", fi(z2$Registros[2]), " y ",
                                                           fi(z2$Registros[3]), " registros; la zona de tutorías tenía cobertura de ", f1(z2$Cobertura_neta[2]), " %)")
@@ -1273,18 +1271,18 @@ Cada verificación detiene el tejido si falla: si este informe existe, todas se 
 tabla(verificaciones, caption = paste0(nrow(verificaciones), " verificaciones del análisis"))
 ```
 
-# Anexo C. Las cifras de las láminas
+# Anexo C. Las cifras de las diapositivas
 
-Las láminas leen estas cifras de `presentacion/sustentacion-corte-2/cifras.tex`; el guion y el informe completo las leen de `outputs/sustentacion-corte-2/tables/cifras.csv`.
+Las diapositivas leen estas cifras de `presentacion/sustentacion-corte-2/cifras.tex`; el guion y el informe completo las leen de `outputs/sustentacion-corte-2/tables/cifras.csv`.
 
 ```{r anexo-cifras, echo = FALSE}
-tabla(cifras %>% transmute(Clave = clave, Valor = valor, `Qué es` = descripcion), caption = "Cifras que usan las láminas y el guion")
+tabla(cifras %>% transmute(Clave = clave, Valor = valor, `Qué es` = descripcion), caption = "Cifras que usan las diapositivas y el guion")
 ```
 
 # Anexo D. El código de las figuras y las cifras
 
 ```{r figuras, eval = FALSE}
-# Figuras del informe (PNG) y de las láminas (PDF al tamaño de la lámina)
+# Figuras del informe (PNG) y de las diapositivas (PDF al tamaño de la lámina)
 etq_fam <- setNames(paste0(c("Matrícula y cobertura", "Aprobación", "Reprobación", "Deserción", "Repitencia", "Población"),
                            " (", as.vector(table(factor(fam, levels = orden_fam))), ")"), orden_fam)
 lab_log <- function(x) ifelse(x < 1, sub("0+$", "", f1(x, 3)), fi(x))
@@ -1575,11 +1573,11 @@ unlink(list.files(dir_lam, pattern = "\\.pdf$", full.names = TRUE))
 laminas <- list(d0 = list(l_d0, 6.6, 4.6), d1 = list(l_d1, 8.6, 6.0), d2 = list(l_d2, 8.6, 6.0), d3 = list(l_d3, 8.6, 6.0), d4 = list(l_d4, 8.6, 6.0),
                 d5 = list(l_d5, 8.6, 6.0), d7 = list(l_d7, 8.6, 6.0), d8a = list(l_d8a, 6.9, 5.3), d8b = list(l_d8b, 6.9, 5.3), d9 = list(l_d9, 8.6, 4.6))
 for (nombre in names(laminas)) guardar_lamina(laminas[[nombre]][[1]], nombre, w = laminas[[nombre]][[2]], h = laminas[[nombre]][[3]])
-verificar(all(file.exists(file.path(dir_lam, paste0(names(laminas), ".pdf")))), "Se escribieron las figuras de las láminas")
+verificar(all(file.exists(file.path(dir_lam, paste0(names(laminas), ".pdf")))), "Se escribieron las figuras de las diapositivas")
 ```
 
 ```{r cifras, eval = FALSE}
-# Una sola fuente de cifras: este bloque escribe cifras.tex (láminas) y cifras.csv (guion e informe completo)
+# Una sola fuente de cifras: este bloque escribe cifras.tex (diapositivas) y cifras.csv (guion e informe completo)
 cifras <- data.frame(clave = character(0), valor = character(0), descripcion = character(0))
 cf <- function(clave, valor, descripcion) cifras <<- rbind(cifras, data.frame(clave = clave, valor = as.character(valor), descripcion = descripcion))
 pct_trunc <- function(x, d = 2) f1(floor(x * 10^d) / 10^d, d)    # 99,99... se escribe 99,99 y no 100,00
@@ -1822,7 +1820,7 @@ decisiones <- data.frame(
     "Seis nombres: Acceso, Eficiencia interna, Abandonar frente a repetir, Reprobar frente a repetir, Primaria frente a secundaria y media, y La educación media. Las dos primeras dicen dónde invertir; las otras cuatro, en qué.",
     "No priorizar con uno ni con dos números: cada municipio se lee en acceso (cupos) y en tres líneas de tutoría (aprender, permanecer, no repetir), armadas con las seis componentes.",
     "No hay grupos: es un continuo. El Ministerio pone el corte, a una variación típica por debajo del promedio de 2024 en el acceso y en cualquiera de las tres líneas de tutoría.",
-    paste0("Dos convocatorias en 2024: cupos para ", cv("FondoInfra"), " municipios (", cv("TipoAlta"), " en secundaria y media) y tutorías para ", cv("FondoTut"),
+    paste0("Dos convocatorias en 2025, con los datos de 2024: cupos para ", cv("FondoInfra"), " municipios (", cv("TipoAlta"), " en secundaria y media) y tutorías para ", cv("FondoTut"),
            " (", cv("TipoPermanecer"), " para retener, ", cv("TipoNoRepetir"), " para no repetir y ", cv("TipoAprender"), " para aprender). Primero los ", cv("ZonaDos"), " que necesitan los dos.")),
   `Qué otra opción había` = c(
     "Usar 6 o 9 indicadores escogidos a mano (talleres), o agregar one-hot de solo departamentos, solo municipios o ambos.",

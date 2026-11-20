@@ -1,6 +1,6 @@
 % Sustentación del corte 2 · Estadística Multidimensional (26158) · Equipo 06 Barrera
 % Presentación para el cliente (Dirección de Cobertura y Equidad Territorial, MEN), contada como historia:
-% cada lámina tiene un titular con el mensaje, un gráfico y pocas frases. Las cifras vienen de cifras.tex y las
+% cada diapositiva tiene un titular con el mensaje, un gráfico y pocas frases. Las cifras vienen de cifras.tex y las
 % figuras de figuras/, que escribe reports/sustentacion-corte-2/informe-decisiones-corte-2.Rmd.
 % Compilar con pdflatex (dos pasadas) o con: Rscript scripts/render_sustentacion_corte2.R
 \documentclass[aspectratio=169,10pt]{beamer}
@@ -43,13 +43,13 @@
 \newcommand{\dato}[2]{{\LARGE\bfseries\color{azul}#1}\par\vspace{1pt}{\footnotesize\color{gris}#2}\par\vspace{8pt}}
 \newcommand{\frase}[1]{{\small #1\par}\vspace{6pt}}
 \newcommand{\fuente}{{\tiny\color{gris}Datos: Ministerio de Educación Nacional, 2011--2024 (educacion\_limpio.csv). Cálculos del equipo.}}
-% Lámina con gráfico a la izquierda y la historia a la derecha
+% Diapositiva con gráfico a la izquierda y la historia a la derecha
 \newcommand{\historia}[2]{%
   \begin{columns}[T,onlytextwidth]
     \column{0.59\textwidth}\vspace{0pt}\includegraphics[width=\linewidth,height=5.95cm,keepaspectratio]{figuras/#1}\par\fuente
     \column{0.38\textwidth}\vspace{2pt}#2
   \end{columns}}
-% Tarjeta de una componente (lámina 7)
+% Tarjeta de una componente (diapositiva 7)
 \newcommand{\tarjeta}[5]{%
   \begin{tikzpicture}
     \node[fill=fondo, rounded corners=3pt, text width=4.45cm, minimum height=2.55cm, inner sep=5pt, align=left, anchor=north west] at (0,0)
@@ -64,12 +64,12 @@
 \begin{document}
 
 % ===== 1. La pregunta: el cliente y su decisión ===================================
-\begin{frame}{¿Dónde invertir en 2024: en cupos o en tutorías?}
+\begin{frame}{¿Dónde invertir en 2025: en cupos o en tutorías?}
 \framesubtitle{Capítulo 1 · La pregunta · El cliente y su decisión}
 \begin{columns}[T,onlytextwidth]
   \column{0.53\textwidth}\vspace{0pt}
     \frase{\textbf{\color{azul}El cliente.} La Dirección de Cobertura y Equidad Territorial del Ministerio de Educación Nacional.}
-    \frase{\textbf{\color{azul}Su decisión.} Repartir en 2024 dos fondos entre \cfMunicipiosVeinticuatro{} municipios: \textbf{cupos}, donde los niños no logran
+    \frase{\textbf{\color{azul}Su decisión.} Repartir en 2025, con los datos de 2024, dos fondos entre \cfMunicipiosVeinticuatro{} municipios: \textbf{cupos}, donde los niños no logran
       entrar, y \textbf{tutorías}, donde entran pero no avanzan o se van. Hoy lo decide con 30 indicadores por municipio: \cfCifrasVeinticuatro{} cifras.}
     \pregunta{P1}{¿Puede resumir sus 30 indicadores en pocos números sin dejar por fuera a los municipios que más necesitan ayuda?}
     \pregunta{P2}{¿Hay en sus indicadores dos dimensiones distintas, acceso y permanencia, que justifiquen dos fondos separados?}
@@ -165,7 +165,7 @@
     {\scriptsize Las 11 flechas de acceso van juntas y forman \cfAnguloFlechas° con las de eficiencia: dos fondos distintos. La deserción y la repitencia
       son flechas cortas: el mapa de dos números no las ve.}
   \column{0.48\textwidth}\vspace{0pt}
-    {\scriptsize\bfseries\color{azul}Dónde invertir en 2024}\par
+    {\scriptsize\bfseries\color{azul}Dónde invertir en 2025 (datos de 2024)}\par
     \includegraphics[width=\linewidth,height=4.9cm,keepaspectratio]{figuras/d8b.pdf}\par
     {\scriptsize Una sola mancha, sin grupos. Con un corte a una variación típica bajo el promedio: \cfZonaInfra{} solo cupos, \cfZonaTut{} solo tutorías,
       \cfZonaDos{} los dos y \cfZonaNinguno{} ninguno. A 1,5 entran \cfSensUnoMedio{} municipios.}
