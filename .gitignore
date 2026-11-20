@@ -24,8 +24,7 @@ Thumbs.db
 reports/**/archive/*.log
 .Rproj.user
 
-# Presentaciones para el cliente (se regeneran con scripts/presentacion_*.R)
-presentacion/*
+
 # Excepción: las láminas de la sustentación del corte 2 (.tex, cifras, figuras y PDF) sí se versionan
 !presentacion/sustentacion-corte-2/
 presentacion/sustentacion-corte-2/*.log

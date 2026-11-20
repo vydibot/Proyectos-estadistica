@@ -1,0 +1,2656 @@
+{
+  "panel": {
+    "registros": 13802,
+    "municipios": 1123,
+    "departamentos": 33,
+    "anios": 14,
+    "municipios_14_anios": 404,
+    "mediana_anios_por_municipio": 13,
+    "indicadores": 30
+  },
+  "t01": {
+    "registros_2011": 711,
+    "registros_2012": 813,
+    "registros_2015": 673,
+    "referencia": 1116,
+    "asimetria": [22.2640642365455, 0.430624617407375, 1.20694244653019, -2.44395858169732, 0.934958469370991, 1.34767057069548],
+    "media_pob": 9399.34197942327,
+    "mediana_pob": 3242,
+    "n_sobre1": 11,
+    "max_sobre1": 54.8761049123315,
+    "max_sobre1_nombre": "COBERTURA_BRUTA_PRIMARIA",
+    "atipicos_max": {
+      "variable": "REPITENCIA_TRANSICIÓN",
+      "pct": 10.911462106941
+    },
+    "rep_2019": 0.0147,
+    "rep_2020": 0.0524,
+    "rep_2024": 0.08325,
+    "r_repitencia_anio": 0.658938803348654,
+    "sens": [
+      {
+        "Par": "COBERTURA_NETA ~ COBERTURA_BRUTA",
+        "r_Pearson": 0.922230563841318,
+        "IC95_inf": 0.911816452800184,
+        "IC95_sup": 0.931404120385583,
+        "r_2016_2024": 0.956544748241173,
+        "r_dentro_de_año": 0.922815469511787,
+        "r_dentro_de_municipio": 0.863857775243321,
+        "r_Spearman": 0.912947097526216
+      },
+      {
+        "Par": "APROBACIÓN_SECUNDARIA ~ REPROBACIÓN_SECUNDARIA",
+        "r_Pearson": -0.806297068055423,
+        "IC95_inf": -0.879522854677895,
+        "IC95_sup": -0.729812202473919,
+        "r_2016_2024": -0.773847705335317,
+        "r_dentro_de_año": -0.790855675830567,
+        "r_dentro_de_municipio": -0.86692611893318,
+        "r_Spearman": -0.89795948767079
+      },
+      {
+        "Par": "DESERCIÓN ~ DESERCIÓN_SECUNDARIA",
+        "r_Pearson": 0.893297681800603,
+        "IC95_inf": 0.882659932017999,
+        "IC95_sup": 0.902190603388497,
+        "r_2016_2024": 0.895427696192351,
+        "r_dentro_de_año": 0.890886300975484,
+        "r_dentro_de_municipio": 0.866017045640506,
+        "r_Spearman": 0.910059272130803
+      },
+      {
+        "Par": "REPITENCIA ~ REPITENCIA_PRIMARIA",
+        "r_Pearson": 0.93039343876128,
+        "IC95_inf": 0.925470318557076,
+        "IC95_sup": 0.935373535175866,
+        "r_2016_2024": 0.920407329051108,
+        "r_dentro_de_año": 0.867280681074219,
+        "r_dentro_de_municipio": 0.940655078550824,
+        "r_Spearman": 0.946291303473501
+      },
+      {
+        "Par": "APROBACIÓN ~ REPROBACIÓN",
+        "r_Pearson": -0.84610643926564,
+        "IC95_inf": -0.904951282531913,
+        "IC95_sup": -0.752723496655822,
+        "r_2016_2024": -0.830276046260293,
+        "r_dentro_de_año": -0.836209510300346,
+        "r_dentro_de_municipio": -0.89870619516186,
+        "r_Spearman": -0.896912452576006
+      },
+      {
+        "Par": "DESERCIÓN ~ REPITENCIA",
+        "r_Pearson": 0.087210516053954,
+        "IC95_inf": 0.0613586692603358,
+        "IC95_sup": 0.109899425998429,
+        "r_2016_2024": 0.16249850652155,
+        "r_dentro_de_año": 0.121643185417003,
+        "r_dentro_de_municipio": 0.0695003783349003,
+        "r_Spearman": 0.0691416408326408
+      },
+      {
+        "Par": "COBERTURA_NETA ~ DESERCIÓN",
+        "r_Pearson": -0.00503195976554357,
+        "IC95_inf": -0.0433123942176776,
+        "IC95_sup": 0.032883252966633,
+        "r_2016_2024": -0.00642199131747903,
+        "r_dentro_de_año": -0.00542146150654657,
+        "r_dentro_de_municipio": -0.00402552630103533,
+        "r_Spearman": 0.0217111865470066
+      },
+      {
+        "Par": "POBLACIÓN_5_16 ~ COBERTURA_NETA",
+        "r_Pearson": 0.0462624796573362,
+        "IC95_inf": 0.0273846012498639,
+        "IC95_sup": 0.108595269423756,
+        "r_2016_2024": 0.0540924043710351,
+        "r_dentro_de_año": 0.0460272016098047,
+        "r_dentro_de_municipio": -0.11780423902009,
+        "r_Spearman": 0.172043948922629
+      }
+    ],
+    "eta_med": {
+      "AÑO": 5.56393544667536,
+      "DEPARTAMENTO": 13.8461539732206,
+      "MUNICIPIO": 43.2749290126138
+    },
+    "eta_max_mun": 98.8564308574263,
+    "eta_max_mun_ind": "POBLACIÓN_5_16",
+    "departamentos": 33,
+    "dep_reg_min": 12,
+    "dep_reg_max": 1562,
+    "registros_completo": 13802,
+    "municipios_completo": 1123
+  },
+  "t02": {
+    "n_p": 460.066666666667,
+    "condicion": 9541690.50424643,
+    "min_autovalor": 8.03506819621871e-07,
+    "pares_09": 5,
+    "pares_07": 41,
+    "pares_05": 78,
+    "pares_total": 435,
+    "cambio_mediano_anio": 0.015441392224842,
+    "cambio_max_anio": 0.261819170342225,
+    "pares_cambian_01": 36,
+    "suma3_mediana": 1,
+    "suma3_menor_099": 4,
+    "var_poblacion": 2025759822.15273,
+    "var_max_tasa": 0.070629450085776,
+    "todo_cero": 4,
+    "marcados": 1190,
+    "pct_marcados": 8.62193884944211,
+    "umbral": 50.8921813115171,
+    "sens": [
+      {
+        "Version": "Base: 30 indicadores",
+        "Variables": 30,
+        "Umbral_chi2_99": 50.8921813115171,
+        "Marcados": 1190,
+        "Pct_marcados": 8.62193884944211,
+        "Coinciden_top100_con_base": 100
+      },
+      {
+        "Version": "Sin REPROBACIÓN (26 indicadores)",
+        "Variables": 26,
+        "Umbral_chi2_99": 45.6416826662831,
+        "Marcados": 1281,
+        "Pct_marcados": 9.28126358498768,
+        "Coinciden_top100_con_base": 92
+      },
+      {
+        "Version": "Con AÑO numérico (error anterior)",
+        "Variables": 31,
+        "Umbral_chi2_99": 52.1913948331919,
+        "Marcados": 1174,
+        "Pct_marcados": 8.50601362121432,
+        "Coinciden_top100_con_base": 100
+      }
+    ],
+    "anio_max": 2014,
+    "pct_anio_max": 19.813829787234,
+    "pct_anio_min": 1.78306092124814,
+    "r_anio_rep": 0.658938803348654,
+    "top5": [
+      {
+        "AÑO": 2011,
+        "MUNICIPIO": "Albania",
+        "DEPARTAMENTO": "La Guajira",
+        "Mahalanobis_D2": 3685.79768352944
+      },
+      {
+        "AÑO": 2021,
+        "MUNICIPIO": "Papunaua",
+        "DEPARTAMENTO": "Vaupés",
+        "Mahalanobis_D2": 3449.2273868748
+      },
+      {
+        "AÑO": 2023,
+        "MUNICIPIO": "Papunaua",
+        "DEPARTAMENTO": "Vaupés",
+        "Mahalanobis_D2": 3449.22738469253
+      },
+      {
+        "AÑO": 2024,
+        "MUNICIPIO": "Papunaua",
+        "DEPARTAMENTO": "Vaupés",
+        "Mahalanobis_D2": 3449.22738459059
+      },
+      {
+        "AÑO": 2022,
+        "MUNICIPIO": "Papunaua",
+        "DEPARTAMENTO": "Vaupés",
+        "Mahalanobis_D2": 3449.22738459059
+      }
+    ],
+    "diseno": [
+      {
+        "Codificacion": "Solo numéricas",
+        "Columnas": 30,
+        "Rango": 30,
+        "Dependencias_exactas": 0
+      },
+      {
+        "Codificacion": "+ AÑO",
+        "Columnas": 44,
+        "Rango": 43,
+        "Dependencias_exactas": 1
+      },
+      {
+        "Codificacion": "+ AÑO + departamentos",
+        "Columnas": 77,
+        "Rango": 75,
+        "Dependencias_exactas": 2
+      },
+      {
+        "Codificacion": "+ AÑO + municipios",
+        "Columnas": 1167,
+        "Rango": 1165,
+        "Dependencias_exactas": 2
+      },
+      {
+        "Codificacion": "+ AÑO + ambos",
+        "Columnas": 1200,
+        "Rango": 1165,
+        "Dependencias_exactas": 35
+      }
+    ]
+  },
+  "completo": {
+    "todo_cero": 4,
+    "todo_cero_mun": "Papunaua (Vaupés)",
+    "todo_cero_anios": "2021, 2022, 2023, 2024",
+    "pob_min": 208,
+    "pob_max": 229
+  },
+  "pca": {
+    "n": 13802,
+    "vars": ["POBLACIÓN_5_16", "COBERTURA_NETA", "COBERTURA_NETA_MEDIA", "DESERCIÓN", "APROBACIÓN", "REPITENCIA"],
+    "autovalores": [1.83491892934411, 1.42161202747997, 0.991803953517763, 0.947964782362209, 0.438997388616213, 0.364702918679738],
+    "pct": [30.5819821557351, 23.6935337913329, 16.5300658919627, 15.7994130393701, 7.31662314360355, 6.07838197799563],
+    "pct_acum": [30.5819821557351, 54.275515947068, 70.8055818390307, 86.6049948784008, 93.9216180220044, 100],
+    "n80": 4,
+    "kaiser": 2,
+    "pct_pc1_sin_estandarizar": 99.9999999973193,
+    "sd_orig": [45008.4416765648, 0.164413800507467, 0.152227957079011, 0.0207052792942794, 0.0492931937615869, 0.0369272211609554],
+    "r_max_abs": 0.586848101370691,
+    "r_cob": 0.586848101370691,
+    "r_des_apr": -0.529673111255217,
+    "r_pob_max": 0.0531306234595851,
+    "n_vul": 1783,
+    "pct_vul": 12.9184176206347,
+    "cortes": [
+      {
+        "umbral": -0.5,
+        "marcados": 4395,
+        "pct_marcados": 31.8432111288219,
+        "capturados": 1567,
+        "pct_capturados": 87.8855860908581
+      },
+      {
+        "umbral": 0,
+        "marcados": 6408,
+        "pct_marcados": 46.4280539052311,
+        "capturados": 1699,
+        "pct_capturados": 95.2888390353337
+      },
+      {
+        "umbral": 0.5,
+        "marcados": 8671,
+        "pct_marcados": 62.8242283726996,
+        "capturados": 1754,
+        "pct_capturados": 98.3735277621985
+      }
+    ],
+    "cuadrantes": [
+      {
+        "q": "Q1",
+        "n": 3390,
+        "vul": 26,
+        "pct_vul": 0.766961651917404
+      },
+      {
+        "q": "Q2",
+        "n": 3449,
+        "vul": 932,
+        "pct_vul": 27.0223253116845
+      },
+      {
+        "q": "Q3",
+        "n": 4004,
+        "vul": 58,
+        "pct_vul": 1.44855144855145
+      },
+      {
+        "q": "Q4",
+        "n": 2959,
+        "vul": 767,
+        "pct_vul": 25.9209192294694
+      }
+    ],
+    "loadings": [
+      {
+        "Variable": "Población 5-16",
+        "Componente": "PC1",
+        "Carga": 0.0556958722550156
+      },
+      {
+        "Variable": "Cobertura neta",
+        "Componente": "PC1",
+        "Carga": 0.406056452710662
+      },
+      {
+        "Variable": "Cobertura media",
+        "Componente": "PC1",
+        "Carga": 0.515269546088213
+      },
+      {
+        "Variable": "Deserción",
+        "Componente": "PC1",
+        "Carga": -0.485912833535798
+      },
+      {
+        "Variable": "Aprobación",
+        "Componente": "PC1",
+        "Carga": 0.494599747727745
+      },
+      {
+        "Variable": "Repitencia",
+        "Componente": "PC1",
+        "Carga": -0.292870670523181
+      },
+      {
+        "Variable": "Población 5-16",
+        "Componente": "PC2",
+        "Carga": 0.123224876880036
+      },
+      {
+        "Variable": "Cobertura neta",
+        "Componente": "PC2",
+        "Carga": 0.593098310491691
+      },
+      {
+        "Variable": "Cobertura media",
+        "Componente": "PC2",
+        "Carga": 0.461197489829453
+      },
+      {
+        "Variable": "Deserción",
+        "Componente": "PC2",
+        "Carga": 0.38549877526381
+      },
+      {
+        "Variable": "Aprobación",
+        "Componente": "PC2",
+        "Carga": -0.473708607055576
+      },
+      {
+        "Variable": "Repitencia",
+        "Componente": "PC2",
+        "Carga": 0.217572399573986
+      }
+    ],
+    "pc1_pesos_pob": 0.0556958722550156
+  },
+  "fa": {
+    "kmo_global": 0.503724175416974,
+    "kmo_var": [0.780594985451162, 0.477126655283817, 0.502086722250556, 0.50763977910778, 0.52668932616663, 0.504949144573019],
+    "kmo_mun_global": 0.515284597571417,
+    "n_municipios": 1123,
+    "pa_registros": 3,
+    "pa_municipios": 2,
+    "f1_comunalidad": [0.00284250933034834, 0.345907627408262, 0.995000690696027, 0.0506795155586624, 0.0182222104753084, 0.00212716491849222],
+    "f1_pct_var": 23.5796619731183,
+    "f2_pct_var_ml": 45.5187079506422,
+    "comunalidades_f2": [0.00296767381550943, 0.351204658756748, 0.995000883418777, 0.305827667691211, 0.995000516864221, 0.081121076492068],
+    "uniq_f2": [0.997032326184491, 0.648795341243252, 0.00499911658122321, 0.694172332308789, 0.00499948313577891, 0.918878923507932],
+    "oblimin": [
+      {
+        "var": "POBLACIÓN_5_16",
+        "F1": 0.0549441982599404,
+        "F2": -0.0105104173678598,
+        "_row": "POBLACIÓN_5_16"
+      },
+      {
+        "var": "COBERTURA_NETA",
+        "F1": 0.598211897520539,
+        "F2": -0.0648087363420682,
+        "_row": "COBERTURA_NETA"
+      },
+      {
+        "var": "COBERTURA_NETA_MEDIA",
+        "F1": 0.995512753647032,
+        "F2": 0.0135353125619484,
+        "_row": "COBERTURA_NETA_MEDIA"
+      },
+      {
+        "var": "DESERCIÓN",
+        "F1": -0.14626552747375,
+        "F2": -0.513243808658769,
+        "_row": "DESERCIÓN"
+      },
+      {
+        "var": "APROBACIÓN",
+        "F1": -0.018594474626919,
+        "F2": 0.999929839329146,
+        "_row": "APROBACIÓN"
+      },
+      {
+        "var": "REPITENCIA",
+        "F1": -0.00226610029761842,
+        "F2": -0.284491598304446,
+        "_row": "REPITENCIA"
+      }
+    ],
+    "varimax": [
+      {
+        "var": "POBLACIÓN_5_16",
+        "F1": -0.0021553123816868,
+        "F2": 0.0544337068740204,
+        "_row": "POBLACIÓN_5_16"
+      },
+      {
+        "var": "COBERTURA_NETA",
+        "F1": 0.0261548232552124,
+        "F2": 0.592047788592473,
+        "_row": "COBERTURA_NETA"
+      },
+      {
+        "var": "COBERTURA_NETA_MEDIA",
+        "F1": 0.164903027420432,
+        "F2": 0.98377226783761,
+        "_row": "COBERTURA_NETA_MEDIA"
+      },
+      {
+        "var": "DESERCIÓN",
+        "F1": -0.535445351762574,
+        "F2": -0.138296576121988,
+        "_row": "DESERCIÓN"
+      },
+      {
+        "var": "APROBACIÓN",
+        "F1": 0.997027953795555,
+        "F2": -0.0305904595335001,
+        "_row": "APROBACIÓN"
+      },
+      {
+        "var": "REPITENCIA",
+        "F1": -0.284814943192852,
+        "F2": 0.00123475751479902,
+        "_row": "REPITENCIA"
+      }
+    ],
+    "minres": [
+      {
+        "var": "POBLACIÓN_5_16",
+        "F1": 0.0613354786860719,
+        "F2": -0.0126510125839102,
+        "_row": "POBLACIÓN_5_16"
+      },
+      {
+        "var": "COBERTURA_NETA",
+        "F1": 0.596774282474865,
+        "F2": -0.0806787936069706,
+        "_row": "COBERTURA_NETA"
+      },
+      {
+        "var": "COBERTURA_NETA_MEDIA",
+        "F1": 0.996988530897782,
+        "F2": 0.0174897403178911,
+        "_row": "COBERTURA_NETA_MEDIA"
+      },
+      {
+        "var": "DESERCIÓN",
+        "F1": -0.107399556261139,
+        "F2": -0.507669627504375,
+        "_row": "DESERCIÓN"
+      },
+      {
+        "var": "APROBACIÓN",
+        "F1": -0.0133794133002255,
+        "F2": 1.00428553795059,
+        "_row": "APROBACIÓN"
+      },
+      {
+        "var": "REPITENCIA",
+        "F1": -0.0418945750446758,
+        "F2": -0.2472937041328,
+        "_row": "REPITENCIA"
+      }
+    ],
+    "sin_rotar": [
+      {
+        "var": "POBLACIÓN_5_16",
+        "F1": 0.0329050680548536,
+        "F2": 0.0434157841322126,
+        "_row": "POBLACIÓN_5_16"
+      },
+      {
+        "var": "COBERTURA_NETA",
+        "F1": 0.396202661098767,
+        "F2": 0.440713183482187,
+        "_row": "COBERTURA_NETA"
+      },
+      {
+        "var": "COBERTURA_NETA_MEDIA",
+        "F1": 0.752155443150135,
+        "F2": 0.655181709725173,
+        "_row": "COBERTURA_NETA_MEDIA"
+      },
+      {
+        "var": "DESERCIÓN",
+        "F1": -0.501431279726627,
+        "F2": 0.233225940673263,
+        "_row": "DESERCIÓN"
+      },
+      {
+        "var": "APROBACIÓN",
+        "F1": 0.750720621076457,
+        "F2": -0.65682498883249,
+        "_row": "APROBACIÓN"
+      },
+      {
+        "var": "REPITENCIA",
+        "F1": -0.219219375641641,
+        "F2": 0.181834930184927,
+        "_row": "REPITENCIA"
+      }
+    ],
+    "phi": 0.139968633534117,
+    "acc": "F1",
+    "max_carga_ml": 0.999929839329146,
+    "max_carga_minres": 1.00428553795059,
+    "heywood_ml": true,
+    "heywood_minres": true,
+    "uniq_min_ml": 0.00499911658122321,
+    "uniq_min_minres": -0.00500473254843214,
+    "f2_tli": 0.855092412023214,
+    "f2_rmsea": 0.0949571083626408,
+    "f2_dof": 4,
+    "f2_chi_p": 2.73000405561603e-107,
+    "f1_dof": 9,
+    "f1_rmsea": 0.220358315742179,
+    "f1_tli": 0.219678022053413,
+    "f2_munic": [
+      {
+        "var": "POBLACIÓN_5_16",
+        "F1": 0.0698669040772211,
+        "F2": 0.0142573499222452,
+        "_row": "POBLACIÓN_5_16"
+      },
+      {
+        "var": "COBERTURA_NETA",
+        "F1": 0.711845218255616,
+        "F2": 0.197538857513789,
+        "_row": "COBERTURA_NETA"
+      },
+      {
+        "var": "COBERTURA_NETA_MEDIA",
+        "F1": 0.972206795361347,
+        "F2": -0.0821451839762856,
+        "_row": "COBERTURA_NETA_MEDIA"
+      },
+      {
+        "var": "DESERCIÓN",
+        "F1": -0.00211957528626566,
+        "F2": 0.996923455083008,
+        "_row": "DESERCIÓN"
+      },
+      {
+        "var": "APROBACIÓN",
+        "F1": 0.116944402786045,
+        "F2": -0.450449879846098,
+        "_row": "APROBACIÓN"
+      },
+      {
+        "var": "REPITENCIA",
+        "F1": -0.424792189047904,
+        "F2": 0.0382323265166808,
+        "_row": "REPITENCIA"
+      }
+    ],
+    "phi_mun": -0.269642547184925,
+    "solape": {
+      "cupo": 2761,
+      "ambos": 732,
+      "pct_ambos": 26.5121332850417,
+      "esperado_indep": 20,
+      "solo_acc": 2029,
+      "solo_per": 2029
+    },
+    "f1_costo": [
+      {
+        "Criterio": "Deserción > 6,5 %",
+        "Registros": 1141,
+        "Omitidos": 682,
+        "PctOmitido": 59.77212971078,
+        "_row": "Deserción > 6,5 %"
+      },
+      {
+        "Criterio": "Cobertura neta ≤ 60 %",
+        "Registros": 752,
+        "Omitidos": 127,
+        "PctOmitido": 16.8882978723404,
+        "_row": "Cobertura neta ≤ 60 %"
+      },
+      {
+        "Criterio": "Cumple al menos uno",
+        "Registros": 1783,
+        "Omitidos": 808,
+        "PctOmitido": 45.3168816601234,
+        "_row": "Cumple al menos uno"
+      }
+    ],
+    "gl": [
+      {
+        "factores": 1,
+        "correlaciones": 15,
+        "parametros": 6,
+        "gl": 9
+      },
+      {
+        "factores": 2,
+        "correlaciones": 15,
+        "parametros": 11,
+        "gl": 4
+      },
+      {
+        "factores": 3,
+        "correlaciones": 15,
+        "parametros": 15,
+        "gl": 0
+      },
+      {
+        "factores": 4,
+        "correlaciones": 15,
+        "parametros": 18,
+        "gl": -3
+      }
+    ]
+  },
+  "v33": {
+    "dims": {
+      "numericas": 30,
+      "anio": 14,
+      "departamentos": 33,
+      "municipios": 1123,
+      "total_dummies": 1170
+    },
+    "pca": [
+      {
+        "base": "6 variables",
+        "codificacion": "Solo numéricas",
+        "peso": "—",
+        "columnas": 6,
+        "pct_pc1": 30.5819821557351,
+        "pct_pc12": 54.2755159470679,
+        "n80": 4,
+        "n_kaiser": 2,
+        "pct_numericas_en_varianza": 100,
+        "info_indicadores_en_pc12": 54.2755159470679,
+        "masa_numericas_pc12": 100,
+        "r2_pc1_base": 100,
+        "r2_pc2_base": 100,
+        "auc_pc1": 0.909107224460504,
+        "auc_pc12": 0.913017792869273,
+        "marcados_pc1": 46.4280539052311,
+        "capturados_pc1": 95.2888390353337
+      },
+      {
+        "base": "6 variables",
+        "codificacion": "+ AÑO",
+        "peso": "z",
+        "columnas": 20,
+        "pct_pc1": 10.4430314421865,
+        "pct_pc12": 18.9963426405344,
+        "n80": 13,
+        "n_kaiser": 14,
+        "pct_numericas_en_varianza": 30,
+        "info_indicadores_en_pc12": 46.1698713795338,
+        "masa_numericas_pc12": 73.1005523677986,
+        "r2_pc1_base": 95.1745659254762,
+        "r2_pc2_base": 37.2943580566574,
+        "auc_pc1": 0.767353214393158,
+        "auc_pc12": 0.922190547337253,
+        "marcados_pc1": 43.6241124474714,
+        "capturados_pc1": 78.9119461581604
+      },
+      {
+        "base": "6 variables",
+        "codificacion": "+ AÑO",
+        "peso": "natural",
+        "columnas": 20,
+        "pct_pc1": 26.5713813320888,
+        "pct_pc12": 47.1933260757716,
+        "n80": 5,
+        "n_kaiser": null,
+        "pct_numericas_en_varianza": 86.6266331999428,
+        "info_indicadores_en_pc12": 54.2613917299671,
+        "masa_numericas_pc12": 99.5885177217647,
+        "r2_pc1_base": 99.9785263914953,
+        "r2_pc2_base": 99.9069233960571,
+        "auc_pc1": 0.90733675232947,
+        "auc_pc12": 0.912232814028751,
+        "marcados_pc1": 46.2976380234749,
+        "capturados_pc1": 95.176668536175
+      },
+      {
+        "base": "6 variables",
+        "codificacion": "+ AÑO + departamentos",
+        "peso": "z",
+        "columnas": 53,
+        "pct_pc1": 4.45565227177069,
+        "pct_pc12": 8.01565004594199,
+        "n80": 37,
+        "n_kaiser": 43,
+        "pct_numericas_en_varianza": 11.3207547169811,
+        "info_indicadores_en_pc12": 45.8656362744939,
+        "masa_numericas_pc12": 64.0694444449698,
+        "r2_pc1_base": 89.792776105486,
+        "r2_pc2_base": 45.7893496502323,
+        "auc_pc1": 0.856866467315701,
+        "auc_pc12": 0.904980975859077,
+        "marcados_pc1": 46.3411099840603,
+        "capturados_pc1": 89.2877173303421
+      },
+      {
+        "base": "6 variables",
+        "codificacion": "+ AÑO + departamentos",
+        "peso": "natural",
+        "columnas": 53,
+        "pct_pc1": 23.5290733131585,
+        "pct_pc12": 41.7440511419969,
+        "n80": 8,
+        "n_kaiser": null,
+        "pct_numericas_en_varianza": 76.2590259300692,
+        "info_indicadores_en_pc12": 54.2571734936823,
+        "masa_numericas_pc12": 99.1234287070252,
+        "r2_pc1_base": 99.9687626815464,
+        "r2_pc2_base": 99.9247320743819,
+        "auc_pc1": 0.90681696399844,
+        "auc_pc12": 0.912151385656577,
+        "marcados_pc1": 46.4787711925808,
+        "capturados_pc1": 95.2888390353337
+      },
+      {
+        "base": "6 variables",
+        "codificacion": "+ AÑO + municipios",
+        "peso": "z",
+        "columnas": 1143,
+        "pct_pc1": 0.230945746106323,
+        "pct_pc12": 0.421739564583252,
+        "n80": 907,
+        "n_kaiser": 1125,
+        "pct_numericas_en_varianza": 0.5249343832021,
+        "info_indicadores_en_pc12": 51.1943555326546,
+        "masa_numericas_pc12": 63.4180937276562,
+        "r2_pc1_base": 95.2667732727012,
+        "r2_pc2_base": 88.6835810099397,
+        "auc_pc1": 0.890226388140259,
+        "auc_pc12": 0.89106456373968,
+        "marcados_pc1": 46.9279814519635,
+        "capturados_pc1": 94.1671340437465
+      },
+      {
+        "base": "6 variables",
+        "codificacion": "+ AÑO + municipios",
+        "peso": "natural",
+        "columnas": 1143,
+        "pct_pc1": 23.2278929328637,
+        "pct_pc12": 41.2556666117964,
+        "n80": 10,
+        "n_kaiser": null,
+        "pct_numericas_en_varianza": 75.7055873348696,
+        "info_indicadores_en_pc12": 54.2615841059679,
+        "masa_numericas_pc12": 99.5596213637049,
+        "r2_pc1_base": 99.978825750536,
+        "r2_pc2_base": 99.9082286315398,
+        "auc_pc1": 0.907356257807733,
+        "auc_pc12": 0.912226094438153,
+        "marcados_pc1": 46.3048833502391,
+        "capturados_pc1": 95.176668536175
+      },
+      {
+        "base": "6 variables",
+        "codificacion": "+ AÑO + ambos",
+        "peso": "z",
+        "columnas": 1176,
+        "pct_pc1": 0.267046141798149,
+        "pct_pc12": 0.509082185628299,
+        "n80": 901,
+        "n_kaiser": 1125,
+        "pct_numericas_en_varianza": 0.510204081632653,
+        "info_indicadores_en_pc12": 41.1777576316558,
+        "masa_numericas_pc12": 40.8681217400897,
+        "r2_pc1_base": 83.3300300931054,
+        "r2_pc2_base": 5.61923771830365,
+        "auc_pc1": 0.870847695486073,
+        "auc_pc12": 0.879058801877398,
+        "marcados_pc1": 46.7758295899145,
+        "capturados_pc1": 89.6803140773977
+      },
+      {
+        "base": "6 variables",
+        "codificacion": "+ AÑO + ambos",
+        "peso": "natural",
+        "columnas": 1176,
+        "pct_pc1": 20.8835070463741,
+        "pct_pc12": 37.0510814834529,
+        "n80": 19,
+        "n_kaiser": null,
+        "pct_numericas_en_varianza": 67.6659912558525,
+        "info_indicadores_en_pc12": 54.2572092377905,
+        "masa_numericas_pc12": 99.0942255079257,
+        "r2_pc1_base": 99.9687197757302,
+        "r2_pc2_base": 99.9256220222228,
+        "auc_pc1": 0.906834462932288,
+        "auc_pc12": 0.912150452380105,
+        "marcados_pc1": 46.4715258658165,
+        "capturados_pc1": 95.2888390353337
+      },
+      {
+        "base": "30 indicadores",
+        "codificacion": "Solo numéricas",
+        "peso": "—",
+        "columnas": 30,
+        "pct_pc1": 25.5560446362775,
+        "pct_pc12": 48.4928889746837,
+        "n80": 7,
+        "n_kaiser": 6,
+        "pct_numericas_en_varianza": 100,
+        "info_indicadores_en_pc12": 48.4928889746836,
+        "masa_numericas_pc12": 100,
+        "r2_pc1_base": 100,
+        "r2_pc2_base": 100,
+        "auc_pc1": 0.832103702695074,
+        "auc_pc12": 0.851473389231305,
+        "marcados_pc1": 47.7249673960296,
+        "capturados_pc1": 84.913067863152
+      },
+      {
+        "base": "30 indicadores",
+        "codificacion": "+ AÑO",
+        "peso": "z",
+        "columnas": 44,
+        "pct_pc1": 17.6070014974982,
+        "pct_pc12": 33.609260226662,
+        "n80": 16,
+        "n_kaiser": 17,
+        "pct_numericas_en_varianza": 68.1818181818182,
+        "info_indicadores_en_pc12": 48.3466988962845,
+        "masa_numericas_pc12": 98.0527669334803,
+        "r2_pc1_base": 99.780917694063,
+        "r2_pc2_base": 99.3298551403239,
+        "auc_pc1": 0.838162906861295,
+        "auc_pc12": 0.840618170603592,
+        "marcados_pc1": 47.8626286045501,
+        "capturados_pc1": 86.0347728547392
+      },
+      {
+        "base": "30 indicadores",
+        "codificacion": "+ AÑO",
+        "peso": "natural",
+        "columnas": 44,
+        "pct_pc1": 24.8037422642879,
+        "pct_pc12": 47.0844435058734,
+        "n80": 8,
+        "n_kaiser": null,
+        "pct_numericas_en_varianza": 97.004888883439,
+        "info_indicadores_en_pc12": 48.4923687550672,
+        "masa_numericas_pc12": 99.9032455712379,
+        "r2_pc1_base": 99.9991926664297,
+        "r2_pc2_base": 99.9976479992307,
+        "auc_pc1": 0.832592366255765,
+        "auc_pc12": 0.850889391479008,
+        "marcados_pc1": 47.7249673960296,
+        "capturados_pc1": 84.913067863152
+      },
+      {
+        "base": "30 indicadores",
+        "codificacion": "+ AÑO + departamentos",
+        "peso": "z",
+        "columnas": 77,
+        "pct_pc1": 10.3091326101108,
+        "pct_pc12": 19.6843594912849,
+        "n80": 39,
+        "n_kaiser": 43,
+        "pct_numericas_en_varianza": 38.961038961039,
+        "info_indicadores_en_pc12": 48.2873411257967,
+        "masa_numericas_pc12": 95.5628771169582,
+        "r2_pc1_base": 99.6249283612956,
+        "r2_pc2_base": 99.4575963125712,
+        "auc_pc1": 0.848659887315266,
+        "auc_pc12": 0.84743514860118,
+        "marcados_pc1": 47.8119113172004,
+        "capturados_pc1": 87.7734155916994
+      },
+      {
+        "base": "30 indicadores",
+        "codificacion": "+ AÑO + departamentos",
+        "peso": "natural",
+        "columnas": 77,
+        "pct_pc1": 24.083176585396,
+        "pct_pc12": 45.7304783522789,
+        "n80": 9,
+        "n_kaiser": null,
+        "pct_numericas_en_varianza": 94.1385536124141,
+        "info_indicadores_en_pc12": 48.4922440376321,
+        "masa_numericas_pc12": 99.8198357658011,
+        "r2_pc1_base": 99.9990718554121,
+        "r2_pc2_base": 99.9977870693134,
+        "auc_pc1": 0.833211781850171,
+        "auc_pc12": 0.851102505161369,
+        "marcados_pc1": 47.7032314157369,
+        "capturados_pc1": 84.913067863152
+      },
+      {
+        "base": "30 indicadores",
+        "codificacion": "+ AÑO + municipios",
+        "peso": "z",
+        "columnas": 1167,
+        "pct_pc1": 0.719651934768527,
+        "pct_pc12": 1.36394382648272,
+        "n80": 907,
+        "n_kaiser": 1126,
+        "pct_numericas_en_varianza": 2.5706940874036,
+        "info_indicadores_en_pc12": 48.2893266816487,
+        "masa_numericas_pc12": 91.0162438432565,
+        "r2_pc1_base": 99.6297500566547,
+        "r2_pc2_base": 99.476949108339,
+        "auc_pc1": 0.829128743949394,
+        "auc_pc12": 0.847394691066122,
+        "marcados_pc1": 47.8264019707289,
+        "capturados_pc1": 84.6326416152552
+      },
+      {
+        "base": "30 indicadores",
+        "codificacion": "+ AÑO + municipios",
+        "peso": "natural",
+        "columnas": 1167,
+        "pct_pc1": 24.0291085404845,
+        "pct_pc12": 45.6137244648091,
+        "n80": 9,
+        "n_kaiser": null,
+        "pct_numericas_en_varianza": 93.9689511505589,
+        "info_indicadores_en_pc12": 48.492375475796,
+        "masa_numericas_pc12": 99.8970014834782,
+        "r2_pc1_base": 99.9992038669246,
+        "r2_pc2_base": 99.9976800272573,
+        "auc_pc1": 0.832582800171928,
+        "auc_pc12": 0.850893917869897,
+        "marcados_pc1": 47.7249673960296,
+        "capturados_pc1": 84.913067863152
+      },
+      {
+        "base": "30 indicadores",
+        "codificacion": "+ AÑO + ambos",
+        "peso": "z",
+        "columnas": 1200,
+        "pct_pc1": 0.716435720791037,
+        "pct_pc12": 1.3623573645587,
+        "n80": 901,
+        "n_kaiser": 1126,
+        "pct_numericas_en_varianza": 2.5,
+        "info_indicadores_en_pc12": 47.9908025225992,
+        "masa_numericas_pc12": 88.0504766121609,
+        "r2_pc1_base": 99.140385226613,
+        "r2_pc2_base": 98.6852940695947,
+        "auc_pc1": 0.843076794141189,
+        "auc_pc12": 0.853636537437896,
+        "marcados_pc1": 47.4061730184031,
+        "capturados_pc1": 86.4273696017947
+      },
+      {
+        "base": "30 indicadores",
+        "codificacion": "+ AÑO + ambos",
+        "peso": "natural",
+        "columnas": 1200,
+        "pct_pc1": 23.352641292483,
+        "pct_pc12": 44.3430617093485,
+        "n80": 10,
+        "n_kaiser": null,
+        "pct_numericas_en_varianza": 91.2767326216603,
+        "info_indicadores_en_pc12": 48.4922446670256,
+        "masa_numericas_pc12": 99.8135753384019,
+        "r2_pc1_base": 99.9990756385793,
+        "r2_pc2_base": 99.9977942005942,
+        "auc_pc1": 0.833200302549567,
+        "auc_pc12": 0.851108244811671,
+        "marcados_pc1": 47.7032314157369,
+        "capturados_pc1": 84.913067863152
+      }
+    ],
+    "fa": [
+      {
+        "codificacion": "Solo numéricas",
+        "columnas": 30,
+        "segundos": 0.288889646530151,
+        "kmo_global": 0.598181890133151,
+        "pct_comun": 45.9784843246449,
+        "h2_numericas_media": 0.459784843246449,
+        "h2_dummies_media": null,
+        "pct_comun_en_numericas": 100,
+        "congruencia_con_solo_numericas": 1,
+        "heywood_numericas": 0
+      },
+      {
+        "codificacion": "+ AÑO",
+        "columnas": 43,
+        "segundos": 0.328247547149658,
+        "kmo_global": 0.47457752650765,
+        "pct_comun": 32.5291247660646,
+        "h2_numericas_media": 0.459320587571456,
+        "h2_dummies_media": 0.0159927709433908,
+        "pct_comun_en_numericas": 98.5136323807189,
+        "congruencia_con_solo_numericas": 0.999479397809905,
+        "heywood_numericas": 0
+      },
+      {
+        "codificacion": "+ AÑO + departamentos",
+        "columnas": 75,
+        "segundos": 0.370048522949219,
+        "kmo_global": 0.163576711544603,
+        "pct_comun": 19.0903117029023,
+        "h2_numericas_media": 0.460194168592062,
+        "h2_dummies_media": 0.0113757493203306,
+        "pct_comun_en_numericas": 96.4246526204385,
+        "congruencia_con_solo_numericas": 0.999880170608594,
+        "heywood_numericas": 0
+      },
+      {
+        "codificacion": "+ AÑO + municipios",
+        "columnas": 1165,
+        "segundos": 62.1556923389435,
+        "kmo_global": 0.000492256926225208,
+        "pct_comun": 1.29155359256043,
+        "h2_numericas_media": 0.462902357928654,
+        "h2_dummies_media": 0.00102161111495097,
+        "pct_comun_en_numericas": 92.2937496490673,
+        "congruencia_con_solo_numericas": 0.999886754513644,
+        "heywood_numericas": 0
+      },
+      {
+        "codificacion": "+ AÑO + ambos",
+        "columnas": 1197,
+        "segundos": 70.3994216918945,
+        "kmo_global": null,
+        "pct_comun": 1.2888775800165,
+        "h2_numericas_media": 0.461731387434171,
+        "h2_dummies_media": 0.00135040532114167,
+        "pct_comun_en_numericas": 89.7852162481246,
+        "congruencia_con_solo_numericas": 0.99973832957355,
+        "heywood_numericas": 0
+      }
+    ],
+    "eta": [
+      {
+        "indicador": "POBLACIÓN_5_16",
+        "AÑO": 0.00494683055681788,
+        "DEPARTAMENTO": 71.0667180624468,
+        "MUNICIPIO": 98.8564308574263,
+        "_row": "POBLACIÓN_5_16"
+      },
+      {
+        "indicador": "TASA_MATRICULACIÓN_5_16",
+        "AÑO": 1.1807624815547,
+        "DEPARTAMENTO": 9.47972122279118,
+        "MUNICIPIO": 62.814354462037,
+        "_row": "TASA_MATRICULACIÓN_5_16"
+      },
+      {
+        "indicador": "COBERTURA_NETA",
+        "AÑO": 1.58202026997261,
+        "DEPARTAMENTO": 9.89345468366775,
+        "MUNICIPIO": 58.9752674141442,
+        "_row": "COBERTURA_NETA"
+      },
+      {
+        "indicador": "COBERTURA_NETA_TRANSICIÓN",
+        "AÑO": 6.69578942266567,
+        "DEPARTAMENTO": 11.6214001481007,
+        "MUNICIPIO": 43.1608051121916,
+        "_row": "COBERTURA_NETA_TRANSICIÓN"
+      },
+      {
+        "indicador": "COBERTURA_NETA_PRIMARIA",
+        "AÑO": 2.94127774153349,
+        "DEPARTAMENTO": 7.71130553635822,
+        "MUNICIPIO": 53.7980582111359,
+        "_row": "COBERTURA_NETA_PRIMARIA"
+      },
+      {
+        "indicador": "COBERTURA_NETA_SECUNDARIA",
+        "AÑO": 1.56797318922667,
+        "DEPARTAMENTO": 22.1181282381387,
+        "MUNICIPIO": 69.5353461953394,
+        "_row": "COBERTURA_NETA_SECUNDARIA"
+      },
+      {
+        "indicador": "COBERTURA_NETA_MEDIA",
+        "AÑO": 5.53107174517163,
+        "DEPARTAMENTO": 27.9254893059346,
+        "MUNICIPIO": 72.2130787203366,
+        "_row": "COBERTURA_NETA_MEDIA"
+      },
+      {
+        "indicador": "COBERTURA_BRUTA",
+        "AÑO": 2.55953107629135,
+        "DEPARTAMENTO": 9.20325809227309,
+        "MUNICIPIO": 58.5740330959469,
+        "_row": "COBERTURA_BRUTA"
+      },
+      {
+        "indicador": "COBERTURA_BRUTA_TRANSICIÓN",
+        "AÑO": 3.05933228276969,
+        "DEPARTAMENTO": 22.8850499864234,
+        "MUNICIPIO": 54.1137651514539,
+        "_row": "COBERTURA_BRUTA_TRANSICIÓN"
+      },
+      {
+        "indicador": "COBERTURA_BRUTA_PRIMARIA",
+        "AÑO": 6.41385653562794,
+        "DEPARTAMENTO": 12.9275322154661,
+        "MUNICIPIO": 53.6669740595179,
+        "_row": "COBERTURA_BRUTA_PRIMARIA"
+      },
+      {
+        "indicador": "COBERTURA_BRUTA_SECUNDARIA",
+        "AÑO": 1.87998131219682,
+        "DEPARTAMENTO": 12.3668923982507,
+        "MUNICIPIO": 59.3772485027074,
+        "_row": "COBERTURA_BRUTA_SECUNDARIA"
+      },
+      {
+        "indicador": "COBERTURA_BRUTA_MEDIA",
+        "AÑO": 1.44505539136262,
+        "DEPARTAMENTO": 13.3905863578933,
+        "MUNICIPIO": 64.0589555253349,
+        "_row": "COBERTURA_BRUTA_MEDIA"
+      },
+      {
+        "indicador": "DESERCIÓN",
+        "AÑO": 5.19083411047522,
+        "DEPARTAMENTO": 23.6124075402667,
+        "MUNICIPIO": 39.8602405253741,
+        "_row": "DESERCIÓN"
+      },
+      {
+        "indicador": "DESERCIÓN_TRANSICIÓN",
+        "AÑO": 3.40442254587582,
+        "DEPARTAMENTO": 15.2168921909814,
+        "MUNICIPIO": 27.6898078876526,
+        "_row": "DESERCIÓN_TRANSICIÓN"
+      },
+      {
+        "indicador": "DESERCIÓN_PRIMARIA",
+        "AÑO": 5.5967991481791,
+        "DEPARTAMENTO": 24.9546286765183,
+        "MUNICIPIO": 40.7614876403294,
+        "_row": "DESERCIÓN_PRIMARIA"
+      },
+      {
+        "indicador": "DESERCIÓN_SECUNDARIA",
+        "AÑO": 3.85530560426615,
+        "DEPARTAMENTO": 18.2936331135855,
+        "MUNICIPIO": 34.0133611661816,
+        "_row": "DESERCIÓN_SECUNDARIA"
+      },
+      {
+        "indicador": "DESERCIÓN_MEDIA",
+        "AÑO": 2.25815322025121,
+        "DEPARTAMENTO": 7.99265142044747,
+        "MUNICIPIO": 14.1247868088298,
+        "_row": "DESERCIÓN_MEDIA"
+      },
+      {
+        "indicador": "APROBACIÓN",
+        "AÑO": 9.14079939690184,
+        "DEPARTAMENTO": 22.1761755289202,
+        "MUNICIPIO": 44.9739749103951,
+        "_row": "APROBACIÓN"
+      },
+      {
+        "indicador": "APROBACIÓN_PRIMARIA",
+        "AÑO": 6.13767427728996,
+        "DEPARTAMENTO": 28.2348715978742,
+        "MUNICIPIO": 50.5300343505958,
+        "_row": "APROBACIÓN_PRIMARIA"
+      },
+      {
+        "indicador": "APROBACIÓN_SECUNDARIA",
+        "AÑO": 8.73889906622738,
+        "DEPARTAMENTO": 17.9107699320015,
+        "MUNICIPIO": 43.5594033024876,
+        "_row": "APROBACIÓN_SECUNDARIA"
+      },
+      {
+        "indicador": "APROBACIÓN_MEDIA",
+        "AÑO": 5.50181891079525,
+        "DEPARTAMENTO": 14.3066844037692,
+        "MUNICIPIO": 43.3890529130359,
+        "_row": "APROBACIÓN_MEDIA"
+      },
+      {
+        "indicador": "REPROBACIÓN",
+        "AÑO": 14.0961221577458,
+        "DEPARTAMENTO": 16.7486496315929,
+        "MUNICIPIO": 32.2025707585528,
+        "_row": "REPROBACIÓN"
+      },
+      {
+        "indicador": "REPROBACIÓN_PRIMARIA",
+        "AÑO": 9.6160164244831,
+        "DEPARTAMENTO": 24.0015069716723,
+        "MUNICIPIO": 38.3116429301232,
+        "_row": "REPROBACIÓN_PRIMARIA"
+      },
+      {
+        "indicador": "REPROBACIÓN_SECUNDARIA",
+        "AÑO": 12.8018751824168,
+        "DEPARTAMENTO": 12.338525221156,
+        "MUNICIPIO": 30.0067088136481,
+        "_row": "REPROBACIÓN_SECUNDARIA"
+      },
+      {
+        "indicador": "REPROBACIÓN_MEDIA",
+        "AÑO": 7.66301495806211,
+        "DEPARTAMENTO": 7.14906871194804,
+        "MUNICIPIO": 22.0585311578346,
+        "_row": "REPROBACIÓN_MEDIA"
+      },
+      {
+        "indicador": "REPITENCIA",
+        "AÑO": 55.4292516735815,
+        "DEPARTAMENTO": 5.62373024432123,
+        "MUNICIPIO": 10.6560582602704,
+        "_row": "REPITENCIA"
+      },
+      {
+        "indicador": "REPITENCIA_TRANSICIÓN",
+        "AÑO": 17.8353686674604,
+        "DEPARTAMENTO": 14.3017215885479,
+        "MUNICIPIO": 21.3457269218835,
+        "_row": "REPITENCIA_TRANSICIÓN"
+      },
+      {
+        "indicador": "REPITENCIA_PRIMARIA",
+        "AÑO": 48.043232566054,
+        "DEPARTAMENTO": 9.40892189113594,
+        "MUNICIPIO": 15.7674308543153,
+        "_row": "REPITENCIA_PRIMARIA"
+      },
+      {
+        "indicador": "REPITENCIA_SECUNDARIA",
+        "AÑO": 50.4957608615917,
+        "DEPARTAMENTO": 2.08109343774076,
+        "MUNICIPIO": 9.03701330155842,
+        "_row": "REPITENCIA_SECUNDARIA"
+      },
+      {
+        "indicador": "REPITENCIA_MEDIA",
+        "AÑO": 26.2473238209946,
+        "DEPARTAMENTO": 2.19977824759146,
+        "MUNICIPIO": 8.0746642199979,
+        "_row": "REPITENCIA_MEDIA"
+      }
+    ],
+    "eta_resumen": {
+      "AÑO": [5.56393544667537, 0.00494683055681788, 55.4292516735815],
+      "DEPARTAMENTO": [13.8461539732206, 2.08109343774076, 71.0667180624468],
+      "MUNICIPIO": [43.2749290126137, 8.0746642199979, 98.8564308574263]
+    },
+    "fa30": {
+      "kmo": 0.598181890133155,
+      "kmo_min": 0.334161834939352,
+      "kmo_menores_05": 8,
+      "pa": 7,
+      "pa_con_anio": 17,
+      "pa_con_anio_depto": 43,
+      "pct_comun_2": 45.9808906303247,
+      "pct_comun_k": 75.436603600772,
+      "k": 7,
+      "heywood_2": 0,
+      "heywood_k": 3,
+      "rmsea_2": 0.324962950785381,
+      "tli_2": 0.212035318726949,
+      "rmsea_k": 0.322263362451285,
+      "tli_k": 0.224885292521857,
+      "phi_2": -0.0144252033448199,
+      "top2": [
+        [0.99, 0.96, 0.92, 0.89],
+        [-0.97, -0.85, 0.84, -0.82]
+      ],
+      "topk": [
+        [1.01, 0.89, 0.86],
+        [0.98, 0.89, 0.84],
+        [0.91, 0.86, 0.79],
+        [1.03, 0.84, 0.82],
+        [1.02, 0.89, 0.86],
+        [0.99, -0.4, -0.35],
+        [0.39, -0.33, 0.31]
+      ],
+      "omision_desercion": 66.783523225241,
+      "omision_cobertura": 10.5053191489362,
+      "omision_union": 46.7190128996074,
+      "solape_ambos": 481,
+      "solape_cupo": 2761,
+      "solape_pct": 17.4212241941326,
+      "h2_cmp": [
+        {
+          "variable": "POBLACIÓN_5_16",
+          "h2_6": 0.00296767381550943,
+          "h2_30": 0.00248408681194837,
+          "_row": "POBLACIÓN_5_16"
+        },
+        {
+          "variable": "COBERTURA_NETA",
+          "h2_6": 0.351204658756748,
+          "h2_30": 0.976029628799802,
+          "_row": "COBERTURA_NETA"
+        },
+        {
+          "variable": "COBERTURA_NETA_MEDIA",
+          "h2_6": 0.995000883418777,
+          "h2_30": 0.388494058487905,
+          "_row": "COBERTURA_NETA_MEDIA"
+        },
+        {
+          "variable": "DESERCIÓN",
+          "h2_6": 0.305827667691211,
+          "h2_30": 0.285609933800277,
+          "_row": "DESERCIÓN"
+        },
+        {
+          "variable": "APROBACIÓN",
+          "h2_6": 0.995000516864221,
+          "h2_30": 0.936051222959425,
+          "_row": "APROBACIÓN"
+        },
+        {
+          "variable": "REPITENCIA",
+          "h2_6": 0.081121076492068,
+          "h2_30": 0.2191495347618,
+          "_row": "REPITENCIA"
+        }
+      ],
+      "kmo_vars": [
+        {
+          "variable": "POBLACIÓN_5_16",
+          "KMO": 0.905277314581368
+        },
+        {
+          "variable": "TASA_MATRICULACIÓN_5_16",
+          "KMO": 0.991052218569007
+        },
+        {
+          "variable": "COBERTURA_NETA",
+          "KMO": 0.847621932958299
+        },
+        {
+          "variable": "COBERTURA_NETA_TRANSICIÓN",
+          "KMO": 0.942355692316391
+        },
+        {
+          "variable": "COBERTURA_NETA_PRIMARIA",
+          "KMO": 0.874202536453295
+        },
+        {
+          "variable": "COBERTURA_NETA_SECUNDARIA",
+          "KMO": 0.880227137326714
+        },
+        {
+          "variable": "COBERTURA_NETA_MEDIA",
+          "KMO": 0.888776234739757
+        },
+        {
+          "variable": "COBERTURA_BRUTA",
+          "KMO": 0.598331889191661
+        },
+        {
+          "variable": "COBERTURA_BRUTA_TRANSICIÓN",
+          "KMO": 0.498280722658571
+        },
+        {
+          "variable": "COBERTURA_BRUTA_PRIMARIA",
+          "KMO": 0.504723796186822
+        },
+        {
+          "variable": "COBERTURA_BRUTA_SECUNDARIA",
+          "KMO": 0.571765546111751
+        },
+        {
+          "variable": "COBERTURA_BRUTA_MEDIA",
+          "KMO": 0.477262764483376
+        },
+        {
+          "variable": "DESERCIÓN",
+          "KMO": 0.403935772428812
+        },
+        {
+          "variable": "DESERCIÓN_TRANSICIÓN",
+          "KMO": 0.694664333994343
+        },
+        {
+          "variable": "DESERCIÓN_PRIMARIA",
+          "KMO": 0.334161834939352
+        },
+        {
+          "variable": "DESERCIÓN_SECUNDARIA",
+          "KMO": 0.78728176381669
+        },
+        {
+          "variable": "DESERCIÓN_MEDIA",
+          "KMO": 0.57595553826618
+        },
+        {
+          "variable": "APROBACIÓN",
+          "KMO": 0.517066476473655
+        },
+        {
+          "variable": "APROBACIÓN_PRIMARIA",
+          "KMO": 0.45967044139623
+        },
+        {
+          "variable": "APROBACIÓN_SECUNDARIA",
+          "KMO": 0.751781466340926
+        },
+        {
+          "variable": "APROBACIÓN_MEDIA",
+          "KMO": 0.625792915201633
+        },
+        {
+          "variable": "REPROBACIÓN",
+          "KMO": 0.478975378489098
+        },
+        {
+          "variable": "REPROBACIÓN_PRIMARIA",
+          "KMO": 0.418794209745703
+        },
+        {
+          "variable": "REPROBACIÓN_SECUNDARIA",
+          "KMO": 0.828425754797816
+        },
+        {
+          "variable": "REPROBACIÓN_MEDIA",
+          "KMO": 0.713038995061806
+        },
+        {
+          "variable": "REPITENCIA",
+          "KMO": 0.523595382902565
+        },
+        {
+          "variable": "REPITENCIA_TRANSICIÓN",
+          "KMO": 0.338442645727183
+        },
+        {
+          "variable": "REPITENCIA_PRIMARIA",
+          "KMO": 0.503516916372098
+        },
+        {
+          "variable": "REPITENCIA_SECUNDARIA",
+          "KMO": 0.505324246014682
+        },
+        {
+          "variable": "REPITENCIA_MEDIA",
+          "KMO": 0.659369356984463
+        }
+      ]
+    },
+    "n_vul": 1783,
+    "eta_med": {
+      "AÑO": 5.56393544667536,
+      "DEPARTAMENTO": 13.8461539732206,
+      "MUNICIPIO": 43.2749290126138
+    },
+    "eta_min_mun": 8.0746642199979,
+    "eta_max_mun": 98.8564308574263,
+    "eta_pob_mun": 98.8564308574263
+  },
+  "tf": {
+    "adecuacion": [
+      {
+        "Medida": "KMO global",
+        "Valor": "0,598"
+      },
+      {
+        "Medida": "Variables con KMO < 0,5",
+        "Valor": "8"
+      },
+      {
+        "Medida": "Chi² de Bartlett",
+        "Valor": "805.135"
+      },
+      {
+        "Medida": "Grados de libertad",
+        "Valor": "435"
+      },
+      {
+        "Medida": "Valor p de Bartlett",
+        "Valor": "< 1e-300"
+      },
+      {
+        "Medida": "Determinante de R",
+        "Valor": "4.4e-26"
+      },
+      {
+        "Medida": "Menor autovalor de R",
+        "Valor": "8.04e-07"
+      },
+      {
+        "Medida": "Número de condición de R",
+        "Valor": "9.54e+06"
+      }
+    ],
+    "kmo": [
+      {
+        "Variable": "POBLACIÓN_5_16",
+        "KMO": 0.905277314581368,
+        "Familia": "POBLACIÓN",
+        "Lectura": "excelente"
+      },
+      {
+        "Variable": "TASA_MATRICULACIÓN_5_16",
+        "KMO": 0.991052218569007,
+        "Familia": "COBERTURA",
+        "Lectura": "excelente"
+      },
+      {
+        "Variable": "COBERTURA_NETA",
+        "KMO": 0.847621932958299,
+        "Familia": "COBERTURA",
+        "Lectura": "excelente"
+      },
+      {
+        "Variable": "COBERTURA_NETA_TRANSICIÓN",
+        "KMO": 0.942355692316391,
+        "Familia": "COBERTURA",
+        "Lectura": "excelente"
+      },
+      {
+        "Variable": "COBERTURA_NETA_PRIMARIA",
+        "KMO": 0.874202536453295,
+        "Familia": "COBERTURA",
+        "Lectura": "excelente"
+      },
+      {
+        "Variable": "COBERTURA_NETA_SECUNDARIA",
+        "KMO": 0.880227137326714,
+        "Familia": "COBERTURA",
+        "Lectura": "excelente"
+      },
+      {
+        "Variable": "COBERTURA_NETA_MEDIA",
+        "KMO": 0.888776234739757,
+        "Familia": "COBERTURA",
+        "Lectura": "excelente"
+      },
+      {
+        "Variable": "COBERTURA_BRUTA",
+        "KMO": 0.598331889191661,
+        "Familia": "COBERTURA",
+        "Lectura": "mediocre"
+      },
+      {
+        "Variable": "COBERTURA_BRUTA_TRANSICIÓN",
+        "KMO": 0.498280722658571,
+        "Familia": "COBERTURA",
+        "Lectura": "inaceptable"
+      },
+      {
+        "Variable": "COBERTURA_BRUTA_PRIMARIA",
+        "KMO": 0.504723796186822,
+        "Familia": "COBERTURA",
+        "Lectura": "mediocre"
+      },
+      {
+        "Variable": "COBERTURA_BRUTA_SECUNDARIA",
+        "KMO": 0.571765546111751,
+        "Familia": "COBERTURA",
+        "Lectura": "mediocre"
+      },
+      {
+        "Variable": "COBERTURA_BRUTA_MEDIA",
+        "KMO": 0.477262764483376,
+        "Familia": "COBERTURA",
+        "Lectura": "inaceptable"
+      },
+      {
+        "Variable": "DESERCIÓN",
+        "KMO": 0.403935772428812,
+        "Familia": "DESERCIÓN",
+        "Lectura": "inaceptable"
+      },
+      {
+        "Variable": "DESERCIÓN_TRANSICIÓN",
+        "KMO": 0.694664333994343,
+        "Familia": "DESERCIÓN",
+        "Lectura": "regular"
+      },
+      {
+        "Variable": "DESERCIÓN_PRIMARIA",
+        "KMO": 0.334161834939352,
+        "Familia": "DESERCIÓN",
+        "Lectura": "inaceptable"
+      },
+      {
+        "Variable": "DESERCIÓN_SECUNDARIA",
+        "KMO": 0.78728176381669,
+        "Familia": "DESERCIÓN",
+        "Lectura": "meritorio"
+      },
+      {
+        "Variable": "DESERCIÓN_MEDIA",
+        "KMO": 0.57595553826618,
+        "Familia": "DESERCIÓN",
+        "Lectura": "mediocre"
+      },
+      {
+        "Variable": "APROBACIÓN",
+        "KMO": 0.517066476473655,
+        "Familia": "APROBACIÓN",
+        "Lectura": "mediocre"
+      },
+      {
+        "Variable": "APROBACIÓN_PRIMARIA",
+        "KMO": 0.45967044139623,
+        "Familia": "APROBACIÓN",
+        "Lectura": "inaceptable"
+      },
+      {
+        "Variable": "APROBACIÓN_SECUNDARIA",
+        "KMO": 0.751781466340926,
+        "Familia": "APROBACIÓN",
+        "Lectura": "meritorio"
+      },
+      {
+        "Variable": "APROBACIÓN_MEDIA",
+        "KMO": 0.625792915201633,
+        "Familia": "APROBACIÓN",
+        "Lectura": "regular"
+      },
+      {
+        "Variable": "REPROBACIÓN",
+        "KMO": 0.478975378489098,
+        "Familia": "REPROBACIÓN",
+        "Lectura": "inaceptable"
+      },
+      {
+        "Variable": "REPROBACIÓN_PRIMARIA",
+        "KMO": 0.418794209745703,
+        "Familia": "REPROBACIÓN",
+        "Lectura": "inaceptable"
+      },
+      {
+        "Variable": "REPROBACIÓN_SECUNDARIA",
+        "KMO": 0.828425754797816,
+        "Familia": "REPROBACIÓN",
+        "Lectura": "excelente"
+      },
+      {
+        "Variable": "REPROBACIÓN_MEDIA",
+        "KMO": 0.713038995061806,
+        "Familia": "REPROBACIÓN",
+        "Lectura": "meritorio"
+      },
+      {
+        "Variable": "REPITENCIA",
+        "KMO": 0.523595382902565,
+        "Familia": "REPITENCIA",
+        "Lectura": "mediocre"
+      },
+      {
+        "Variable": "REPITENCIA_TRANSICIÓN",
+        "KMO": 0.338442645727183,
+        "Familia": "REPITENCIA",
+        "Lectura": "inaceptable"
+      },
+      {
+        "Variable": "REPITENCIA_PRIMARIA",
+        "KMO": 0.503516916372098,
+        "Familia": "REPITENCIA",
+        "Lectura": "mediocre"
+      },
+      {
+        "Variable": "REPITENCIA_SECUNDARIA",
+        "KMO": 0.505324246014682,
+        "Familia": "REPITENCIA",
+        "Lectura": "mediocre"
+      },
+      {
+        "Variable": "REPITENCIA_MEDIA",
+        "KMO": 0.659369356984463,
+        "Familia": "REPITENCIA",
+        "Lectura": "regular"
+      }
+    ],
+    "criterios": [
+      {
+        "Criterio": "Kaiser (autovalor de R > 1)",
+        "Factores_sugeridos": 6
+      },
+      {
+        "Criterio": "Análisis paralelo (MinRes, 50 simulaciones)",
+        "Factores_sugeridos": 7
+      },
+      {
+        "Criterio": "MAP de Velicer (mínimo)",
+        "Factores_sugeridos": 5
+      },
+      {
+        "Criterio": "BIC (mínimo entre 1 y 10 factores)",
+        "Factores_sugeridos": 10
+      },
+      {
+        "Criterio": "Hipótesis de política: acceso y permanencia",
+        "Factores_sugeridos": 2
+      }
+    ],
+    "heywood": [
+      {
+        "Factores": 1,
+        "Varianza_comun_pct": 24.2553986180625,
+        "Comunalidades_mayores_099": 0,
+        "Unicidad_minima": 0.085496183452718,
+        "RMSR": 0.176486082669924
+      },
+      {
+        "Factores": 2,
+        "Varianza_comun_pct": 45.9808906303247,
+        "Comunalidades_mayores_099": 0,
+        "Unicidad_minima": 0.023970371200196,
+        "RMSR": 0.0949975762056434
+      },
+      {
+        "Factores": 3,
+        "Varianza_comun_pct": 56.4384514406144,
+        "Comunalidades_mayores_099": 0,
+        "Unicidad_minima": 0.0259611699976277,
+        "RMSR": 0.065488318727635
+      },
+      {
+        "Factores": 4,
+        "Varianza_comun_pct": 65.0988150767531,
+        "Comunalidades_mayores_099": 2,
+        "Unicidad_minima": -0.0394753940091244,
+        "RMSR": 0.0394356828851943
+      },
+      {
+        "Factores": 5,
+        "Varianza_comun_pct": 70.1127144836933,
+        "Comunalidades_mayores_099": 3,
+        "Unicidad_minima": -0.0546352338947149,
+        "RMSR": 0.0250612974238179
+      },
+      {
+        "Factores": 6,
+        "Varianza_comun_pct": 73.0228974898335,
+        "Comunalidades_mayores_099": 3,
+        "Unicidad_minima": -0.0484682642569449,
+        "RMSR": 0.0187582009427134
+      },
+      {
+        "Factores": 7,
+        "Varianza_comun_pct": 75.4366036007743,
+        "Comunalidades_mayores_099": 4,
+        "Unicidad_minima": -0.0520636674763679,
+        "RMSR": 0.0153050877383469
+      },
+      {
+        "Factores": 8,
+        "Varianza_comun_pct": 77.2788672695333,
+        "Comunalidades_mayores_099": 6,
+        "Unicidad_minima": -0.0526245586624907,
+        "RMSR": 0.0129395649754743
+      },
+      {
+        "Factores": 9,
+        "Varianza_comun_pct": 78.616980676114,
+        "Comunalidades_mayores_099": 4,
+        "Unicidad_minima": -0.045380956810557,
+        "RMSR": 0.0106401245879669
+      }
+    ],
+    "estimadores": [
+      {
+        "Factores": 2,
+        "Metodo": "minres",
+        "Varianza_comun_pct": 45.9808906303247,
+        "Comunalidades_mayores_099": 0,
+        "Unicidad_minima": 0.023970371200196,
+        "Congruencia_con_MinRes": 1,
+        "RMSR": 0.0949975762056434
+      },
+      {
+        "Factores": 2,
+        "Metodo": "ml",
+        "Varianza_comun_pct": 45.4007320806231,
+        "Comunalidades_mayores_099": 1,
+        "Unicidad_minima": 0.00498422780992047,
+        "Congruencia_con_MinRes": 0.995268911978926,
+        "RMSR": 0.0983778294225852
+      },
+      {
+        "Factores": 2,
+        "Metodo": "pa",
+        "Varianza_comun_pct": 45.9784843246449,
+        "Comunalidades_mayores_099": 0,
+        "Unicidad_minima": 0.0245885332875615,
+        "Congruencia_con_MinRes": 0.99999997783574,
+        "RMSR": 0.0949975949293761
+      },
+      {
+        "Factores": 5,
+        "Metodo": "minres",
+        "Varianza_comun_pct": 70.1127144836933,
+        "Comunalidades_mayores_099": 3,
+        "Unicidad_minima": -0.0546352338947149,
+        "Congruencia_con_MinRes": 1,
+        "RMSR": 0.0250612974238179
+      },
+      {
+        "Factores": 5,
+        "Metodo": "ml",
+        "Varianza_comun_pct": 70.9201209814616,
+        "Comunalidades_mayores_099": 3,
+        "Unicidad_minima": 0.00473796181348629,
+        "Congruencia_con_MinRes": 0.997184638412991,
+        "RMSR": 0.0282959258852146
+      },
+      {
+        "Factores": 5,
+        "Metodo": "pa",
+        "Varianza_comun_pct": 70.3297671720975,
+        "Comunalidades_mayores_099": 3,
+        "Unicidad_minima": -0.129391622376659,
+        "Congruencia_con_MinRes": 0.999890182226039,
+        "RMSR": 0.0249824302043244
+      }
+    ],
+    "ajuste": [
+      {
+        "Modelo": "1 factor",
+        "RMSR": 0.176486082669924,
+        "RMSEA": 0.344347556054633,
+        "TLI": 0.1152673558901,
+        "Varianza_comun_pct": 24.2553986180625
+      },
+      {
+        "Modelo": "2 factores",
+        "RMSR": 0.0949975762056434,
+        "RMSEA": 0.324962950785785,
+        "TLI": 0.212035318725485,
+        "Varianza_comun_pct": 45.9808906303247
+      },
+      {
+        "Modelo": "5 factores",
+        "RMSR": 0.0250612974238179,
+        "RMSEA": 0.3159491967151,
+        "TLI": 0.255033754044843,
+        "Varianza_comun_pct": 70.1127144836933
+      }
+    ],
+    "estab": [
+      {
+        "Subconjunto": "2011-2015",
+        "Registros": 3745,
+        "Congruencia_2_factores": 0.952921118158489,
+        "Congruencia_k_factores": 0.992912970011822,
+        "Phi_2_factores": 0.0454401238308849
+      },
+      {
+        "Subconjunto": "2016-2024",
+        "Registros": 10057,
+        "Congruencia_2_factores": 0.997639239050081,
+        "Congruencia_k_factores": 0.998432608925404,
+        "Phi_2_factores": -0.0221352656372015
+      },
+      {
+        "Subconjunto": "Promedio por municipio",
+        "Registros": 1123,
+        "Congruencia_2_factores": 0.972834492971821,
+        "Congruencia_k_factores": 0.866375994547354,
+        "Phi_2_factores": -0.0928826574882698
+      }
+    ],
+    "boot": [
+      {
+        "Medida": "Congruencia con la solución completa",
+        "Mediana": 0.999497951662865,
+        "IC95_inf": 0.998779092273292,
+        "IC95_sup": 0.99977055593651
+      },
+      {
+        "Medida": "Correlación entre factores",
+        "Mediana": -0.013007280434512,
+        "IC95_inf": -0.0597355396264471,
+        "IC95_sup": 0.0304652209444171
+      },
+      {
+        "Medida": "|Carga| de aprobación",
+        "Mediana": 0.971725954097567,
+        "IC95_inf": 0.917725343046417,
+        "IC95_sup": 0.999200350145225
+      },
+      {
+        "Medida": "|Carga| de cobertura neta",
+        "Mediana": 0.987769652873431,
+        "IC95_inf": 0.984843496218724,
+        "IC95_sup": 0.990856558263339
+      },
+      {
+        "Medida": "|Carga| de deserción",
+        "Mediana": 0.539134278975674,
+        "IC95_inf": 0.499342123471087,
+        "IC95_sup": 0.567876284350376
+      }
+    ],
+    "eta": [
+      {
+        "Puntaje": "Acceso",
+        "AÑO": 1.52990338375444,
+        "DEPARTAMENTO": 7.40518025925204,
+        "MUNICIPIO": 47.4415065437664
+      },
+      {
+        "Puntaje": "Permanencia y rendimiento",
+        "AÑO": 0.136200500738182,
+        "DEPARTAMENTO": 0.322513050144746,
+        "MUNICIPIO": 0
+      }
+    ],
+    "solape": [
+      {
+        "Grupo": "Solo fondo de acceso",
+        "Registros": 2280,
+        "Porcentaje_del_cupo": 82.5787758058674
+      },
+      {
+        "Grupo": "En ambos fondos",
+        "Registros": 481,
+        "Porcentaje_del_cupo": 17.4212241941326
+      },
+      {
+        "Grupo": "Solo fondo de permanencia",
+        "Registros": 2280,
+        "Porcentaje_del_cupo": 82.5787758058674
+      }
+    ],
+    "costo": [
+      {
+        "Criterio": "Deserción > 6,5 %",
+        "Registros": 1141,
+        "Omitidos": 762,
+        "Pct_omitido": 66.783523225241
+      },
+      {
+        "Criterio": "Cobertura neta ≤ 60 %",
+        "Registros": 752,
+        "Omitidos": 79,
+        "Pct_omitido": 10.5053191489362
+      },
+      {
+        "Criterio": "Cumple al menos uno",
+        "Registros": 1783,
+        "Omitidos": 833,
+        "Pct_omitido": 46.7190128996074
+      }
+    ],
+    "captura": [
+      {
+        "Regla": "Fondo de acceso: 20 % inferior del factor Acceso",
+        "Registros_seleccionados": 2761,
+        "Grupo_prioritario_capturado_pct": 49.5232753785754
+      },
+      {
+        "Regla": "Fondo de permanencia: 20 % inferior del factor Permanencia",
+        "Registros_seleccionados": 2761,
+        "Grupo_prioritario_capturado_pct": 24.733595064498
+      },
+      {
+        "Regla": "Unión de ambos fondos",
+        "Registros_seleccionados": 5041,
+        "Grupo_prioritario_capturado_pct": 63.2080762759394
+      }
+    ],
+    "var_oh": [
+      {
+        "codificacion": "Solo numéricas",
+        "columnas": 30,
+        "segundos": 0.288889646530151,
+        "kmo_global": 0.598181890133151,
+        "pct_comun": 45.9784843246449,
+        "h2_numericas_media": 0.459784843246449,
+        "h2_dummies_media": null,
+        "pct_comun_en_numericas": 100,
+        "congruencia_con_solo_numericas": 1,
+        "heywood_numericas": 0
+      },
+      {
+        "codificacion": "+ AÑO",
+        "columnas": 43,
+        "segundos": 0.328247547149658,
+        "kmo_global": 0.47457752650765,
+        "pct_comun": 32.5291247660646,
+        "h2_numericas_media": 0.459320587571456,
+        "h2_dummies_media": 0.0159927709433908,
+        "pct_comun_en_numericas": 98.5136323807189,
+        "congruencia_con_solo_numericas": 0.999479397809905,
+        "heywood_numericas": 0
+      },
+      {
+        "codificacion": "+ AÑO + departamentos",
+        "columnas": 75,
+        "segundos": 0.370048522949219,
+        "kmo_global": 0.163576711544603,
+        "pct_comun": 19.0903117029023,
+        "h2_numericas_media": 0.460194168592062,
+        "h2_dummies_media": 0.0113757493203306,
+        "pct_comun_en_numericas": 96.4246526204385,
+        "congruencia_con_solo_numericas": 0.999880170608594,
+        "heywood_numericas": 0
+      },
+      {
+        "codificacion": "+ AÑO + municipios",
+        "columnas": 1165,
+        "segundos": 62.1556923389435,
+        "kmo_global": 0.000492256926225208,
+        "pct_comun": 1.29155359256043,
+        "h2_numericas_media": 0.462902357928654,
+        "h2_dummies_media": 0.00102161111495097,
+        "pct_comun_en_numericas": 92.2937496490673,
+        "congruencia_con_solo_numericas": 0.999886754513644,
+        "heywood_numericas": 0
+      },
+      {
+        "codificacion": "+ AÑO + ambos",
+        "columnas": 1197,
+        "segundos": 70.3994216918945,
+        "kmo_global": null,
+        "pct_comun": 1.2888775800165,
+        "h2_numericas_media": 0.461731387434171,
+        "h2_dummies_media": 0.00135040532114167,
+        "pct_comun_en_numericas": 89.7852162481246,
+        "congruencia_con_solo_numericas": 0.99973832957355,
+        "heywood_numericas": 0
+      }
+    ],
+    "medidas6": [
+      {
+        "Medida": "KMO global",
+        "6 variables": "0,504",
+        "30 indicadores": "0,598"
+      },
+      {
+        "Medida": "Variables con KMO < 0,5",
+        "6 variables": "1",
+        "30 indicadores": "8"
+      },
+      {
+        "Medida": "Factores sugeridos por el análisis paralelo",
+        "6 variables": "3",
+        "30 indicadores": "7"
+      },
+      {
+        "Medida": "Varianza común con 2 factores (%)",
+        "6 variables": "45,5",
+        "30 indicadores": "46,0"
+      },
+      {
+        "Medida": "Correlación entre factores",
+        "6 variables": "0,14",
+        "30 indicadores": "-0,01"
+      }
+    ],
+    "cmp6": [
+      {
+        "Variable": "POBLACIÓN_5_16",
+        "Comunalidad_6_variables": 0.00296767381550943,
+        "Comunalidad_30_indicadores": 0.00248408681194837
+      },
+      {
+        "Variable": "COBERTURA_NETA",
+        "Comunalidad_6_variables": 0.351204658756748,
+        "Comunalidad_30_indicadores": 0.976029628799804
+      },
+      {
+        "Variable": "COBERTURA_NETA_MEDIA",
+        "Comunalidad_6_variables": 0.995000883418777,
+        "Comunalidad_30_indicadores": 0.388494058487905
+      },
+      {
+        "Variable": "DESERCIÓN",
+        "Comunalidad_6_variables": 0.305827667691211,
+        "Comunalidad_30_indicadores": 0.285609933800277
+      },
+      {
+        "Variable": "APROBACIÓN",
+        "Comunalidad_6_variables": 0.995000516864221,
+        "Comunalidad_30_indicadores": 0.936051222959425
+      },
+      {
+        "Variable": "REPITENCIA",
+        "Comunalidad_6_variables": 0.081121076492068,
+        "Comunalidad_30_indicadores": 0.219149534761801
+      }
+    ],
+    "cargas2": [
+      {
+        "Variable": "POBLACIÓN_5_16",
+        "MR1": 0.05,
+        "MR2": 0.005,
+        "Comunalidad": 0.002
+      },
+      {
+        "Variable": "TASA_MATRICULACIÓN_5_16",
+        "MR1": 0.919,
+        "MR2": 0.036,
+        "Comunalidad": 0.845
+      },
+      {
+        "Variable": "COBERTURA_NETA",
+        "MR1": 0.988,
+        "MR2": 0.015,
+        "Comunalidad": 0.976
+      },
+      {
+        "Variable": "COBERTURA_NETA_TRANSICIÓN",
+        "MR1": 0.67,
+        "MR2": 0.075,
+        "Comunalidad": 0.453
+      },
+      {
+        "Variable": "COBERTURA_NETA_PRIMARIA",
+        "MR1": 0.886,
+        "MR2": 0.066,
+        "Comunalidad": 0.787
+      },
+      {
+        "Variable": "COBERTURA_NETA_SECUNDARIA",
+        "MR1": 0.825,
+        "MR2": -0.071,
+        "Comunalidad": 0.687
+      },
+      {
+        "Variable": "COBERTURA_NETA_MEDIA",
+        "MR1": 0.602,
+        "MR2": -0.151,
+        "Comunalidad": 0.388
+      },
+      {
+        "Variable": "COBERTURA_BRUTA",
+        "MR1": 0.961,
+        "MR2": -0.008,
+        "Comunalidad": 0.925
+      },
+      {
+        "Variable": "COBERTURA_BRUTA_TRANSICIÓN",
+        "MR1": 0.67,
+        "MR2": 0.057,
+        "Comunalidad": 0.451
+      },
+      {
+        "Variable": "COBERTURA_BRUTA_PRIMARIA",
+        "MR1": 0.706,
+        "MR2": 0.052,
+        "Comunalidad": 0.5
+      },
+      {
+        "Variable": "COBERTURA_BRUTA_SECUNDARIA",
+        "MR1": 0.873,
+        "MR2": -0.055,
+        "Comunalidad": 0.766
+      },
+      {
+        "Variable": "COBERTURA_BRUTA_MEDIA",
+        "MR1": 0.664,
+        "MR2": -0.102,
+        "Comunalidad": 0.453
+      },
+      {
+        "Variable": "DESERCIÓN",
+        "MR1": -0.038,
+        "MR2": 0.533,
+        "Comunalidad": 0.286
+      },
+      {
+        "Variable": "DESERCIÓN_TRANSICIÓN",
+        "MR1": 0.014,
+        "MR2": 0.329,
+        "Comunalidad": 0.109
+      },
+      {
+        "Variable": "DESERCIÓN_PRIMARIA",
+        "MR1": -0.01,
+        "MR2": 0.445,
+        "Comunalidad": 0.198
+      },
+      {
+        "Variable": "DESERCIÓN_SECUNDARIA",
+        "MR1": -0.068,
+        "MR2": 0.483,
+        "Comunalidad": 0.239
+      },
+      {
+        "Variable": "DESERCIÓN_MEDIA",
+        "MR1": -0.056,
+        "MR2": 0.351,
+        "Comunalidad": 0.127
+      },
+      {
+        "Variable": "APROBACIÓN",
+        "MR1": -0.003,
+        "MR2": -0.968,
+        "Comunalidad": 0.936
+      },
+      {
+        "Variable": "APROBACIÓN_PRIMARIA",
+        "MR1": 0.053,
+        "MR2": -0.823,
+        "Comunalidad": 0.682
+      },
+      {
+        "Variable": "APROBACIÓN_SECUNDARIA",
+        "MR1": 0.007,
+        "MR2": -0.846,
+        "Comunalidad": 0.716
+      },
+      {
+        "Variable": "APROBACIÓN_MEDIA",
+        "MR1": 0.041,
+        "MR2": -0.62,
+        "Comunalidad": 0.386
+      },
+      {
+        "Variable": "REPROBACIÓN",
+        "MR1": 0.059,
+        "MR2": 0.836,
+        "Comunalidad": 0.701
+      },
+      {
+        "Variable": "REPROBACIÓN_PRIMARIA",
+        "MR1": -0.026,
+        "MR2": 0.742,
+        "Comunalidad": 0.552
+      },
+      {
+        "Variable": "REPROBACIÓN_SECUNDARIA",
+        "MR1": 0.104,
+        "MR2": 0.726,
+        "Comunalidad": 0.535
+      },
+      {
+        "Variable": "REPROBACIÓN_MEDIA",
+        "MR1": 0.105,
+        "MR2": 0.593,
+        "Comunalidad": 0.361
+      },
+      {
+        "Variable": "REPITENCIA",
+        "MR1": -0.114,
+        "MR2": 0.452,
+        "Comunalidad": 0.219
+      },
+      {
+        "Variable": "REPITENCIA_TRANSICIÓN",
+        "MR1": -0.043,
+        "MR2": 0.142,
+        "Comunalidad": 0.022
+      },
+      {
+        "Variable": "REPITENCIA_PRIMARIA",
+        "MR1": -0.148,
+        "MR2": 0.429,
+        "Comunalidad": 0.208
+      },
+      {
+        "Variable": "REPITENCIA_SECUNDARIA",
+        "MR1": -0.045,
+        "MR2": 0.397,
+        "Comunalidad": 0.16
+      },
+      {
+        "Variable": "REPITENCIA_MEDIA",
+        "MR1": -0.04,
+        "MR2": 0.346,
+        "Comunalidad": 0.122
+      }
+    ],
+    "roles": [
+      {
+        "Variable": "POBLACIÓN_5_16",
+        "Tipo": "Indicador numérico",
+        "Uso": "Entra al modelo factorial",
+        "Familia": "POBLACIÓN"
+      },
+      {
+        "Variable": "TASA_MATRICULACIÓN_5_16",
+        "Tipo": "Indicador numérico",
+        "Uso": "Entra al modelo factorial",
+        "Familia": "COBERTURA"
+      },
+      {
+        "Variable": "COBERTURA_NETA",
+        "Tipo": "Indicador numérico",
+        "Uso": "Entra al modelo factorial",
+        "Familia": "COBERTURA"
+      },
+      {
+        "Variable": "COBERTURA_NETA_TRANSICIÓN",
+        "Tipo": "Indicador numérico",
+        "Uso": "Entra al modelo factorial",
+        "Familia": "COBERTURA"
+      },
+      {
+        "Variable": "COBERTURA_NETA_PRIMARIA",
+        "Tipo": "Indicador numérico",
+        "Uso": "Entra al modelo factorial",
+        "Familia": "COBERTURA"
+      },
+      {
+        "Variable": "COBERTURA_NETA_SECUNDARIA",
+        "Tipo": "Indicador numérico",
+        "Uso": "Entra al modelo factorial",
+        "Familia": "COBERTURA"
+      },
+      {
+        "Variable": "COBERTURA_NETA_MEDIA",
+        "Tipo": "Indicador numérico",
+        "Uso": "Entra al modelo factorial",
+        "Familia": "COBERTURA"
+      },
+      {
+        "Variable": "COBERTURA_BRUTA",
+        "Tipo": "Indicador numérico",
+        "Uso": "Entra al modelo factorial",
+        "Familia": "COBERTURA"
+      },
+      {
+        "Variable": "COBERTURA_BRUTA_TRANSICIÓN",
+        "Tipo": "Indicador numérico",
+        "Uso": "Entra al modelo factorial",
+        "Familia": "COBERTURA"
+      },
+      {
+        "Variable": "COBERTURA_BRUTA_PRIMARIA",
+        "Tipo": "Indicador numérico",
+        "Uso": "Entra al modelo factorial",
+        "Familia": "COBERTURA"
+      },
+      {
+        "Variable": "COBERTURA_BRUTA_SECUNDARIA",
+        "Tipo": "Indicador numérico",
+        "Uso": "Entra al modelo factorial",
+        "Familia": "COBERTURA"
+      },
+      {
+        "Variable": "COBERTURA_BRUTA_MEDIA",
+        "Tipo": "Indicador numérico",
+        "Uso": "Entra al modelo factorial",
+        "Familia": "COBERTURA"
+      },
+      {
+        "Variable": "DESERCIÓN",
+        "Tipo": "Indicador numérico",
+        "Uso": "Entra al modelo factorial",
+        "Familia": "DESERCIÓN"
+      },
+      {
+        "Variable": "DESERCIÓN_TRANSICIÓN",
+        "Tipo": "Indicador numérico",
+        "Uso": "Entra al modelo factorial",
+        "Familia": "DESERCIÓN"
+      },
+      {
+        "Variable": "DESERCIÓN_PRIMARIA",
+        "Tipo": "Indicador numérico",
+        "Uso": "Entra al modelo factorial",
+        "Familia": "DESERCIÓN"
+      },
+      {
+        "Variable": "DESERCIÓN_SECUNDARIA",
+        "Tipo": "Indicador numérico",
+        "Uso": "Entra al modelo factorial",
+        "Familia": "DESERCIÓN"
+      },
+      {
+        "Variable": "DESERCIÓN_MEDIA",
+        "Tipo": "Indicador numérico",
+        "Uso": "Entra al modelo factorial",
+        "Familia": "DESERCIÓN"
+      },
+      {
+        "Variable": "APROBACIÓN",
+        "Tipo": "Indicador numérico",
+        "Uso": "Entra al modelo factorial",
+        "Familia": "APROBACIÓN"
+      },
+      {
+        "Variable": "APROBACIÓN_PRIMARIA",
+        "Tipo": "Indicador numérico",
+        "Uso": "Entra al modelo factorial",
+        "Familia": "APROBACIÓN"
+      },
+      {
+        "Variable": "APROBACIÓN_SECUNDARIA",
+        "Tipo": "Indicador numérico",
+        "Uso": "Entra al modelo factorial",
+        "Familia": "APROBACIÓN"
+      },
+      {
+        "Variable": "APROBACIÓN_MEDIA",
+        "Tipo": "Indicador numérico",
+        "Uso": "Entra al modelo factorial",
+        "Familia": "APROBACIÓN"
+      },
+      {
+        "Variable": "REPROBACIÓN",
+        "Tipo": "Indicador numérico",
+        "Uso": "Entra al modelo factorial",
+        "Familia": "REPROBACIÓN"
+      },
+      {
+        "Variable": "REPROBACIÓN_PRIMARIA",
+        "Tipo": "Indicador numérico",
+        "Uso": "Entra al modelo factorial",
+        "Familia": "REPROBACIÓN"
+      },
+      {
+        "Variable": "REPROBACIÓN_SECUNDARIA",
+        "Tipo": "Indicador numérico",
+        "Uso": "Entra al modelo factorial",
+        "Familia": "REPROBACIÓN"
+      },
+      {
+        "Variable": "REPROBACIÓN_MEDIA",
+        "Tipo": "Indicador numérico",
+        "Uso": "Entra al modelo factorial",
+        "Familia": "REPROBACIÓN"
+      },
+      {
+        "Variable": "REPITENCIA",
+        "Tipo": "Indicador numérico",
+        "Uso": "Entra al modelo factorial",
+        "Familia": "REPITENCIA"
+      },
+      {
+        "Variable": "REPITENCIA_TRANSICIÓN",
+        "Tipo": "Indicador numérico",
+        "Uso": "Entra al modelo factorial",
+        "Familia": "REPITENCIA"
+      },
+      {
+        "Variable": "REPITENCIA_PRIMARIA",
+        "Tipo": "Indicador numérico",
+        "Uso": "Entra al modelo factorial",
+        "Familia": "REPITENCIA"
+      },
+      {
+        "Variable": "REPITENCIA_SECUNDARIA",
+        "Tipo": "Indicador numérico",
+        "Uso": "Entra al modelo factorial",
+        "Familia": "REPITENCIA"
+      },
+      {
+        "Variable": "REPITENCIA_MEDIA",
+        "Tipo": "Indicador numérico",
+        "Uso": "Entra al modelo factorial",
+        "Familia": "REPITENCIA"
+      },
+      {
+        "Variable": "AÑO",
+        "Tipo": "Categórica",
+        "Uso": "One-hot (diagnóstico), R², puntajes por año",
+        "Familia": "—"
+      },
+      {
+        "Variable": "DEPARTAMENTO",
+        "Tipo": "Categórica",
+        "Uso": "One-hot (diagnóstico), R², puntajes por departamento",
+        "Familia": "—"
+      },
+      {
+        "Variable": "MUNICIPIO",
+        "Tipo": "Categórica",
+        "Uso": "One-hot (diagnóstico), R², puntajes por municipio",
+        "Familia": "—"
+      }
+    ]
+  },
+  "eval": {
+    "criterios": [
+      {
+        "criterio": "Fuente única y 33 variables",
+        "estado": "Parcial",
+        "evidencia": "7 de 9 informes vigentes cubren las 33 variables (los 4 de PCA/factorial como ampliación a 33 columnas); los 2 informes de corte, de otro equipo, analizan 30 numéricas + categóricas descriptivas sin one-hot."
+      },
+      {
+        "criterio": "AÑO como categoría (nunca como indicador)",
+        "estado": "Cumple",
+        "evidencia": "check_project.R pasa; 9 de 9 informes tratan AÑO como categoría (los de corte lo convierten a texto)."
+      },
+      {
+        "criterio": "Unidad de análisis municipio-año declarada",
+        "estado": "Cumple",
+        "evidencia": "Los informes de corte, talleres, PCA y factorial declaran que cada fila es un registro municipio-año."
+      },
+      {
+        "criterio": "Inferencia que respeta la repetición de municipios",
+        "estado": "Parcial",
+        "evidencia": "Bootstrap por municipio solo en el Taller 1 y en el Taller factorial; PCA, Mahalanobis y los informes de corte tratan las filas como independientes."
+      },
+      {
+        "criterio": "Sin pruebas de significancia sin ajuste",
+        "estado": "Parcial",
+        "evidencia": "Pruebas cor.test sin ajuste en: entrega-corte-1, entrega-corte-2."
+      },
+      {
+        "criterio": "Cifras coherentes entre informes, outputs y presentaciones",
+        "estado": "Cumple",
+        "evidencia": "9 de 9 verificaciones cruzadas coinciden (incluye la comparación del PCA del Corte 2 con el análisis de 33 variables)."
+      },
+      {
+        "criterio": "Reproducibilidad (validación, dependencias, renderizado)",
+        "estado": "Cumple",
+        "evidencia": "Paquetes usados: 15; sin declarar: 0."
+      },
+      {
+        "criterio": "Presentaciones que cubren las 33 variables",
+        "estado": "Cumple",
+        "evidencia": "5 de 5 presentaciones mencionan las 33 variables y analizan las categóricas (frecuencias, R² o one-hot)."
+      },
+      {
+        "criterio": "Umbrales de decisión validados externamente",
+        "estado": "Pendiente",
+        "evidencia": "Los cortes de 6,5 % de deserción, 60 % de cobertura y PC1 ≤ 0 son reglas de trabajo, no umbrales calibrados."
+      },
+      {
+        "criterio": "Lenguaje: asociación, no causalidad",
+        "estado": "Parcial",
+        "evidencia": "Los informes entregan asociaciones; los informes de corte conservan interpretaciones narrativas de «crisis» que no se validaron."
+      }
+    ],
+    "informes": [
+      {
+        "informe": "reports/entrega-corte-1/Analisis_Indicadores_Educativos.Rmd",
+        "estado": "Parcial: 30 numéricas + categóricas descriptivas (sin one-hot)"
+      },
+      {
+        "informe": "reports/entrega-corte-2/Analisis_Indicadores_Educativos.Rmd",
+        "estado": "Parcial: 30 numéricas + categóricas descriptivas (sin one-hot)"
+      },
+      {
+        "informe": "reports/taller-01/taller-01.Rmd",
+        "estado": "Completo (30 + 3)"
+      },
+      {
+        "informe": "reports/taller-02/checklist-taller-02.Rmd",
+        "estado": "Completo (30 + 3)"
+      },
+      {
+        "informe": "reports/taller-factorial/taller-factorial.Rmd",
+        "estado": "Completo (30 + 3)"
+      },
+      {
+        "informe": "reports/taller-pca/analisis-factorial-i/analisis-factorial-i.Rmd",
+        "estado": "Completo con ampliación a 33 columnas"
+      },
+      {
+        "informe": "reports/taller-pca/analisis-factorial-ii/analisis-factorial-ii.Rmd",
+        "estado": "Completo con ampliación a 33 columnas"
+      },
+      {
+        "informe": "reports/taller-pca/componentes-principales-i/componentes-principales-i.Rmd",
+        "estado": "Completo con ampliación a 33 columnas"
+      },
+      {
+        "informe": "reports/taller-pca/componentes-principales-ii/componentes-principales-ii.Rmd",
+        "estado": "Completo con ampliación a 33 columnas"
+      }
+    ],
+    "presentaciones": [
+      {
+        "presentacion": "presentacion/final-integrada/proyecto-integrado-del-dato-a-la-decision.pptx",
+        "diapositivas": 14,
+        "cubre_33": true
+      },
+      {
+        "presentacion": "presentacion/taller-01/taller-01-exploracion.pptx",
+        "diapositivas": 13,
+        "cubre_33": true
+      },
+      {
+        "presentacion": "presentacion/taller-02/taller-02-diagnostico-multivariado.pptx",
+        "diapositivas": 13,
+        "cubre_33": true
+      },
+      {
+        "presentacion": "presentacion/taller-factorial/taller-factorial-capacidades.pptx",
+        "diapositivas": 14,
+        "cubre_33": true
+      },
+      {
+        "presentacion": "presentacion/taller-pca/taller-pca-resumen.pptx",
+        "diapositivas": 16,
+        "cubre_33": true
+      }
+    ],
+    "cruzadas": [
+      {
+        "verificacion": "PCA 6 variables: % varianza PC1+PC2",
+        "resultado": "Coincide"
+      },
+      {
+        "verificacion": "KMO global con 6 variables",
+        "resultado": "Coincide"
+      },
+      {
+        "verificacion": "PCA 30 indicadores: % PC1 (informe de corte 2 vs. análisis 33 variables)",
+        "resultado": "Coincide"
+      },
+      {
+        "verificacion": "PCA 30 indicadores: % PC1+PC2 (corte 2 vs. análisis 33 variables)",
+        "resultado": "Coincide"
+      },
+      {
+        "verificacion": "KMO global con 30 indicadores",
+        "resultado": "Coincide"
+      },
+      {
+        "verificacion": "Solapamiento de fondos con 30 indicadores (%)",
+        "resultado": "Coincide"
+      },
+      {
+        "verificacion": "Registros del diagnóstico del Taller 2",
+        "resultado": "Coincide"
+      },
+      {
+        "verificacion": "Indicadores del diagnóstico del Taller 2",
+        "resultado": "Coincide"
+      },
+      {
+        "verificacion": "R² del municipio sobre el puntaje de acceso (%) vs. mediana del R² por indicador (orden de magnitud)",
+        "resultado": "Coincide"
+      }
+    ]
+  }
+}
