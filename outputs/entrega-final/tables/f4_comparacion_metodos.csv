@@ -1,0 +1,4 @@
+"Pregunta","PCFA","PF"
+"Parte común promedio (de cada 100)","61,9","53,8"
+"Error al reproducir las correlaciones (RMSR)","0,080","0,062"
+"Correlaciones mal reproducidas (error mayor que 0,1, de 91)","13","13"

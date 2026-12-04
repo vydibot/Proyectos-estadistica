@@ -64,6 +64,30 @@ Rscript scripts/render_sustentacion_corte2.R
 
 El script teje el informe y compila las diapositivas. Luego verifica cuatro cosas: que hay 10 diapositivas, que las diapositivas no usan palabras que restan nota, que el `.html` abre sin conexión y que la tabla de decisiones tiene nueve filas. Al final teje el guion y el informe completo, y copia los archivos de Moodle.
 
+## Entrega final (sábado 5 de diciembre de 2026)
+
+«Vendan lo que muestran sus datos». El informe responde las siete secciones de la guía: el encargo, la tabla de decisiones del corte 2 corregida, lo más importante de componentes principales, el factorial con PCFA y PF, el MANOVA por región, lo que no sabemos y tres recomendaciones. Sigue tres municipios reales de 2024 por todo el informe (Leguízamo, Encino y Sipí) y lee cada resultado con el formato de estrellas: ⭐ qué veo · ⭐ qué significa para el cliente · ⭐ qué decide. Reutiliza el código del corte 2 (está completo en su anexo B), así que no depende de otros archivos.
+
+| Archivo | Contenido |
+|---|---|
+| `reports/entrega-final/informe-entrega-final.Rmd` (y `.html`) | **Entrega de Moodle.** Código visible; cada número del texto sale del código (74 verificaciones). Escribe las figuras y cifras de las láminas y los datos del tablero. |
+| `presentacion/entrega-final/presentacion-final.tex` (y `.pdf`) | **Las 6 láminas en Beamer**, una por minuto. Leen `cifras-final.tex` y `figuras/`. |
+| `dashboard/entrega-final/app.py` | **Tablero en Streamlit para presentarle al cliente**: seis pantallas en el orden de la guía (problema, hallazgo, ¿uno o seis números?, qué hay detrás, decisión y límites), con cifras grandes, gráficas interactivas (el corte del mapa se mueve) y formato de estrellas. Además, un **mapa interactivo de Colombia** (dónde invertir y en qué, por municipio y por departamento, con límites del DANE en `geo/`) y una consulta por municipio. |
+| `reports/entrega-final/entrega-moodle/` | Los tres archivos que se suben (.Rmd, .html y PDF) con sus huellas SHA-256. |
+| `outputs/entrega-final/` | Tablas (`tables/`) y figuras (`figures/`) del informe. |
+
+Para regenerar todo (necesita `pdflatex`; los paquetes `psych`, `GPArotation` y `MASS`):
+
+```bash
+Rscript scripts/render_entrega_final.R
+```
+
+Para abrir el tablero (una sola vez: `pip install -r dashboard/entrega-final/requirements.txt`):
+
+```bash
+python -m streamlit run dashboard/entrega-final/app.py
+```
+
 ## Datos
 
 | Archivo | Descripción |
@@ -101,6 +125,8 @@ scripts/                          Instalación, validación, renderizado, análi
 presentacion/                     Presentaciones para el cliente (.pptx); ignorada por git,
                                   salvo sustentacion-corte-2/ (diapositivas Beamer de la sustentación)
 reports/sustentacion-corte-2/     Sustentación del corte 2: informe de Moodle, guion, informe completo y entrega-moodle/
+reports/entrega-final/            Entrega final: informe de Moodle (siete secciones) y entrega-moodle/
+dashboard/entrega-final/          Tablero en Streamlit para el cliente (6 pantallas, mapa de Colombia y consulta)
 ```
 
 ## Requisitos

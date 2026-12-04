@@ -1,0 +1,7 @@
+"Componente","Nombre","De cada 100","Cuántos indicadores vale","Pesos más altos","Para qué le sirve al cliente"
+"PC1","Acceso",25.3922580630785,7.61767741892355,"Cobertura neta (0,29); Cobertura bruta (0,29); Cobertura bruta secundaria (0,28); Tasa de matriculación (0,27)","Dónde faltan cupos"
+"PC2","Eficiencia interna",24.3293541045645,7.29880623136936,"Aprobación (0,30); Aprobación secundaria (0,28); Reprobación (-0,27); Reprobación secundaria (-0,26)","Dónde no aprueban"
+"PC3","Abandonar frente a repetir",11.6812893816022,3.50438681448065,"Deserción (0,35); Deserción primaria (0,33); Repitencia secundaria (-0,33); Repitencia (-0,33)","Qué tutoría: retener al que abandona o reforzar al que repite"
+"PC4","Reprobar frente a repetir",8.63031391742209,2.58909417522663,"Repitencia (-0,36); Repitencia primaria (-0,33); Repitencia secundaria (-0,31); Repitencia transición (-0,28)","Qué pasa con el que reprueba: lo promueven o repite"
+"PC5","Primaria frente a secundaria y media",5.45509734248763,1.63652920274629,"Cobertura neta media (-0,41); Cobertura bruta primaria (0,36); Cobertura bruta media (-0,31); Cobertura bruta transición (0,30)","En qué nivel faltan cupos"
+"PC6","La educación media",3.83801645624749,1.15140493687425,"Aprobación media (0,47); Deserción media (-0,45); Deserción transición (0,33); Aprobación primaria (-0,27)","Si el problema está en los últimos grados"

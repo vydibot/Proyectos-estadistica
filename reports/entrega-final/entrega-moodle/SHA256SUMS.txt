@@ -1,0 +1,3 @@
+ba332cfd8dad949ff8955646b6208f4e3b656a367e1de5bb36340c6df7131913  informe-entrega-final.Rmd
+a727f209693230e45f499020959fda282330ca7c5786dcc82256caaaa0807fc3  informe-entrega-final.html
+bced596dd9a803c78933e78b043d009846dc89019de5ba6a1b61bb5fbadca69e  presentacion-final.pdf

@@ -1,0 +1,6 @@
+"Paso","Registros"
+"Registros del archivo original (educacion.csv)",15707
+"Totales nacionales (no son municipios)",3
+"Registros municipales",15704
+"Con algún dato faltante: los quitó la limpieza del corte 1",1902
+"Quedan en educacion_limpio.csv, sin ningún faltante",13802

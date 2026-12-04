@@ -1,0 +1,150 @@
+% Entrega final · Estadística Multidimensional (26158) · Equipo 06 Barrera
+% Seis láminas para vender el diagnóstico al cliente (Dirección de Cobertura y Equidad Territorial, MEN), una por minuto.
+% Las cifras vienen de cifras-final.tex y las figuras de figuras/, que escribe reports/entrega-final/informe-entrega-final.Rmd.
+% Compilar con pdflatex (dos pasadas) o con: Rscript scripts/render_entrega_final.R
+\documentclass[aspectratio=169,10pt]{beamer}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[spanish,es-noshorthands]{babel}
+\usepackage{graphicx}
+\usepackage{tikz}
+\input{cifras-final.tex}
+
+% ---- Colores del proyecto -------------------------------------------------------
+\definecolor{azul}{HTML}{2A78D6}
+\definecolor{naranja}{HTML}{EB6834}
+\definecolor{aqua}{HTML}{14916A}
+\definecolor{gris}{HTML}{7A7973}
+\definecolor{tinta}{HTML}{1D1D1B}
+\definecolor{fondo}{HTML}{F1F0EB}
+\definecolor{rojo}{HTML}{B3261E}
+\definecolor{morado}{HTML}{7B2CBF}
+
+% ---- Diseño --------------------------------------------------------------------
+\setbeamertemplate{navigation symbols}{}
+\setbeamersize{text margin left=0.6cm, text margin right=0.6cm}
+\setbeamercolor{normal text}{fg=tinta}
+\setbeamercolor{structure}{fg=azul}
+\setbeamerfont{frametitle}{size=\large, series=\bfseries}
+\setbeamerfont{framesubtitle}{size=\scriptsize, series=\bfseries}
+\setbeamertemplate{frametitle}{%
+  \vspace*{0.22cm}%
+  {\usebeamerfont{framesubtitle}\color{azul}\MakeUppercase{\insertframesubtitle}\par}%
+  \vspace{0.06cm}%
+  {\usebeamerfont{frametitle}\color{tinta}\insertframetitle\par}%
+  \vspace{-0.1cm}}
+\setbeamertemplate{footline}{%
+  \leavevmode\hbox to \paperwidth{\hspace{0.6cm}{\color{gris}\tiny Equipo 06 · Barrera \quad Entrega final · Estadística Multidimensional (26158)}%
+  \hfill{\color{gris}\tiny\insertframenumber/\inserttotalframenumber}\hspace{0.6cm}}\vspace{0.22cm}}
+
+% Cifra protagonista y frases de la historia
+\newcommand{\dato}[2]{{\LARGE\bfseries\color{azul}#1}\par\vspace{1pt}{\footnotesize\color{gris}#2}\par\vspace{8pt}}
+\newcommand{\frase}[1]{{\small #1\par}\vspace{6pt}}
+\newcommand{\fuente}{{\tiny\color{gris}Datos: Ministerio de Educación Nacional, 2011--2024 (educacion\_limpio.csv). Cálculos del equipo.}}
+\newcommand{\historia}[2]{%
+  \begin{columns}[T,onlytextwidth]
+    \column{0.59\textwidth}\vspace{0pt}\includegraphics[width=\linewidth,height=5.95cm,keepaspectratio]{figuras/#1}\par\fuente
+    \column{0.38\textwidth}\vspace{2pt}#2
+  \end{columns}}
+% Tarjeta con una cifra grande (láminas 5 y 6)
+\newcommand{\tarjeta}[5]{%
+  \begin{tikzpicture}[baseline=(current bounding box.north)]
+    \node[fill=fondo, rounded corners=3pt, inner sep=6pt, anchor=north west] at (0,0)
+      {\parbox[t][#5][t]{4.45cm}{\raggedright{\scriptsize\bfseries\color{gris}#1}\par\vspace{2pt}
+       {\Large\bfseries\color{#4}#2}\par\vspace{4pt}
+       {\scriptsize #3}}};
+  \end{tikzpicture}}
+
+\begin{document}
+
+% ===== 1. El problema del cliente ================================================
+\begin{frame}{¿Dónde invertir en 2025: en cupos o en tutorías?}
+\framesubtitle{1 · El problema del cliente}
+\begin{columns}[T,onlytextwidth]
+  \column{0.53\textwidth}\vspace{0pt}
+    \frase{\textbf{\color{azul}El cliente.} La Dirección de Cobertura y Equidad Territorial del Ministerio de Educación Nacional.}
+    \frase{\textbf{\color{azul}Lo que decide.} Cómo repartir en 2025 dos fondos entre \cfEvaluables{} municipios:
+      \textbf{cupos}, donde los niños no logran entrar, y \textbf{tutorías}, donde entran pero no avanzan o se van.}
+    \frase{\textbf{\color{rojo}Lo que le cuesta equivocarse.} Aulas nuevas donde los niños ya entran pero se van, o tutorías donde no hay cupo.
+      Y el municipio que el resumen no ve no recibe nada.}
+    \frase{\textbf{\color{azul}Lo que le vendemos.} Un diagnóstico de 2024, no una predicción.}
+  \column{0.44\textwidth}\vspace{0pt}
+    {\scriptsize\bfseries\color{naranja}La urgencia: desde 2020 se repite mucho más}\par\vspace{2pt}
+    \includegraphics[width=\linewidth]{figuras/l1_evolucion.pdf}\par
+    {\scriptsize La repitencia mediana pasó de \cfRepDiecinueve\,\% en 2019 a \cfRepVeinticuatro\,\% en 2024.}
+\end{columns}
+\vfill
+{\tiny\color{gris}\cfIntegranteDavid{} · \cfIntegranteLuisa{} · \cfIntegranteJairo{} · \cfIntegranteGabriela{} \hfill Sábado 5 de diciembre de 2026}
+\end{frame}
+
+% ===== 2. Lo que muestran los datos ==============================================
+\begin{frame}{\cfAtendidos{} municipios necesitan un fondo, y no todos el mismo}
+\framesubtitle{2 · Lo que muestran los datos}
+\begin{columns}[T,onlytextwidth]
+  \column{0.66\textwidth}\vspace{0pt}
+    \includegraphics[width=\linewidth,height=6.1cm,keepaspectratio]{figuras/l2_mapa.pdf}\par\fuente
+  \column{0.31\textwidth}\vspace{2pt}
+    \dato{\cfAtendidos{} de \cfEvaluables}{municipios quedan por debajo del corte en cupos o en tutorías}
+    \frase{\textbf{\color{azul}\cfFondoInfra} necesitan cupos y \textbf{\color{naranja}\cfFondoTut} tutorías; \textbf{\color{rojo}\cfZonaDos} necesitan los dos.}
+    \frase{Entrar y quedarse son problemas distintos: un municipio puede tener cupos y aun así perder a sus estudiantes.}
+    \frase{El corte lo pone el Ministerio: a 1,5 entran \cfSensUnoMedio; a 0,5, \cfSensMedio.}
+\end{columns}
+\end{frame}
+
+% ===== 3. Un número o varios =====================================================
+\begin{frame}{Con un solo número se le escapan \cfEscapanDesUno{} de los \cfGrupoDes{} municipios donde más se abandona}
+\framesubtitle{3 · ¿Un número o varios?}
+\historia{l3_costo.pdf}{%
+  \dato{6 números}{en vez de 30 indicadores: guardan \cfPctK{} de cada 100 partes de la información}
+  \frase{\textbf{Lo que gana:} leer seis cifras por municipio. Con seis no se escapa ninguno de los que abandonan ni de los que no tienen cupos.}
+  \frase{\textbf{Lo que perdería con uno:} \cfEscapanCobUno{} municipios sin cupos, como Encino (Santander), con \cfEncinoCob\,\% de cobertura.}
+  \frase{\textbf{\color{rojo}Lo que sigue difícil:} la repitencia. Por eso miramos qué hay detrás.}}
+\end{frame}
+
+% ===== 4. Qué hay detrás =========================================================
+\begin{frame}{Detrás hay tres comportamientos: entrar, irse y repetir}
+\framesubtitle{4 · Qué hay detrás · Dos métodos: PCFA y PF}
+\historia{l4_comun.pdf}{%
+  \frase{\textbf{\color{azul}Entrar}, \textbf{\color{rojo}irse} y \textbf{\color{morado}repetir} aparecen con los dos métodos. El tamaño del municipio va por su lado.}
+  \frase{\textbf{PCFA} cuenta como compartido más de lo que es (\cfComunPCFA{} de cada 100 frente a \cfComunPF); \textbf{PF} reproduce mejor los datos.}
+  \dato{\cfCambian{} municipios}{cambian de alerta según el método; \cfCambianRep{} de ellos en «repetir»}
+  \frase{Con PF, «repetir» es sobre todo repetir en secundaria: Sipí (Chocó), que repite \cfSipiRepPri\,\% en primaria, queda por fuera.
+    Usamos \textbf{PCFA}: encuentra \cfCaptaRepPCFA{} de los \cfGrupoRpt{} que más repiten; PF, \cfCaptaRepPF.}}
+\end{frame}
+
+% ===== 5. La recomendación =======================================================
+\begin{frame}{Tres decisiones para repartir los fondos en 2025}
+\framesubtitle{5 · La recomendación}
+\vspace{4pt}
+\noindent\tarjeta{1 · DOS FONDOS CON EL MAPA}{\cfFondoInfra{} y \cfFondoTut}{municipios para cupos y para tutorías, con seis números y no con un índice único.
+  \textbf{Primero los \cfZonaDos{} que necesitan los dos}, como Leguízamo (Putumayo).}{azul}{2.55cm}\hfill
+\tarjeta{2 · TUTORÍAS EN DOS LÍNEAS}{\cfAlertaAba{} y \cfAlertaRep}{municipios para \textbf{retener} al que se va y para \textbf{reforzar} al que repite; solo \cfAlertaAmbas{} necesitan las dos.
+  Con la lista de PCFA, para no dejar por fuera a Sipí.}{morado}{2.55cm}\hfill
+\tarjeta{3 · MUNICIPIO POR MUNICIPIO}{\cfEtaRegion{} de cada 100}{partes de las diferencias son de región. Con los indicadores se adivina la región de \cfAciertoRegion\,\% de los municipios;
+  sin mirarlos, de \cfBaseRegion\,\%. \textbf{Nada de cuotas regionales.}}{naranja}{2.55cm}
+\par\vspace{8pt}
+\begin{columns}[T,onlytextwidth]
+  \column{0.52\textwidth}\vspace{0pt}
+    \includegraphics[width=\linewidth,height=3.3cm,keepaspectratio]{figuras/l5_regiones.pdf}
+  \column{0.45\textwidth}\vspace{6pt}
+    \frase{En todas las regiones hay de todo. Pero en la Amazonía \cfAmaDos\,\% de los municipios necesitan los dos fondos, frente a \cfAndDos\,\% en la región Andina:
+      por ahí empieza la operación.}
+\end{columns}
+\end{frame}
+
+% ===== 6. Lo que no sabemos ======================================================
+\begin{frame}{Lo que no sabemos, y qué hace falta para saberlo}
+\framesubtitle{6 · Lo que no sabemos}
+\vspace{4pt}
+\noindent\tarjeta{CAUSAS}{Por qué}{No sabemos si más cupos reducen el abandono ni por qué la repitencia pasó de \cfRepDiecinueve\,\% a \cfRepVeinticuatro\,\% desde 2020:
+  puede ser un cambio en la forma de registrar. El diagnóstico dice dónde, no por qué.}{rojo}{2.9cm}\hfill
+\tarjeta{DATOS QUE FALTAN}{\cfCobCien{} municipios}{tienen cobertura mayor que 100\,\%: la población proyectada no cuadra. Tampoco hay costos por municipio
+  ni resultados de pruebas: aprobar no es aprender.}{naranja}{2.9cm}\hfill
+\tarjeta{DÓNDE NO APLICA}{\cfErroresVeinticuatro{} municipios}{tienen datos mal anotados en 2024 y se revisan a mano. Y no predecimos 2025:
+  para saber si un fondo funciona hay que medir después de invertir.}{azul}{2.9cm}
+\par\vspace{14pt}
+{\normalsize\bfseries\color{tinta}Lo que pedimos: el costo por municipio, los resultados de las pruebas Saber y la validación de los \cfErroresVeinticuatro{} municipios con error.}
+\end{frame}
+
+\end{document}

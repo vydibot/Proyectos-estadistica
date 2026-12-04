@@ -31,3 +31,10 @@ presentacion/sustentacion-corte-2/*.log
 presentacion/sustentacion-corte-2/*.nav
 presentacion/sustentacion-corte-2/*.snm
 presentacion/sustentacion-corte-2/*.vrb
+
+# Entrega final: las láminas sí se versionan; los temporales de LaTeX no
+presentacion/entrega-final/*.log
+presentacion/entrega-final/*.nav
+presentacion/entrega-final/*.snm
+presentacion/entrega-final/*.vrb
+dashboard/**/__pycache__/
