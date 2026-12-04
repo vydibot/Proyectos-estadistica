@@ -87,6 +87,8 @@ CF = D["cf"]
 MUN = D["municipios_2024"].copy()
 MUN["Caso"] = MUN["Caso"].fillna("")
 CASOS = D["casos"].set_index("Caso")
+ss = st.session_state
+ss.setdefault("corte_tipico", 1.0)
 
 
 def num(x: float, d: int = 1) -> str:
@@ -148,6 +150,12 @@ def zona_con_corte(df: pd.DataFrame, corte: float) -> pd.Series:
     return z
 
 
+def municipios_con_corte(corte: float) -> pd.DataFrame:
+    df = MUN.copy()
+    df["Zona"] = zona_con_corte(df, corte)
+    return df
+
+
 # ---- Estado y encabezado: cliente y navegación ------------------------------------------------
 ss = st.session_state
 ss.setdefault("pantalla", 0)
@@ -199,9 +207,11 @@ def pantalla_2():
     encabezado(f"{CF['Atendidos']} municipios necesitan un fondo, y no todos el mismo")
     c1, c2 = st.columns([1.7, 1])
     with c1:
-        corte = st.slider("Dónde pone usted el corte (variaciones típicas por debajo del promedio de 2024)", 0.5, 1.5, 1.0, 0.1)
-        df = MUN.copy()
-        df["Zona"] = zona_con_corte(df, corte)
+        corte = st.slider(
+            "Dónde pone usted el corte (variaciones típicas por debajo del promedio de 2024)",
+            0.5, 1.5, key="corte_tipico", step=0.1,
+        )
+        df = municipios_con_corte(corte)
         fig = px.scatter(df, x="Acceso", y="LineaMasBaja", color="Zona", color_discrete_map=COL_ZONA, opacity=0.6,
                          category_orders={"Zona": list(COL_ZONA)}, hover_name="Municipio",
                          hover_data={"Departamento": True, "Cobertura": ":.1f", "Deserción": ":.1f", "Repitencia": ":.1f",
@@ -359,8 +369,9 @@ def pantalla_5():
           <p><b>¿Separa?</b> No: acierta {CF['AciertoRegion']} % frente a {CF['BaseRegion']} % sin mirar los datos.</p>
           <p><b>¿Qué viaja con ella?</b> El tamaño ({CF['PobMin']} niños de mediana en la {CF['PobMinReg']} frente a {CF['PobMax']} en el {CF['PobMaxReg']}),
              pero no explica la diferencia: sin él, la región sigue en {CF['EtaRegionSinTamano']}.</p></div>""", unsafe_allow_html=True)
-    lista = MUN[MUN["Zona"] != "Ninguno"][["Municipio", "Departamento", "Región", "Zona", "Niños", "Cobertura", "Deserción", "Repitencia"]]
-    st.download_button("⬇ Descargar la lista de municipios por fondo (corte en 1)", lista.to_csv(index=False).encode("utf-8-sig"),
+    lista = municipios_con_corte(st.session_state.corte_tipico)
+    lista = lista[lista["Zona"] != "Ninguno"][["Municipio", "Departamento", "Región", "Zona", "Niños", "Cobertura", "Deserción", "Repitencia"]]
+    st.download_button(f"⬇ Descargar la lista de municipios por fondo (corte en {st.session_state.corte_tipico:.1f})", lista.to_csv(index=False).encode("utf-8-sig"),
                        "municipios_por_fondo_2024.csv", "text/csv")
 
 
@@ -424,9 +435,9 @@ def cargar_mapa():
     return capas, r24[["k", "CÓDIGO_MUNICIPIO", "CÓDIGO_DEPARTAMENTO", "MUNICIPIO", "DEPARTAMENTO"]]
 
 
-def datos_mapa():
+def datos_mapa(corte: float):
     capas, r24 = cargar_mapa()
-    m = MUN.copy()
+    m = municipios_con_corte(corte)
     m["k"] = m["Municipio"].map(_clave) + "|" + m["Departamento"].map(_clave)
     m = m.merge(r24, on="k", how="left").rename(columns={"CÓDIGO_MUNICIPIO": "Codigo", "CÓDIGO_DEPARTAMENTO": "CodDpto"})
     m["Fondo"] = m["Zona"].map(FONDO)
@@ -504,9 +515,10 @@ def lienzo(fig, centro, zoom, alto=700):
 
 
 def pantalla_mapa():
-    capas, m, fuera, sin_limite = datos_mapa()
+    corte = st.session_state.corte_tipico
+    capas, m, fuera, sin_limite = datos_mapa(corte)
     encabezado("Dónde invertir y en qué, municipio por municipio")
-    c1, c2, c3 = st.columns([1, 1.3, 1.3])
+    c1, c2, c3, c4 = st.columns([1, 1.3, 1.3, 1.5])
     nivel = c1.radio("Ver por", ["Municipios", "Departamentos"], horizontal=True)
     if nivel == "Municipios":
         color = c2.selectbox("Color del mapa", ["En qué invertir", "Cobertura neta (%)", "Deserción (%)", "Repitencia (%)"])
@@ -514,6 +526,10 @@ def pantalla_mapa():
         color = c2.selectbox("Color del mapa", ["Municipios con fondo (%)", "Niños en municipios con fondo", "Lo que más necesita"])
     deptos = ["Todo el país"] + sorted(m["Departamento"].unique())
     depto = c3.selectbox("Acercar a un departamento", deptos)
+    corte = c4.slider(
+        "Corte compartido",
+        0.5, 1.5, key="corte_tipico", step=0.1,
+    )
     sel = m if depto == "Todo el país" else m[m["Departamento"] == depto]
     cod_sel = sorted(sel["CodDpto"].dropna().unique())
     todos_dpto = [f["properties"]["cod"] for f in capas["dpto"]["features"]]
@@ -605,7 +621,7 @@ def pantalla_mapa():
                                         "Repitencia": st.column_config.NumberColumn("Repitencia %", format="%.1f")})
             st.download_button(f"⬇ Descargar esta lista ({len(pri)} municipios)", tabla.to_csv(index=False).encode("utf-8-sig"),
                                f"donde_invertir_{_clave(depto)}.csv", "text/csv")
-    notas = [f"Corte en 1, el del informe. Límites del DANE (Marco Geoestadístico Nacional 2018)."]
+    notas = [f"Corte compartido en {corte:.1f}. Límites del DANE (Marco Geoestadístico Nacional 2018)."]
     for _, r in sin_limite.iterrows():
         notas.append(f"{r['Municipio']} ({r['Departamento']}) no tiene límite en el mapa de 2018: su fondo es «{r['Fondo']}».")
     st.caption(" ".join(notas) + " Use la rueda del ratón para acercar y pase el cursor por un municipio para ver qué necesita.")
@@ -626,12 +642,13 @@ def pantalla_mapa():
 # ==== Consulta: su municipio =================================================================
 def pantalla_consulta():
     encabezado("Consulte cualquier municipio de 2024")
-    nombres = (MUN["Municipio"] + " (" + MUN["Departamento"] + ")").tolist()
+    municipios = municipios_con_corte(st.session_state.corte_tipico)
+    nombres = (municipios["Municipio"] + " (" + municipios["Departamento"] + ")").tolist()
     elegido = st.selectbox("Municipio", nombres, index=nombres.index("Sipí (Chocó)") if "Sipí (Chocó)" in nombres else 0)
-    r = MUN.iloc[nombres.index(elegido)]
+    r = municipios.iloc[nombres.index(elegido)]
     kpis([(f"{num(r['Cobertura'])} %", "cobertura neta", AZUL), (f"{num(r['Aprobación'])} %", "aprobación", AQUA),
           (f"{num(r['Deserción'])} %", "deserción", ROJO), (f"{num(r['Repitencia'])} %", "repitencia", MORADO),
-          (r["Zona"], f"zona con el corte en 1 · {r['Región']} · {num(r['Niños'], 0)} niños de 5 a 16 años", COL_ZONA[r["Zona"]])])
+          (r["Zona"], f"zona con el corte en {st.session_state.corte_tipico:.1f} · {r['Región']} · {num(r['Niños'], 0)} niños de 5 a 16 años", COL_ZONA[r["Zona"]])])
     est = lambda alerta: "alerta" if alerta else ""
     c1, c2 = st.columns(2)
     c1.markdown('**En el resumen** (entra a su fondo si queda por debajo de −1; '
